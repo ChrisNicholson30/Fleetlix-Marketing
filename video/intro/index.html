@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleetlix Intro Film</title>
+<link rel="stylesheet" href="film.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="defs"></div>
+    <div class="layer" id="bg"><div class="layer" id="bgGrid"></div><div class="aurora" id="auroraA"></div><div class="aurora" id="auroraC"></div><div class="abs" id="floorGlow"></div></div>
+    <div class="layer" id="office"><div id="officeCam"></div></div>
+    <div class="layer scene" id="cab"></div>
+    <div class="layer scene" id="site"></div>
+    <div class="layer scene" id="yard"></div>
+    <div id="phone"></div>
+    <div class="layer" id="cabFront" style="pointer-events:none"></div>
+    <div class="layer" id="wtnLayer"></div>
+    <div class="layer" id="packetLayer"><div class="trail" id="tr0"></div><div class="trail" id="tr1"></div><div class="trail" id="tr2"></div><div class="trail" id="tr3"></div><div class="trail" id="tr4"></div><div class="trail" id="tr5"></div><div id="packet"></div></div>
+    <div class="layer" id="streaks"></div>
+    <div class="layer" id="endSvgWrap"></div>
+    <div class="layer" id="ring"></div>
+    <div class="layer" id="capScrim"></div>
+    <div class="layer" id="captions"></div>
+    <div class="layer" id="wipe"></div>
+    <div class="layer" id="wipe2"></div>
+    <div class="layer" id="flash"></div>
+    <div class="layer" id="vignette"></div>
+    <div class="layer" id="grain"></div>
+  </div>
+</div>
+<div id="controls">
+  <button id="playBtn" aria-label="Play or pause"><svg width="16" height="16" viewBox="0 0 16 16"><path id="playIc" d="M4 2.5v11l9-5.5z" fill="#fff"/></svg></button>
+  <input id="scrub" type="range" min="0" max="43" step="0.001" value="0" aria-label="Scrub">
+  <time id="clock">0.00 / 43.00</time>
+</div>
+<script src="js/util.js"></script>
+<script src="js/office.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/world.js"></script>
+<script src="js/timeline.js"></script>
+</body>
+</html>
