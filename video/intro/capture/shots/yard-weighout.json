@@ -1,0 +1,5 @@
+{ "route": "/weighbridge", "as": "office", "phase": "atbridge", "w": 1440, "h": 900, "scale": 2, "firstWait": 12000, "now": "2026-12-03T11:50:00Z",
+  "steps": [ { "shot": "film/wb-board.png" }, { "click": "KX24 RTL", "wait": 2500 }, { "shot": "film/wb-open.png" },
+   { "click": {"role":"button","name":"Weigh out","exact":true}, "nth": 1, "wait": 2000 }, { "shot": "film/wb-weighout.png" },
+   { "fill": "[role=dialog] input[inputmode=numeric]", "nth": -1, "value": "11060", "wait": 900 }, { "shot": "film/wb-weighout-filled.png" },
+   { "eval": "(()=>{const d=[...document.querySelectorAll('[role=dialog]')].pop();const r=d.getBoundingClientRect();return [r.x,r.y,r.width,r.height, d.innerText.slice(0,400)]})()" } ] }

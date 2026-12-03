@@ -25,7 +25,7 @@ const STILLS = opt('stills', null);
 const DIR = path.resolve(ROOT, opt('dir', 'out/stills'));
 const QUALITY = opt('format', 'png');
 
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
 function serve() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {

@@ -1,0 +1,2 @@
+{ "route": "/office?tab=scheduler", "as": "office", "phase": "enroute", "w": 1440, "h": 900, "scale": 2, "firstWait": 14000,
+  "steps": [ { "hover": "Calder Hom", "wait": 2500 }, { "shot": "film/sched-enroute-hover.png" } ] }

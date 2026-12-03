@@ -250,13 +250,9 @@ function buildYard() {
     <g id="yTruckWrap">${skipSVG('ySkip')}${truckSVG('y')}</g>
   </svg>
   <div id="board">
-    <div class="b-head">${ic('scale', 18)}Weighbridge 1<span class="live"><span class="livedot" style="background:var(--ui-cyan);box-shadow:0 0 0 3px rgba(34,201,245,.2)"></span>Live from indicator</span></div>
-    <div style="display:flex;align-items:center;gap:12px;margin-top:18px"><span class="b-lbl">Gross</span><span id="stable"></span></div>
-    <div class="b-gross"><span id="bGross">0</span><small>KG</small></div>
-    <div style="display:flex;gap:34px;margin-top:22px;padding-top:18px;border-top:1px solid #1e252e">
-      <div id="bTareWrap"><div class="b-lbl">Tare · stored</div><div class="b-small" style="margin-top:8px"><span id="bTare">11,060</span><small>KG</small></div></div>
-      <div id="bNetWrap"><div class="b-lbl" style="color:var(--ui-cyan)">Net</div><div class="b-small" style="margin-top:8px;color:var(--ui-cyan)"><span id="bNet">0</span><small style="color:rgba(34,201,245,.75)">KG</small></div></div>
-    </div>
+    <img id="bEmpty" src="screens/yard-weighout.webp" alt="" decoding="sync">
+    <img id="bFilled" src="screens/yard-weighout-filled.webp" alt="" decoding="sync">
+    <div id="bTap"></div>
   </div>`;
   // The yard skip rides on the bed: inside the truck group, in front of the bed and behind the arm.
   const skip = $('ySkip'), ram = $('yRam');
@@ -264,24 +260,9 @@ function buildYard() {
 }
 
 /* ── Transfer note ─────────────────────────────────────────────────────── */
+/* The real WTN that Fleetlix generates for this ticket, as its PDF preview shows it. */
 function buildWtn() {
-  $('wtnLayer').innerHTML = `<div id="wtn">
-    <div class="wtn-head"><div><h3>Waste Transfer Note</h3><p>WTN-26-04812 · 03/12/2026 11:52</p></div><div style="margin-left:auto;align-self:flex-start;padding-top:6px">${wordmarkSVG(15, '#1A1D21')}</div></div>
-    <div class="wtn-grid">
-      <div class="wtn-f wf"><div class="k">Producer</div><div class="v">Calder Homes Ltd</div></div>
-      <div class="wtn-f wf"><div class="k">Collected from</div><div class="v">Linden Park, G51</div></div>
-      <div class="wtn-f wf"><div class="k">Carrier</div><div class="v">Riverside Waste Co.</div></div>
-      <div class="wtn-f wf"><div class="k">Vehicle · driver</div><div class="v">KX24 RTL · S. Reid</div></div>
-      <div class="wtn-f wide wf"><div class="k">Waste · EWC code</div><div class="v">17 09 04 · Mixed construction and demolition waste</div></div>
-      <div class="wtn-f wide wf"><div class="k">Weighbridge ticket T-20418</div>
-        <div class="wtn-w"><div><span>GROSS</span><b>18,420 kg</b></div><div><span>TARE</span><b>11,060 kg</b></div><div class="net"><span>NET</span><b style="color:#0077a0">7,360 kg</b></div></div></div>
-    </div>
-    <div class="wtn-sig wf">
-      <div><b>Producer</b> · J. Calder<svg width="150" height="50" viewBox="0 0 340 140" style="position:absolute;left:0;top:26px"><path d="${SIGNATURE}" stroke="#1A1D21" stroke-width="7" fill="none" stroke-linecap="round"/></svg></div>
-      <div><b>Carrier</b> · S. Reid<svg width="140" height="46" viewBox="0 0 340 140" style="position:absolute;left:0;top:28px"><path d="M20 110 C 50 40, 80 40, 70 90 C 64 120, 110 60, 130 70 C 150 80, 140 110, 170 100 C 200 90, 230 60, 320 70" stroke="#1A1D21" stroke-width="7" fill="none" stroke-linecap="round"/></svg></div>
-    </div>
-    <div id="stamp">Signed &amp; filed</div>
-  </div>`;
+  $('wtnLayer').innerHTML = `<div id="wtn"><img src="screens/yard-wtn.webp" alt="" decoding="sync"></div>`;
 }
 
 /* ── Ring and end card ─────────────────────────────────────────────────── */

@@ -1,0 +1,4 @@
+{ "route": "/office?tab=scheduler", "as": "office", "phase": "assigned", "w": 1440, "h": 900, "scale": 8, "firstWait": 16000,
+  "steps": [ { "shot": "film/tile-assigned-x8.png", "clip": {"x":1150,"y":549,"width":116,"height":93} },
+    { "reload": { "phase": "start", "wait": 9000 } }, { "shot": "film/tile-start-x8.png", "clip": {"x":12,"y":389,"width":138,"height":93} },
+    { "reload": { "phase": "done", "wait": 9000 } }, { "shot": "film/tile-done-x8.png", "clip": {"x":1150,"y":549,"width":116,"height":93} } ] }
