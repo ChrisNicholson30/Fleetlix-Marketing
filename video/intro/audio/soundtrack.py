@@ -10,6 +10,7 @@ effects sit on the same beat times as js/timeline.js; if a beat moves there, mov
 
 Needs numpy and scipy.
 """
+import json
 import os
 import sys
 import numpy as np
@@ -366,14 +367,24 @@ for k in range(9):
 put(FX, tap(), 20.62, 0.2)
 # Whip to site; sign-off taps; the phone turns; two signatures
 put(FX, whoosh(0.55, 400, 5000, shape='mid'), 20.8, 0.3)
-for tp in (21.68, 22.3, 23.5, 24.12, 25.32, 26.05):
+for tp in (21.55, 22.05, 23.92, 24.4, 26.04, 26.55):
     put(FX, tap(), tp, 0.18)
-for tp in (22.42, 23.58, 24.24, 25.4):
+for tp in (22.17, 24.0, 24.52, 26.12):
     put(FX, whoosh(0.34, 800, 2200, shape='mid'), tp, 0.07)
-put(FX, scribble(0.6), 22.78, 0.07, pan=-0.2)
-put(FX, scribble(0.6), 24.6, 0.07, pan=0.2)
+# Fingertip on glass, following the pen: louder when it moves fast, silent between strokes (js/timeline.js SIGN).
+SIG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'capture', 'signatures.json')))
+for key, (a, b), pan in (('drv', (22.55, 23.8), -0.2), ('cus', (24.9, 25.95), 0.2)):
+    for pts, ts in zip(SIG[key]['landscape'], SIG[key]['times']):
+        pts, ts = np.array(pts), a + (b - a) * np.array(ts)
+        if ts[-1] - ts[0] < 0.02:
+            put(FX, tap() * 0.4, ts[0], 0.06, pan=pan)     # a dot
+            continue
+        d = ts[-1] - ts[0]
+        sp = np.hypot(*np.diff(pts, axis=0).T) / np.maximum(np.diff(ts), 1e-4)
+        env = np.interp(tt(d) + ts[0], ts[1:], sp / sp.max())
+        put(FX, scribble(d) * env ** 0.7, ts[0], 0.085, pan=pan)
 for i, m in enumerate((74, 78, 81, 86)):                      # signed off
-    put(FX, ping(m, 0.8), 26.16 + 0.07 * i, 0.07, pan=0.1 * i)
+    put(FX, ping(m, 0.8), 26.65 + 0.07 * i, 0.07, pan=0.1 * i)
 # Whip to the weighbridge; the tare is typed; net weight; the note
 put(FX, whoosh(0.55, 400, 5000, shape='mid'), 26.85, 0.3)
 put(FX, boom(0.6), 28.3, 0.10)                                   # the lorry settles on the bridge

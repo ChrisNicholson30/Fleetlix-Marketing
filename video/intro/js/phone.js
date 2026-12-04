@@ -1,7 +1,8 @@
 /* Driver phone: one device carried through the cab and site scenes. The screen
    shows the real Fleetlix driver app (Today's Run and Sign Off), captured with
    made-up data at 393×798 CSS px (3x). The film adds the status bar, the finger
-   taps, a magnified callout and the reveal of each signature as it is drawn. */
+   taps, a magnified callout, and each signature written stroke by stroke along the
+   same pen path the app's pad was given (js/signatures.js), in the app's own ink. */
 
 const PH_TOP = 54;  // app screens start under the status bar
 // Signature pad canvas, in app-screen px (the pad is rotated for a landscape signature).
@@ -12,6 +13,8 @@ const CALL = VERT ? { crop: { x: 16, y: 271, w: 361, h: 96 }, z: 1.42, left: (41
   : { crop: { x: 16, y: 271, w: 361, h: 96 }, z: 1.5, left: -610, top: 236 };
 const CALL_TO = [12 + 16, 12 + PH_TOP + 271 + 48];  // where its connector meets the card, phone px
 const PH_SCREENS = ['runAssigned', 'runEnroute', 'runOnsite', 'signoff', 'padDrv', 'signoffDrv', 'padCus', 'signoffSigned', 'runDone'];
+const PAD_SIG = { padDrv: 'drv', padCus: 'cus' };
+const INK = { color: 'rgb(229,226,222)', width: 2.4 };   // the app's signature pad line, measured from the capture
 const PH_SRC = {
   runAssigned: 'driver-run-assigned', runEnroute: 'driver-run-enroute', runOnsite: 'driver-run-onsite', signoff: 'driver-signoff',
   padDrv: 'driver-sigpad-drv-signed', signoffDrv: 'driver-signoff-drv', padCus: 'driver-sigpad-cus-signed', signoffSigned: 'driver-signoff-signed', runDone: 'driver-run-done',
@@ -20,7 +23,10 @@ const PH_SRC = {
 function buildPhone() {
   const status = `<div class="statusbar"><span id="sbTime" class="tnum">11:02</span><span class="icons">${ic('signal', 18, 2.4, '#fff')}${ic('wifi', 18, 2.2, '#fff')}<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="#fff" stroke-opacity=".5" fill="none"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="#fff" fill-opacity=".5"/></svg></span></div>`;
   const screens = PH_SCREENS.map((k) => {
-    const cover = k.startsWith('pad') ? `<div class="pad-cover" id="${k}Cover" style="left:${PAD.x}px;top:${PAD.y}px;width:${PAD.w}px;height:${PAD.h}px"></div>` : '';
+    const sig = PAD_SIG[k] && SIGNATURES[PAD_SIG[k]];
+    const cover = sig ? `<div class="pad-cover" id="${k}Cover" style="left:${PAD.x + 2}px;top:${PAD.y + 2}px;width:${PAD.w - 4}px;height:${PAD.h - 4}px"></div>
+      <svg class="sig" id="${k}Sig" width="393" height="798" viewBox="0 0 393 798">${sig.strokes.map((s, i) =>
+        `<path id="${k}S${i}" d="M${s.map((p) => p.join(' ')).join('L')}" fill="none" stroke="${INK.color}" stroke-width="${INK.width}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>` : '';
     return `<div class="app-scr" id="${k}" style="top:${PH_TOP}px"><img src="screens/${PH_SRC[k]}.webp" alt="" decoding="sync">${cover}</div>`;
   }).join('');
   $('phone').innerHTML = `

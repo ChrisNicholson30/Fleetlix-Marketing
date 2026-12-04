@@ -41,9 +41,24 @@ The first route load can take 20 s or more while Vite transforms the app, hence 
 | `office-live-status` | office · enroute | The scheduler's hover card on Sam Reid's lane: *En route · Sam Reid · KX24 RTL* |
 | `office-tiles` | office | The job's tile at 8x, for the camera dive |
 | `driver-run` | driver · assigned → enroute → onsite → done | Today's Run, 393×798 at 3x |
-| `driver-signoff` | driver · onsite | Sign Off sheet; driver and customer signatures drawn on the real pad |
+| `driver-signoff` | driver · onsite | Sign Off sheet; the signatures from `signatures.py` drawn on the real pad |
 | `yard-weighout` | office · atbridge | Weighbridge ticket and the Weigh Out dialog, tare 11,060 typed in |
 | `yard-wtn` | office · weighed | The completed ticket and the WTN PDF that Fleetlix generates for it |
+
+## Signatures
+
+`signatures.py` holds the two signatures ("S Reid" for the driver, "Jo Calder" for the customer) as
+hand-designed pen strokes, smoothed and slanted like a finger on glass. It writes:
+
+- `signatures.json`, which `shots/driver-signoff.json` draws onto the app's real pad (paste the `portrait`
+  strokes into its two `draw` steps) and which the soundtrack reads for the fingertip sound;
+- `../js/signatures.js`, which the film uses to write each signature stroke by stroke before the real capture
+  of the signed pad takes over.
+
+Re-run it, the `driver-signoff` shot and the screen crops together, or the drawn and captured strokes won't match.
+The app's location reminder appears on a timer during this long shot, so the shot dismisses it ("Remind me
+later") before every screenshot. In `flow.cjs` a step with `wait` is treated as a plain wait, so an `eval` step
+must not carry one.
 
 ## Rules for changing it
 

@@ -27,13 +27,14 @@ const CAPTIONS = [
 ];
 if (VERT) CAPTIONS[6][0] = 33.8;   // the vertical pull-out clears the caption area a little later
 // Finger taps on the driver app: [time, x, y] in phone-screen px (app y + PH_TOP).
-const PHONE_TAPS = [[14.55, 261, 578], [20.62, 261, 548], [21.68, 261, 548], [22.3, 196, 441], [23.5, 36, 585], [24.12, 196, 681], [25.32, 36, 585], [26.05, 196, 812]];
+const PHONE_TAPS = [[14.55, 261, 578], [20.62, 261, 548], [21.55, 261, 548], [22.05, 196, 441], [23.92, 36, 585], [24.4, 196, 681], [26.04, 36, 585], [26.55, 196, 812]];
 // Which app screen is up, and from when (each fades in over SWAP s).
-const PHONE_SEQ = [[0, 'runAssigned'], [14.66, 'runEnroute'], [20.72, 'runOnsite'], [21.78, 'signoff'], [22.4, 'padDrv'], [23.6, 'signoffDrv'], [24.22, 'padCus'], [25.42, 'signoffSigned'], [26.16, 'runDone']];
+const PHONE_SEQ = [[0, 'runAssigned'], [14.66, 'runEnroute'], [20.72, 'runOnsite'], [21.65, 'signoff'], [22.15, 'padDrv'], [24.02, 'signoffDrv'], [24.5, 'padCus'], [26.14, 'signoffSigned'], [26.65, 'runDone']];
 const SWAP = 0.14;
-const PAD_REVEAL = { padDrv: [22.78, 23.38], padCus: [24.6, 25.2] };
+// When each signature is written, start to finish (the pen path's own rhythm, sped up to fit).
+const SIGN = { padDrv: [22.55, 23.8], padCus: [24.9, 25.95] };
 // The pad asks the driver to turn the phone: [turn, back] for each signature.
-const LANDSCAPE = [[22.42, 23.58], [24.24, 25.4]];
+const LANDSCAPE = [[22.17, 24.0], [24.52, 26.12]];
 // The montage of real screens before the logo, and how far it pushes the ending back.
 const MONT_A = 35.3, MONT = 3.0;
 const NEXT_UP = { x: 16, y: 270 + PH_TOP, w: 361, h: 162, r: 14 };  // the Next Up card on the driver's run
@@ -85,6 +86,7 @@ function init() {
   ].forEach((id) => { R[id] = $(id); if (!R[id]) console.warn('missing #' + id); });
   PH_SCREENS.forEach((k) => { R[k] = $(k); });
   R.padDrvCover = $('padDrvCover'); R.padCusCover = $('padCusCover');
+  initSignatures();
   R.strips = BUILD.map((_, i) => $('bs' + i));
   R.mcards = MONTAGE.map((_, i) => $('mc' + i));
   R.beamDots = [0, 1, 2].map((i) => $('bp' + i));
@@ -475,11 +477,12 @@ function renderPhone(t) {
   if (!vis) return;
   const P = phonePose(t);
   tf(R.phone, `translate(${f2(P.cx - 208.5)}px,${f2(P.cy - 438)}px) rotate(${f2(P.r)}deg) scale(${P.s.toFixed(4)})`);
-  txt(R.sbTime, t < 16.5 ? '11:02' : t < 20.9 ? '11:21' : t < 26.0 ? '11:27' : '11:41');
+  txt(R.sbTime, t < 16.5 ? '11:02' : t < 20.9 ? '11:21' : t < 26.6 ? '11:27' : '11:41');
 
   // The current app screen fades in over the one before; sheets rise a little.
   let cur = 0;
   PHONE_SEQ.forEach(([at], i) => { if (t >= at) cur = i; });
+  let pen = null;
   PHONE_SEQ.forEach(([at, k], i) => {
     const o = i === cur ? (i === 0 ? 1 : prog(t, at, at + SWAP, Ease.out2)) : i === cur - 1 ? 1 : 0;
     show(R[k], o);
@@ -496,11 +499,17 @@ function renderPhone(t) {
   show(R.callDot, prog(t, 12.25, 12.4) * (1 - prog(t, 15.95, 16.1)));
   show(R.callLine, t > 11.85 && t < 16.3 ? 1 : 0);
 
-  // Each signature appears as it's drawn: the canvas cover slides down past the stroke.
-  Object.entries(PAD_REVEAL).forEach(([k, [a, b]]) => {
-    const p = prog(t, a, b, Ease.io2), cover = R[k + 'Cover'];
-    const top = PAD.y + lerp(70, 600, p);
-    st(cover, 'top', `${f2(top)}px`); st(cover, 'height', `${f2(PAD.y + PAD.h - top)}px`);
+  // Each signature is written along its pen path, then the real capture of the signed pad takes over.
+  Object.entries(SIGN).forEach(([k, [a, b]]) => {
+    const done = t >= b + 0.06, sig = R.sigs[k];
+    show(R[k + 'Cover'], done ? 0 : 1); show(sig.el, done ? 0 : 1);
+    if (done) return;
+    const p = clamp((t - a) / (b - a));
+    sig.strokes.forEach((s) => {
+      const L = penLength(s, p);
+      st(s.el, 'strokeDashoffset', f2(s.total + 2 - L));
+      if (L > 0 && L < s.total) pen = { at: penPoint(s, L), k };
+    });
   });
 
   // Finger taps
@@ -516,6 +525,44 @@ function renderPhone(t) {
     show(R.pTapRing, t >= at ? (1 - rp) * 0.8 : 0);
     tf(R.pTapRing, `scale(${f2(0.3 + 1.2 * rp)})`);
   } else { show(R.pTap, 0); show(R.pTapRing, 0); }
+  // While a signature is being written, the fingertip rides the pen.
+  if (pen && !tap) {
+    st(R.pTap, 'left', `${f2(pen.at[0])}px`); st(R.pTap, 'top', `${f2(pen.at[1] + PH_TOP)}px`);
+    show(R.pTap, 0.85); tf(R.pTap, 'scale(.62)');
+  }
+}
+
+/* Signature pen paths: per-stroke cumulative lengths, and the drawn length at signature progress p. */
+function initSignatures() {
+  R.sigs = {};
+  Object.entries(PAD_SIG).forEach(([k, key]) => {
+    const S = SIGNATURES[key];
+    R.sigs[k] = {
+      el: $(k + 'Sig'),
+      strokes: S.strokes.map((pts, i) => {
+        const cum = [0];
+        for (let j = 1; j < pts.length; j++) cum.push(cum[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]));
+        const el = $(`${k}S${i}`), total = cum[cum.length - 1];
+        el.style.strokeDasharray = `${f2(total + 2)} ${f2(total + 4)}`;
+        return { el, pts, cum, times: S.times[i], total };
+      }),
+    };
+  });
+}
+function penLength(s, p) {
+  const T = s.times;
+  if (p <= T[0]) return 0;
+  if (p >= T[T.length - 1]) return s.total;
+  let j = 1;
+  while (T[j] < p) j++;
+  const u = (p - T[j - 1]) / Math.max(1e-6, T[j] - T[j - 1]);
+  return lerp(s.cum[j - 1], s.cum[j], u);
+}
+function penPoint(s, L) {
+  let j = 1;
+  while (j < s.cum.length - 1 && s.cum[j] < L) j++;
+  const u = (L - s.cum[j - 1]) / Math.max(1e-6, s.cum[j] - s.cum[j - 1]);
+  return [lerp(s.pts[j - 1][0], s.pts[j][0], u), lerp(s.pts[j - 1][1], s.pts[j][1], u)];
 }
 
 /* ── Ring and end card ─────────────────────────────────────────────────── */

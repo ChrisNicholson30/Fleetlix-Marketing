@@ -259,3 +259,6 @@ html.feed .cap { top: 104px; }
 html.feed .cap .eb { font-size: 20px; }
 html.feed .cap h2 { font-size: 78px; }
 html.feed #streaks svg { top: 135px; transform: scale(1.5); }
+
+/* Signatures written on the pad (js/phone.js) */
+.sig { position: absolute; left: 0; top: 0; pointer-events: none; }
