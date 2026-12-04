@@ -10,26 +10,38 @@ below.
 
 ## The post
 
-The job's done. The skip's delivered. The invoice is sent.
+It follows the film beat for beat: the same opening lines, the same captions in the same order, and the same
+closing line.
 
-And then you wait.
+Job booked.
+Skip delivered.
+Invoice sent.
 
-Introducing **Fleetlix Pay, powered by Blink Payment**: card payments built into the job itself.
+Still waiting to be paid. 🕰️
 
-Here's how it works:
+Meet **Fleetlix Pay, powered by Blink Payment**. 💳
 
-1️⃣ Send a pay link from the job. "Pay before delivery" holds the job until it's paid.
-2️⃣ Your customer gets an email in your name and your colours, and pays by card on their phone in seconds.
-3️⃣ The payment lands on the job, live. The job moves to Ready to go for the driver, and the receipt is there on the job.
+Get paid before the wheels turn. Here's one payment, start to finish:
 
-You can also take a card there and then, or key in a phone order. Whichever way you're paid, it's recorded right on the job.
+📤 **Send a pay link from the job.**
+Pay before delivery holds the job until it's paid.
 
-🔒 Card numbers are tokenised by Blink. Fleetlix never sees or stores them.
-✅ A job only counts as paid once Blink confirms the payment.
+📧 **Your customer gets it by email.**
+In your name and colours, with one button to pay.
 
-No more chasing payments before the wheels turn.
+📱 **They pay by card in seconds.**
+Card numbers are tokenised by Blink. Fleetlix never sees or stores them.
 
-👉 See it at fleetlix.com
+✅ **Paid. Confirmed by Blink.**
+Only a payment Blink confirms counts as paid.
+
+🚛 **It lands on the job, live.**
+Paid, the job moves to Ready to go for the driver.
+
+Card now. Pay link. Phone order.
+Every way to get paid, right on the job.
+
+👉 fleetlix.com
 
 #WasteManagement #SkipHire #Payments #FleetManagement #Fleetlix
 
@@ -42,9 +54,9 @@ jobs? Message me or book a demo at fleetlix.com.
 
 ## If it goes out before launch
 
-Swap the line "Introducing Fleetlix Pay…" for:
+Swap the line "Meet Fleetlix Pay, powered by Blink Payment. 💳" for:
 
-> **Coming soon to Fleetlix: Fleetlix Pay, powered by Blink Payment**, card payments built into the job itself.
+> **Coming soon: Fleetlix Pay, powered by Blink Payment.** 💳
 
 and change the call to action to:
 
@@ -52,7 +64,7 @@ and change the call to action to:
 
 ## Notes
 
-- About 1,000 characters, so the hook ("And then you wait.") sits above LinkedIn's "…see more" fold.
+- The four opening lines are the film's first four seconds, and they sit above LinkedIn's "…see more" fold.
 - Tag Blink Payment's LinkedIn page in the post if you're happy to (type @Blink Payment and pick it from the
   list), so their audience sees it too.
 - Kept true to the product: no Apple Pay, no Pay by bank, no add-on price, no promise about when money
