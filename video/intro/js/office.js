@@ -51,7 +51,15 @@ function buildOffice() {
 }
 
 /* Before the logo: the real screens from the film gather around the board. */
-const MONTAGE = VERT ? [
+const MONTAGE = FEED ? [
+  // Feed cut: smaller cards, a row above the board and a row below it (the frame sees y −135–1215).
+  ['office-live-status', 290, 610, 70, 12, 0.00, 14],
+  ['yard-weighout-filled', 300, 960, 60, -3, 0.08, 14],
+  ['driver-run-done', 150, 1300, 70, -14, 0.16, 22],
+  ['driver-run-enroute', 175, 640, 1015, 14, 0.05, 24],
+  ['yard-wtn', 400, 960, 1000, 3, 0.13, 10],
+  ['driver-signoff-signed', 175, 1290, 1015, -14, 0.20, 24],
+] : VERT ? [
   // Vertical cut: a row above the board and a row below it (stage px; the frame sees x 420–1500, y −420–1500).
   ['office-live-status', 300, 640, 30, 12, 0.00, 14],
   ['yard-weighout-filled', 320, 972, 20, -3, 0.08, 14],

@@ -111,6 +111,7 @@ node render.cjs                                        # full film → out/fleet
 node render.cjs --stills 6,18.4,30.7,45 --dir out/stills
 node render.cjs --from 35 --to 46 --fps 30 --out out/end.mp4
 node render.cjs --vertical --fps 30                    # vertical cut → out/fleetlix-intro-vertical-1080x1920.mp4
+node render.cjs --feed --fps 30                        # 4:5 feed cut → out/fleetlix-intro-4x5-1080x1350.mp4
 ```
 
 A full render takes about 20 minutes at 60 fps. `out/` is git-ignored: the MP4 is a build product, not source.
@@ -157,6 +158,10 @@ mindmap
       Phone turns sideways above the lorry to sign
       Weigh Out dialog and WTN stacked above the lorry
 ```
+
+**4:5 feed cut** (`?feed`, `--feed`): the vertical cut in a 1080×1350 frame for LinkedIn and Instagram feeds.
+It turns `VERT` on as well and adds `FEED` for what differs: the world scenes at `WZ` (stage height = 1350),
+smaller office poses so the display stays under the caption, a smaller `MONTAGE`, and `html.feed` in `film.css`.
 
 Everything vertical is behind `VERT` (`js/util.js`): poses in `officePose()` and `phonePose()`, `MONTAGE` in
 `js/office.js`, `CALL` in `js/phone.js`, the site and yard scale (`SITE_K`, `YARD_K`), and the

@@ -42,8 +42,8 @@ const LANE_C = centre(TILE.lane), START_C = centre(TILE.start);
 // job's tile and draws it to the stage centre.
 // Vertical cut: the office is seen 1:1 with the stage centre on the frame centre, so this is the
 // display pose that puts display point F on frame point A at scale s.
-const vpose = (F, A, s, ry, rx) => [A[0] + 420 - (12 + F[0] - 732) * s, A[1] - 420 - (12 + F[1] - 462) * s, s, ry, rx];
-const DIVE_POSE = VERT ? vpose(LANE_C, [560, 1200], 1.75, 0, 0) : [985, 410, 1.22, 0, 0];
+const vpose = (F, A, s, ry, rx) => [A[0] - FW / 2 + 960 - (12 + F[0] - 732) * s, A[1] - FH / 2 + 540 - (12 + F[1] - 462) * s, s, ry, rx];
+const DIVE_POSE = FEED ? vpose(LANE_C, [560, 900], 1.4, 0, 0) : VERT ? vpose(LANE_C, [560, 1200], 1.75, 0, 0) : [985, 410, 1.22, 0, 0];
 const CHIP_STAGE = [DIVE_POSE[0] + (12 + LANE_C[0] - 732) * DIVE_POSE[2], DIVE_POSE[1] + (12 + LANE_C[1] - 462) * DIVE_POSE[2]];
 const ZOOM = 30;
 const DRAG = { grab: 3.58, go: 3.72, land: 4.72 };
@@ -56,6 +56,7 @@ const R = {};          // element refs
 // finishing layers move out to the frame so the camera on the stage doesn't move them.
 function verticalFrame() {
   document.documentElement.classList.add('vertical');
+  if (FEED) document.documentElement.classList.add('feed');
   const stage = $('stage'), frame = document.createElement('div');
   frame.id = 'frame';
   stage.parentNode.insertBefore(frame, stage);
@@ -64,7 +65,8 @@ function verticalFrame() {
 }
 // The vertical camera: stage point (x, y) on the frame centre at zoom z.
 function cam(t, tt) {
-  if (t >= 9.97 && t < 31.75) return { z: VZ, x: 960, y: 540 };          // cab, site, yard
+  if (t >= 9.97 && t < 31.75) return { z: WZ, x: 960, y: 540 };
+  if (FEED) return { z: kf(tt, [[37.0, 1], [38.3, 0.8, Ease.io3]]), x: 960, y: 540 };          // cab, site, yard
   return { z: kf(tt, [[35.3, 1], [35.9, 1.12, Ease.out3], [37.0, 1.12], [38.3, 0.76, Ease.io3]]), x: 960, y: 540 };  // office 1:1; in on the loop, out for the wordmark's width
 }
 
@@ -133,6 +135,14 @@ function setRam(p, phi) {
 
 /* ── Office ────────────────────────────────────────────────────────────── */
 function officePose(t) {
+  if (FEED) {
+    // As the vertical cut, with the display smaller and lower: its top edge stays under the caption (y 340).
+    const grab = vpose(START_C, [300, 930], 1.3, -5, 2);
+    if (t < 20) return kf(t, [[0, vpose([720, 450], [620, 840], 0.5, -28, 14)], [1.8, vpose([720, 450], [540, 760], 0.6, -14, 6), Ease.outExpo], [3.05, grab, Ease.io3], [DRAG.go, grab],
+      [DRAG.land, vpose(LANE_C, [620, 1100], 1.25, -4, 1.5), Ease.io3], [7.9, vpose(LANE_C, [600, 1130], 1.3, -3, 1), Ease.sine], [8.75, DIVE_POSE, Ease.io3]]);
+    return kf(t, [[33.35, DIVE_POSE], [34.35, vpose(LANE_C, [600, 1100], 1.1, -12, 4), Ease.io3], [35.3, vpose(LANE_C, [590, 1090], 1.05, -10, 3), Ease.sine],
+      [36.05, [960, 540, 0.6, -6, 2], Ease.io3], [37.7, [960, 540, 0.64, 4, 1], Ease.sine], [38.25, [960, 540, 0.03, 0, 0], Ease.in3]]);
+  }
   if (VERT) {
     // Wide on the whole board, in on the waiting job, then the camera follows the drag to Sam Reid's lane.
     const grab = vpose(START_C, [300, 1195], 1.6, -5, 2);   // the display's top edge sits just under the caption
@@ -388,7 +398,7 @@ function renderYard(t) {
 
 /* ── Transfer note and the packet that carries it home ─────────────────── */
 // Vertical cut: the packet layer is on the frame; it loops up from the note and back to the frame centre.
-const PKT = VERT ? { a: [540, 940], b: [1060, 380], c: [20, 330], d: [540, 960] } : { a: [1450, 505], b: [1660, 60], c: [1080, 20], d: [960, 540] };
+const PKT = FEED ? { a: [540, 660], b: [1060, 270], c: [20, 230], d: [540, 675] } : VERT ? { a: [540, 940], b: [1060, 380], c: [20, 330], d: [540, 960] } : { a: [1450, 505], b: [1660, 60], c: [1080, 20], d: [960, 540] };
 function bez(u) {
   const m = 1 - u;
   return [0, 1].map((k) => m * m * m * PKT.a[k] + 3 * m * m * u * PKT.b[k] + 3 * m * u * u * PKT.c[k] + u * u * u * PKT.d[k]);
@@ -606,7 +616,7 @@ function renderFx(t, tt) {
   show(R.wipe, t > 9.6 && t < 10.95 ? wo : 0);
   if (t > 9.6 && t < 10.95) {
     const p = prog(t, 9.97, 10.6, Ease.io4), c = cardRect(t);
-    const n = VERT ? { x: FW / 2 + (c.x - 960) * VZ, y: FH / 2 + (c.y - 540) * VZ, w: c.w * VZ, h: c.h * VZ, r: c.r * VZ } : c;
+    const n = VERT ? { x: FW / 2 + (c.x - 960) * WZ, y: FH / 2 + (c.y - 540) * WZ, w: c.w * WZ, h: c.h * WZ, r: c.r * WZ } : c;
     st(R.wipe, 'clipPath', `inset(${f2(n.y * p)}px ${f2((FW - n.x - n.w) * p)}px ${f2((FH - n.y - n.h) * p)}px ${f2(n.x * p)}px round ${f2(n.r * p)}px)`);
   }
   // Cyan return: the packet opens into the completed job card.

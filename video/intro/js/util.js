@@ -8,9 +8,15 @@ const W = 1920, H = 1080, FPS = 60, DUR = 46;
    stage and looks at it through a 1080×1920 frame: 1:1 on the office and the end card,
    and at VZ (stage height = frame height) on the cab, site and yard, whose layouts are
    then re-stacked inside the 608-px-wide slice of stage the frame can see. */
-const VERT = new URLSearchParams(location.search).has('vertical');
-const FW = VERT ? 1080 : 1920, FH = VERT ? 1920 : 1080;
+/* The 4:5 feed cut (?feed, 1080×1350 for LinkedIn and Instagram feeds) is the vertical cut in a
+   shorter frame: the world scenes are seen at WZ (stage height = 1350) and the office poses,
+   captions and montage are re-placed for the shorter frame. */
+const QS = new URLSearchParams(location.search);
+const FEED = QS.has('feed');
+const VERT = FEED || QS.has('vertical');
+const FW = VERT ? 1080 : 1920, FH = FEED ? 1350 : VERT ? 1920 : 1080;
 const VZ = 1920 / 1080;
+const WZ = FEED ? 1350 / 1080 : VZ;   // zoom on the cab, site and yard
 /** Vertical cut: a frame point (px) as a stage point, for the world scenes. */
 const V = (fx, fy) => [960 + (fx - 540) / VZ, 540 + (fy - 960) / VZ];
 

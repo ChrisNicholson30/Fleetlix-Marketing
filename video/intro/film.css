@@ -250,3 +250,12 @@ html.vertical #boardWrap { transform-origin: 1520px 425px; transform: translate(
 html.vertical #wtnLayer { transform-origin: 1450px 505.5px; transform: translate(-490px, 23px) scale(.686); }
 html.vertical #tagline { font-size: 40px; top: 640px; }
 html.vertical #url { font-size: 28px; top: 734px; }
+
+/* ── 4:5 feed cut (?feed): the vertical cut in a 1080×1350 frame ─────── */
+html.feed #frame { height: 1350px; }
+html.feed #floorGlow { top: 1080px; }
+html.feed #capScrim { background: linear-gradient(180deg, rgba(5,6,8,.92) 0%, rgba(5,6,8,.65) 20%, rgba(5,6,8,0) 34%); }
+html.feed .cap { top: 104px; }
+html.feed .cap .eb { font-size: 20px; }
+html.feed .cap h2 { font-size: 78px; }
+html.feed #streaks svg { top: 135px; transform: scale(1.5); }
