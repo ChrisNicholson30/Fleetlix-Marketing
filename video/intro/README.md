@@ -115,6 +115,21 @@ node render.cjs --vertical --fps 30                    # vertical cut → out/fl
 
 A full render takes about 20 minutes at 60 fps. `out/` is git-ignored: the MP4 is a build product, not source.
 
+## Soundtrack
+
+`audio/soundtrack.py` synthesises the film's audio: original music (130 BPM, D major) and sound effects on the
+film's beats. Nothing is sampled or licensed, so the film can be posted anywhere. It needs numpy and scipy.
+
+```bash
+python3 audio/soundtrack.py                            # → out/fleetlix-intro-soundtrack.wav
+ffmpeg -i out/fleetlix-intro-1080p60.mp4 -i out/fleetlix-intro-soundtrack.wav \
+  -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest out/with-sound.mp4
+```
+
+The tempo puts a bar line on the dive (9.95 s), the return (32.1 s) and the wordmark (41.35 s). The effect times
+in the script mirror `js/timeline.js`: when a beat moves there, move it in the script too. `STATS=1` prints
+each stem's level. The widescreen and vertical cuts share one timeline, so they share this soundtrack.
+
 ## Vertical cut (Reels and TikTok)
 
 `?vertical` in the preview URL, or `--vertical` on the renderer, gives a 1080×1920 cut of the same film: same
