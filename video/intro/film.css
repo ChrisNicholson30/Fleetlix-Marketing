@@ -223,3 +223,30 @@ body.idle #controls { opacity: 0; }
 .mcard { position: absolute; overflow: hidden; background: #0f1319; transform-origin: 50% 50%;
   box-shadow: 0 40px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.12); }
 .mcard img { display: block; width: 100%; height: auto; }
+
+/* Wrappers the vertical cut uses to re-place a block without touching its own animation. */
+#liveWrap, #boardWrap { position: absolute; left: 0; top: 0; }
+
+/* ── Vertical cut (?vertical): a 1080×1920 frame looking at the same stage ─ */
+html.vertical #frame { position: relative; width: 1080px; height: 1920px; overflow: hidden; flex: none;
+  background: var(--night); color: var(--ui-ink); font-family: var(--sans);
+  -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-feature-settings: "cv11", "ss01"; }
+html.vertical #stage { position: absolute; left: 0; top: 0; overflow: visible; background: transparent; transform-origin: 0 0; }
+html.vertical #floorGlow { left: 80px; right: 80px; top: 1560px; }
+/* Captions sit in the upper third, clear of the Reels and TikTok interface at the top and bottom. */
+html.vertical #capScrim { background: linear-gradient(180deg, rgba(5,6,8,.92) 0%, rgba(5,6,8,.7) 18%, rgba(5,6,8,0) 36%); }
+html.vertical .cap { left: 72px; top: 250px; bottom: auto; width: 940px; }
+html.vertical .cap .eb { font-size: 22px; }
+html.vertical .cap h2 { font-size: 88px; }
+html.vertical #streaks svg { position: absolute; left: -420px; top: 420px; transform: scale(1.9); transform-origin: 960px 540px; }
+html.vertical #callLine { display: none; }
+html.vertical #callout { transform-origin: 50% 50%; }
+/* The live card shows the hover card's detail half, above the phone. */
+html.vertical #liveWrap { transform-origin: 0 0; transform: translate(763px, 281px) scale(.82); }
+html.vertical #liveCard { left: 0; top: 0; }
+html.vertical #liveCard img { height: 279px; object-fit: cover; object-position: 50% 100%; }
+html.vertical #liveGlow { top: 123px; }
+html.vertical #boardWrap { transform-origin: 1520px 425px; transform: translate(-560px, 89.6px) scale(.763); }
+html.vertical #wtnLayer { transform-origin: 1450px 505.5px; transform: translate(-490px, 23px) scale(.686); }
+html.vertical #tagline { font-size: 40px; top: 640px; }
+html.vertical #url { font-size: 28px; top: 734px; }

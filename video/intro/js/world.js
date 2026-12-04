@@ -199,6 +199,7 @@ function buildSite() {
       <linearGradient id="siteGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14171c"/><stop offset=".3" stop-color="#0b0d11"/><stop offset="1" stop-color="#050607"/></linearGradient>
     </defs>
     <g id="siteCam">
+      <rect y="-1200" width="1920" height="1201" fill="#081120"/>
       <rect width="1920" height="1080" fill="url(#siteSky)"/>
       <circle cx="240" cy="760" r="720" fill="url(#siteSun)"/>
       ${skyline}
@@ -214,7 +215,7 @@ function buildSite() {
       <g transform="translate(1340 718)"><rect width="420" height="54" rx="6" fill="#121a24" stroke="#273242"/>
         <text x="20" y="35" font-family="Space Grotesk" font-weight="700" font-size="24" letter-spacing="3" fill="#e8ecf0">LINDEN PARK</text>
         <text x="236" y="34" font-family="Inter" font-weight="500" font-size="15" fill="#93a1b0">Calder Homes · 2027</text></g>
-      <rect y="${GROUND}" width="1920" height="${1080 - GROUND}" fill="url(#siteGround)"/>${gravel}
+      <rect y="${GROUND}" width="1920" height="${1080 - GROUND}" fill="url(#siteGround)"/><rect y="1079" width="1920" height="600" fill="#050607"/>${gravel}
       <path d="M0 ${GROUND + 70} C 500 ${GROUND + 50}, 1100 ${GROUND + 76}, 1920 ${GROUND + 60}" stroke="#14181e" stroke-width="16" fill="none"/>
       ${skipSVG('sSkip')}
       <g id="sChains"><line id="sCh1" stroke="#c8d2dc" stroke-width="3" stroke-dasharray="5 3"/><line id="sCh2" stroke="#c8d2dc" stroke-width="3" stroke-dasharray="5 3"/></g>
@@ -226,6 +227,8 @@ function buildSite() {
 }
 
 /* ── Yard: weighbridge with a live indicator board ─────────────────────── */
+// Vertical cut: the yard is drawn smaller, truck centred, ground at stage y YARD_GY, so the dialog stacks above it.
+const YARD_K = 0.68, YARD_GY = 967.5;
 function buildYard() {
   let stacks = '';
   [[1220, '#0098C7'], [1420, '#FF8A00'], [1620, '#3d434a']].forEach(([x, c], i) => {
@@ -238,6 +241,8 @@ function buildYard() {
       <radialGradient id="yardGlow"><stop offset="0" stop-color="rgba(0,152,199,.35)"/><stop offset="1" stop-color="rgba(0,152,199,0)"/></radialGradient>
       <radialGradient id="doorGlow" cx=".5" cy="1" r="1"><stop offset="0" stop-color="rgba(255,176,46,.55)"/><stop offset="1" stop-color="rgba(255,176,46,0)"/></radialGradient>
     </defs>
+    <g id="yardCam"${VERT ? ` transform="translate(${960 - 640 * YARD_K} ${YARD_GY - GROUND * YARD_K}) scale(${YARD_K})"` : ''}>
+    <rect y="-1200" width="1920" height="1201" fill="#07101c"/>
     <rect width="1920" height="1080" fill="url(#yardSky)"/><circle cx="1600" cy="200" r="700" fill="url(#yardGlow)"/>
     <path d="M1060 ${GROUND} V470 L 1490 400 L 1920 470 V${GROUND} Z" fill="#0f1621"/><path d="M1060 470 L 1490 400 L 1920 470" stroke="#26344a" stroke-width="3" fill="none"/>
     <rect x="1140" y="560" width="240" height="${GROUND - 560}" fill="#0a1018"/><rect x="1140" y="560" width="240" height="${GROUND - 560}" fill="url(#doorGlow)"/>
@@ -248,15 +253,16 @@ function buildYard() {
     <rect x="182" y="${GROUND - 10}" width="22" height="14" fill="url(#hazard)"/><rect x="1076" y="${GROUND - 10}" width="22" height="14" fill="url(#hazard)"/>
     <rect x="250" y="482" width="18" height="${GROUND - 496}" fill="#1a2028"/><rect x="836" y="482" width="18" height="${GROUND - 496}" fill="#1a2028"/>
     <g id="yTruckWrap">${skipSVG('ySkip')}${truckSVG('y')}</g>
+    </g>
   </svg>
-  <div id="board">
+  <div id="boardWrap"><div id="board">
     <img id="bEmpty" src="screens/yard-weighout.webp" alt="" decoding="sync">
     <img id="bFilled" src="screens/yard-weighout-filled.webp" alt="" decoding="sync">
     <div class="bcover" id="bCoverT" style="left:35px;top:360px;width:110px;height:44px;background:rgb(21,26,34)"></div>
     <div class="bcover" id="bCoverN" style="left:440px;top:448px;width:100px;height:42px;background:rgb(20,31,62)"></div>
     <div id="bNetGlow"></div>
     <div id="bTap"></div>
-  </div>`;
+  </div></div>`;
   // The yard skip rides on the bed: inside the truck group, in front of the bed and behind the arm.
   const skip = $('ySkip'), ram = $('yRam');
   ram.parentNode.insertBefore(skip, ram);

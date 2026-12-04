@@ -4,6 +4,7 @@
    node render.cjs                                   # full film → out/fleetlix-intro-1080p60.mp4
    node render.cjs --stills 2,9.5,14 --dir out/stills   # PNG stills at those times
    node render.cjs --from 8 --to 12 --fps 30 --out out/clip.mp4
+   node render.cjs --vertical --fps 30               # the 1080×1920 cut for Reels and TikTok
 
    Every frame is a pure function of time (window.seek), so renders are repeatable. */
 
@@ -19,7 +20,8 @@ const ROOT = __dirname;
 const FPS = Number(opt('fps', 60));
 const FROM = Number(opt('from', 0));
 const TO = Number(opt('to', 46));
-const OUT = path.resolve(ROOT, opt('out', 'out/fleetlix-intro-1080p60.mp4'));
+const VERTICAL = argv.includes('--vertical');
+const OUT = path.resolve(ROOT, opt('out', VERTICAL ? 'out/fleetlix-intro-vertical-1080x1920.mp4' : 'out/fleetlix-intro-1080p60.mp4'));
 const CRF = opt('crf', '16');
 const STILLS = opt('stills', null);
 const DIR = path.resolve(ROOT, opt('dir', 'out/stills'));
@@ -40,9 +42,9 @@ function serve() {
 
 (async () => {
   const server = await serve();
-  const url = `http://127.0.0.1:${server.address().port}/index.html?render=1`;
+  const url = `http://127.0.0.1:${server.address().port}/index.html?render=1${VERTICAL ? '&vertical=1' : ''}`;
   const browser = await chromium.launch({ args: ['--font-render-hinting=none', '--force-color-profile=srgb', '--hide-scrollbars'] });
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: VERTICAL ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });

@@ -110,9 +110,43 @@ Render with headless Chromium (Playwright) and ffmpeg:
 node render.cjs                                        # full film → out/fleetlix-intro-1080p60.mp4
 node render.cjs --stills 6,18.4,30.7,45 --dir out/stills
 node render.cjs --from 35 --to 46 --fps 30 --out out/end.mp4
+node render.cjs --vertical --fps 30                    # vertical cut → out/fleetlix-intro-vertical-1080x1920.mp4
 ```
 
-A full render takes about 20 minutes. `out/` is git-ignored: the MP4 is a build product, not source.
+A full render takes about 20 minutes at 60 fps. `out/` is git-ignored: the MP4 is a build product, not source.
+
+## Vertical cut (Reels and TikTok)
+
+`?vertical` in the preview URL, or `--vertical` on the renderer, gives a 1080×1920 cut of the same film: same
+timeline, same captions, same real screens. It is not a crop. A 1080×1920 frame looks at the 1920×1080 stage
+through a camera (`cam()` in `js/timeline.js`), and each scene is re-stacked for the narrow frame.
+
+```mermaid
+mindmap
+  root((Vertical cut 1080x1920))
+    Frame
+      Stage sits inside a frame
+      Backdrop, captions, wipes and grain live on the frame
+      Captions in the upper third, clear of the app interface
+    Office and end card
+      Camera 1 to 1
+      Wide on the board, then in on the waiting job
+      Camera follows the drag to the lane
+      Montage in a row above and a row below the board
+      Zooms out so the wordmark fits the width
+    Cab, site and yard
+      Camera at stage height equals frame height
+      Phone large and centred
+      Callout sits over the job card like a lens
+      Office live card above the phone
+      Phone turns sideways above the lorry to sign
+      Weigh Out dialog and WTN stacked above the lorry
+```
+
+Everything vertical is behind `VERT` (`js/util.js`): poses in `officePose()` and `phonePose()`, `MONTAGE` in
+`js/office.js`, `CALL` in `js/phone.js`, the site and yard scale (`SITE_K`, `YARD_K`), and the
+`html.vertical` rules at the foot of `film.css`. The widescreen film takes none of those branches. Keep the
+main action between about y 250 and y 1500: Reels and TikTok cover the top and bottom of the frame.
 
 ## Where things live
 

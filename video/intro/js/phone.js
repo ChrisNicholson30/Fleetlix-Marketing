@@ -7,7 +7,9 @@ const PH_TOP = 54;  // app screens start under the status bar
 // Signature pad canvas, in app-screen px (the pad is rotated for a landscape signature).
 const PAD = { x: 78, y: 14, w: 232, h: 770 };
 // The magnified callout beside the phone: the top of the Next Up card, 1.5x.
-const CALL = { crop: { x: 16, y: 271, w: 361, h: 96 }, z: 1.5, left: -610, top: 236 };
+// Vertical cut: there is no room beside the phone, so it sits over the card like a lens.
+const CALL = VERT ? { crop: { x: 16, y: 271, w: 361, h: 96 }, z: 1.42, left: (417 - 361 * 1.42) / 2, top: 317 }
+  : { crop: { x: 16, y: 271, w: 361, h: 96 }, z: 1.5, left: -610, top: 236 };
 const CALL_TO = [12 + 16, 12 + PH_TOP + 271 + 48];  // where its connector meets the card, phone px
 const PH_SCREENS = ['runAssigned', 'runEnroute', 'runOnsite', 'signoff', 'padDrv', 'signoffDrv', 'padCus', 'signoffSigned', 'runDone'];
 const PH_SRC = {

@@ -4,6 +4,16 @@
 
 const W = 1920, H = 1080, FPS = 60, DUR = 46;
 
+/* The vertical cut (?vertical, 1080×1920 for Reels and TikTok) keeps the same 1920×1080
+   stage and looks at it through a 1080×1920 frame: 1:1 on the office and the end card,
+   and at VZ (stage height = frame height) on the cab, site and yard, whose layouts are
+   then re-stacked inside the 608-px-wide slice of stage the frame can see. */
+const VERT = new URLSearchParams(location.search).has('vertical');
+const FW = VERT ? 1080 : 1920, FH = VERT ? 1920 : 1080;
+const VZ = 1920 / 1080;
+/** Vertical cut: a frame point (px) as a stage point, for the world scenes. */
+const V = (fx, fy) => [960 + (fx - 540) / VZ, 540 + (fy - 960) / VZ];
+
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 const lerp = (a, b, p) => a + (b - a) * p;
 

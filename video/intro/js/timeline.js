@@ -25,6 +25,7 @@ const CAPTIONS = [
   [27.6, 30.8, 'Weighbridge', 'Weighed. The WTN|writes itself.'],
   [33.3, 35.3, 'Back at base', 'Done, and back|on the board.'],
 ];
+if (VERT) CAPTIONS[6][0] = 33.8;   // the vertical pull-out clears the caption area a little later
 // Finger taps on the driver app: [time, x, y] in phone-screen px (app y + PH_TOP).
 const PHONE_TAPS = [[14.55, 261, 578], [20.62, 261, 548], [21.68, 261, 548], [22.3, 196, 441], [23.5, 36, 585], [24.12, 196, 681], [25.32, 36, 585], [26.05, 196, 812]];
 // Which app screen is up, and from when (each fades in over SWAP s).
@@ -39,7 +40,10 @@ const NEXT_UP = { x: 16, y: 270 + PH_TOP, w: 361, h: 162, r: 14 };  // the Next 
 const LANE_C = centre(TILE.lane), START_C = centre(TILE.start);
 // The dive and the return hold the board square-on (DIVE_POSE); the zoom then runs about the
 // job's tile and draws it to the stage centre.
-const DIVE_POSE = [985, 410, 1.22, 0, 0];
+// Vertical cut: the office is seen 1:1 with the stage centre on the frame centre, so this is the
+// display pose that puts display point F on frame point A at scale s.
+const vpose = (F, A, s, ry, rx) => [A[0] + 420 - (12 + F[0] - 732) * s, A[1] - 420 - (12 + F[1] - 462) * s, s, ry, rx];
+const DIVE_POSE = VERT ? vpose(LANE_C, [560, 1200], 1.75, 0, 0) : [985, 410, 1.22, 0, 0];
 const CHIP_STAGE = [DIVE_POSE[0] + (12 + LANE_C[0] - 732) * DIVE_POSE[2], DIVE_POSE[1] + (12 + LANE_C[1] - 462) * DIVE_POSE[2]];
 const ZOOM = 30;
 const DRAG = { grab: 3.58, go: 3.72, land: 4.72 };
@@ -48,7 +52,24 @@ const WEIGH_TAP = [336 * 1.25, 454 * 1.25];  // Complete weigh-out, in board px 
 const R = {};          // element refs
 
 /* ── Init ──────────────────────────────────────────────────────────────── */
+// Vertical cut: the stage goes inside a 1080×1920 frame; the backdrop, captions, wipes and
+// finishing layers move out to the frame so the camera on the stage doesn't move them.
+function verticalFrame() {
+  document.documentElement.classList.add('vertical');
+  const stage = $('stage'), frame = document.createElement('div');
+  frame.id = 'frame';
+  stage.parentNode.insertBefore(frame, stage);
+  frame.append($('bg'), stage, ...['packetLayer', 'streaks', 'capScrim', 'captions', 'wipe', 'wipe2', 'flash', 'vignette', 'grain'].map($));
+  R.stage = stage; R.frame = frame;
+}
+// The vertical camera: stage point (x, y) on the frame centre at zoom z.
+function cam(t, tt) {
+  if (t >= 9.97 && t < 31.75) return { z: VZ, x: 960, y: 540 };          // cab, site, yard
+  return { z: kf(tt, [[35.3, 1], [35.9, 1.12, Ease.out3], [37.0, 1.12], [38.3, 0.76, Ease.io3]]), x: 960, y: 540 };  // office 1:1; in on the loop, out for the wordmark's width
+}
+
 function init() {
+  if (VERT) verticalFrame();
   $('defs').innerHTML = sharedDefs();
   buildOffice(); buildLiveCard(); buildMontage(); buildPhone(); buildCab(); buildSite(); buildYard(); buildWtn(); buildRingAndEnd(); buildStreaks(); buildCaptions(); buildGrain();
   [
@@ -112,6 +133,14 @@ function setRam(p, phi) {
 
 /* ── Office ────────────────────────────────────────────────────────────── */
 function officePose(t) {
+  if (VERT) {
+    // Wide on the whole board, in on the waiting job, then the camera follows the drag to Sam Reid's lane.
+    const grab = vpose(START_C, [300, 1195], 1.6, -5, 2);   // the display's top edge sits just under the caption
+    if (t < 20) return kf(t, [[0, vpose([720, 450], [620, 1200], 0.54, -28, 14)], [1.8, vpose([720, 450], [540, 1010], 0.66, -14, 6), Ease.outExpo], [3.05, grab, Ease.io3], [DRAG.go, grab],
+      [DRAG.land, vpose(LANE_C, [620, 1400], 1.5, -4, 1.5), Ease.io3], [7.9, vpose(LANE_C, [600, 1400], 1.55, -3, 1), Ease.sine], [8.75, DIVE_POSE, Ease.io3]]);
+    return kf(t, [[33.35, DIVE_POSE], [34.35, vpose(LANE_C, [600, 1260], 1.25, -12, 4), Ease.io3], [35.3, vpose(LANE_C, [590, 1250], 1.2, -10, 3), Ease.sine],
+      [36.05, [960, 540, 0.6, -6, 2], Ease.io3], [37.7, [960, 540, 0.64, 4, 1], Ease.sine], [38.25, [960, 540, 0.03, 0, 0], Ease.in3]]);
+  }
   if (t < 20) return kf(t, [[0, [1210, 650, 0.68, -28, 14]], [1.8, [1150, 532, 0.78, -18, 6], Ease.outExpo], [3.05, [1000, 400, 1.18, -6, 2], Ease.io3], [7.9, [985, 410, 1.22, -4, 1.5], Ease.sine], [8.75, DIVE_POSE, Ease.io3]]);
   return kf(t, [[33.35, DIVE_POSE], [34.35, [1130, 520, 0.84, -16, 5], Ease.io3], [35.3, [1110, 525, 0.8, -14, 4], Ease.sine], [36.05, [960, 540, 0.46, -6, 2], Ease.io3], [37.7, [960, 540, 0.5, 4, 1], Ease.sine], [38.25, [960, 540, 0.03, 0, 0], Ease.in3]]);
 }
@@ -232,8 +261,10 @@ function renderLive(t) {
 }
 
 /* ── Cab ───────────────────────────────────────────────────────────────── */
+const CAB_DX = 100;   // vertical cut: cab x 860 on the frame centre
 function cabCam(t) {
   const push = prog(t, 16.45, 17.35, Ease.io4);
+  if (VERT) return { s: 1, dx: 0, dy: 0, push };
   return { s: 1 + 0.16 * push, dx: -30 * push, dy: 70 * push, push };
 }
 function roadDist(t) {
@@ -251,8 +282,16 @@ function renderCab(t) {
   attr(R.cabWorld, 'transform', `translate(0 ${bob.toFixed(2)})`);
   const c = cabCam(t), wp = prog(t, 20.85, 21.3, Ease.lin), wx = -1920 * Ease.io3(wp);
   const T = `translate(${f2(wx + c.dx)}px,${f2(c.dy)}px) scale(${c.s.toFixed(4)})`;
-  st(R.cab, 'transformOrigin', '1430px 470px'); st(R.cabFront, 'transformOrigin', '1430px 470px');
-  tf(R.cab, T); tf(R.cabFront, T);
+  if (VERT) {
+    // The cab slides so the road sits either side of the phone; the cradle follows the phone.
+    const P = phonePose(t);
+    tf(R.cab, `translate(${f2(wx + CAB_DX)}px,0)`);
+    st(R.cabFront, 'transformOrigin', '0 0');
+    tf(R.cabFront, `translate(${f2(wx + P.cx)}px,${f2(P.cy)}px) scale(${(P.s / 0.9).toFixed(4)}) translate(-1430px,-470px)`);
+  } else {
+    st(R.cab, 'transformOrigin', '1430px 470px'); st(R.cabFront, 'transformOrigin', '1430px 470px');
+    tf(R.cab, T); tf(R.cabFront, T);
+  }
   const sd = 90 * Math.sin(Math.PI * wp);
   attr(R.hb1s, 'stdDeviation', `${sd.toFixed(1)} 0`);
   const dim = c.push;
@@ -265,6 +304,7 @@ function renderCab(t) {
 
 /* ── Site ──────────────────────────────────────────────────────────────── */
 const SITE_TX = 300;
+const SITE_K = 0.6, SITE_GY = 877.5;   // vertical cut: site scale, and the stage y of its ground line
 const sitePhi = (t) => kf(t, [[22.45, PHI_STOW], [23.35, PHI_REACH, Ease.io3], [23.8, PHI_REACH], [25.55, PHI_STOW, Ease.io3]]);
 function renderSite(t) {
   const vis = t >= 20.8 && t < 27.4;
@@ -276,7 +316,9 @@ function renderSite(t) {
   attr(R.hb2s, 'stdDeviation', `${sd.toFixed(1)} 0`);
   st(R.site, 'filter', sd > 0.5 ? 'url(#hb2)' : 'none');
   const z = 1 + 0.035 * prog(t, 21, 27.3, Ease.lin);
-  attr(R.siteCam, 'transform', `translate(${f2(700 * (1 - z))} ${f2(760 * (1 - z))}) scale(${z.toFixed(4)})`);
+  // Vertical cut: the site is drawn smaller so the whole lorry and skip fit under the phone.
+  if (VERT) attr(R.siteCam, 'transform', `translate(${f2(960 - 765 * SITE_K * z)} ${f2(SITE_GY - GROUND * SITE_K * z)}) scale(${(SITE_K * z).toFixed(4)})`);
+  else attr(R.siteCam, 'transform', `translate(${f2(700 * (1 - z))} ${f2(760 * (1 - z))}) scale(${z.toFixed(4)})`);
 
   const tx = kf(t, [[21.0, -780], [22.3, SITE_TX, Ease.out3]]);
   const since = t - 22.3, bob = since > 0 ? 3.2 * Math.exp(-since * 5) * Math.sin(since * 17) : 0;
@@ -345,7 +387,8 @@ function renderYard(t) {
 }
 
 /* ── Transfer note and the packet that carries it home ─────────────────── */
-const PKT = { a: [1450, 505], b: [1660, 60], c: [1080, 20], d: [960, 540] };
+// Vertical cut: the packet layer is on the frame; it loops up from the note and back to the frame centre.
+const PKT = VERT ? { a: [540, 940], b: [1060, 380], c: [20, 330], d: [540, 960] } : { a: [1450, 505], b: [1660, 60], c: [1080, 20], d: [960, 540] };
 function bez(u) {
   const m = 1 - u;
   return [0, 1].map((k) => m * m * m * PKT.a[k] + 3 * m * m * u * PKT.b[k] + 3 * m * u * u * PKT.c[k] + u * u * u * PKT.d[k]);
@@ -385,6 +428,20 @@ function renderPacket(t) {
 
 /* ── Phone ─────────────────────────────────────────────────────────────── */
 function phonePose(t) {
+  if (VERT) {
+    // Large and centred in the cab; it drops and shrinks to make room for the office card;
+    // on site it stands over the lorry, and turns up out of its way to sign.
+    const push = cabCam(t).push;
+    let cx = 960, cy = lerp(618.75, 778.2, push), s = lerp(0.7706, 0.647, push), r = 0;
+    const w1 = prog(t, 20.85, 21.3, Ease.io3);
+    cy = lerp(cy, 613 + Math.sin(t * 1.3) * 4, w1); s = lerp(s, 0.703, w1);
+    r = lerp(0, -1.5 + Math.sin(t * 0.9) * 0.6, w1);
+    const land = Math.max(...LANDSCAPE.map(([a, b]) => prog(t, a, a + 0.34, Ease.io3) * (1 - prog(t, b, b + 0.34, Ease.io3))));
+    r += -90 * land; cy -= 163 * land; s *= 1 - 0.04 * land;
+    const w2 = prog(t, 26.9, 27.35, Ease.in3);
+    cx = lerp(cx, 1560, w2); r = lerp(r, 12, w2);
+    return { cx, cy, s, r };
+  }
   const c = cabCam(t);
   let cx = 1430 + c.dx, cy = 470 + c.dy, s = 0.9 * c.s, r = 0;
   const w1 = prog(t, 20.85, 21.3, Ease.io3);
@@ -548,16 +605,17 @@ function renderFx(t, tt) {
   const wo = Math.min(prog(t, 9.6, 9.92, Ease.in2), 1 - prog(t, 10.6, 10.95, Ease.io2));
   show(R.wipe, t > 9.6 && t < 10.95 ? wo : 0);
   if (t > 9.6 && t < 10.95) {
-    const p = prog(t, 9.97, 10.6, Ease.io4), n = cardRect(t);
-    st(R.wipe, 'clipPath', `inset(${f2(n.y * p)}px ${f2((1920 - n.x - n.w) * p)}px ${f2((1080 - n.y - n.h) * p)}px ${f2(n.x * p)}px round ${f2(n.r * p)}px)`);
+    const p = prog(t, 9.97, 10.6, Ease.io4), c = cardRect(t);
+    const n = VERT ? { x: FW / 2 + (c.x - 960) * VZ, y: FH / 2 + (c.y - 540) * VZ, w: c.w * VZ, h: c.h * VZ, r: c.r * VZ } : c;
+    st(R.wipe, 'clipPath', `inset(${f2(n.y * p)}px ${f2((FW - n.x - n.w) * p)}px ${f2((FH - n.y - n.h) * p)}px ${f2(n.x * p)}px round ${f2(n.r * p)}px)`);
   }
   // Cyan return: the packet opens into the completed job card.
   const show2 = t > 31.84 && t < 32.4;
   show(R.wipe2, show2 ? 1 - prog(t, 32.12, 32.38, Ease.io2) : 0);
   if (show2) {
     const p = 1 - prog(t, 31.85, 32.12, Ease.in3);
-    const x = 960 - 60, y = 540 - 28;
-    st(R.wipe2, 'clipPath', `inset(${f2(y * p)}px ${f2((1920 - x - 120) * p)}px ${f2((1080 - y - 56) * p)}px ${f2(x * p)}px round ${f2(16 * p)}px)`);
+    const x = FW / 2 - 60, y = FH / 2 - 28;
+    st(R.wipe2, 'clipPath', `inset(${f2(y * p)}px ${f2((FW - x - 120) * p)}px ${f2((FH - y - 56) * p)}px ${f2(x * p)}px round ${f2(16 * p)}px)`);
   }
   const fl = Math.max(win(t, 9.88, 10.3, 0.05, 0.35) * 0.25, win(t, 32.1, 32.5, 0.04, 0.35) * 0.3, win(tt, 38.3, 38.75, 0.04, 0.4) * 0.18);
   show(R.flash, fl);
@@ -601,6 +659,7 @@ function render(t) {
   t = clamp(t, 0, DUR);
   // The ending (ring and wordmark) was timed before the montage; run it MONT seconds late.
   const tt = t < MONT_A ? t : t < MONT_A + MONT ? MONT_A - 0.0001 : t - MONT;
+  if (VERT) { const c = cam(t, tt); tf(R.stage, `translate(${f2(FW / 2 - c.x * c.z)}px,${f2(FH / 2 - c.y * c.z)}px) scale(${c.z.toFixed(4)})`); }
   renderBg(t, tt); renderOffice(t); renderMontage(t); renderCab(t); renderSite(t); renderYard(t); renderPhone(t); renderLive(t);
   renderWtn(t); renderPacket(t); renderRing(tt); renderEnd(tt); renderCaptions(t); renderFx(t, tt);
 }
@@ -611,9 +670,9 @@ const RENDER = params.has('render');
 let now = parseFloat(params.get('t') || '0'), playing = !RENDER && !params.has('paused'), last = 0;
 
 function fit() {
-  const stage = $('stage');
+  const stage = VERT ? $('frame') : $('stage');
   if (RENDER) { stage.style.transform = 'none'; return; }
-  stage.style.transform = `scale(${Math.min(innerWidth / W, innerHeight / H)})`;
+  stage.style.transform = `scale(${Math.min(innerWidth / FW, innerHeight / FH)})`;
 }
 
 window.seek = (t) => { now = t; render(t); };
