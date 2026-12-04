@@ -1,8 +1,9 @@
 /* Fleetlix intro film: the timeline. render(t) draws one frame at film time t.
 
    Every app screen in the film is the real Fleetlix app, captured with made-up
-   data (see capture/README.md). The film moves the camera, the cursor and the
-   one job being dragged; it never draws a feature the product doesn't have.
+   data (see capture/README.md). The film adds motion on top (camera, cursor,
+   callouts, the beam, the phone turning, typing, scans); it never draws a
+   feature the product doesn't have.
 
    0.0  Office: a website booking waits in Unallocated; it's dragged onto Sam Reid
    8.8  Dive into the job's tile (amber)
@@ -11,8 +12,9 @@
   20.9  Site: Sign Off & Complete, driver and customer signatures
   26.9  Weighbridge: weigh out (tare and net), and the WTN Fleetlix generates
   31.0  The note flies back (cyan) and we pull out of the same tile, now DONE
-  35.3  The loop: office, driver, site, yard
-  37.5  The loop folds into the two Ls of the wordmark; FLEETLIX */
+  35.3  The real screens gather round the board in a 3D wall, then collapse
+  38.3  The loop: office, driver, site, yard
+  40.5  The loop folds into the two Ls of the wordmark; FLEETLIX */
 
 const CAPTIONS = [
   [0.9, 4.4, 'Office', 'Every booking.|One live board.'],
@@ -24,11 +26,15 @@ const CAPTIONS = [
   [33.3, 35.3, 'Back at base', 'Done, and back|on the board.'],
 ];
 // Finger taps on the driver app: [time, x, y] in phone-screen px (app y + PH_TOP).
-const PHONE_TAPS = [[14.55, 261, 578], [20.62, 261, 548], [21.68, 261, 548], [22.45, 196, 441], [23.62, 36, 585], [24.28, 196, 681], [25.48, 36, 585], [26.05, 196, 812]];
+const PHONE_TAPS = [[14.55, 261, 578], [20.62, 261, 548], [21.68, 261, 548], [22.3, 196, 441], [23.5, 36, 585], [24.12, 196, 681], [25.32, 36, 585], [26.05, 196, 812]];
 // Which app screen is up, and from when (each fades in over SWAP s).
-const PHONE_SEQ = [[0, 'runAssigned'], [14.66, 'runEnroute'], [20.72, 'runOnsite'], [21.78, 'signoff'], [22.56, 'padDrv'], [23.72, 'signoffDrv'], [24.38, 'padCus'], [25.58, 'signoffSigned'], [26.16, 'runDone']];
+const PHONE_SEQ = [[0, 'runAssigned'], [14.66, 'runEnroute'], [20.72, 'runOnsite'], [21.78, 'signoff'], [22.4, 'padDrv'], [23.6, 'signoffDrv'], [24.22, 'padCus'], [25.42, 'signoffSigned'], [26.16, 'runDone']];
 const SWAP = 0.14;
-const PAD_REVEAL = { padDrv: [22.7, 23.45], padCus: [24.52, 25.28] };
+const PAD_REVEAL = { padDrv: [22.78, 23.38], padCus: [24.6, 25.2] };
+// The pad asks the driver to turn the phone: [turn, back] for each signature.
+const LANDSCAPE = [[22.42, 23.58], [24.24, 25.4]];
+// The montage of real screens before the logo, and how far it pushes the ending back.
+const MONT_A = 35.3, MONT = 3.0;
 const NEXT_UP = { x: 16, y: 270 + PH_TOP, w: 361, h: 162, r: 14 };  // the Next Up card on the driver's run
 const LANE_C = centre(TILE.lane), START_C = centre(TILE.start);
 // The dive and the return hold the board square-on (DIVE_POSE); the zoom then runs about the
@@ -44,9 +50,9 @@ const R = {};          // element refs
 /* ── Init ──────────────────────────────────────────────────────────────── */
 function init() {
   $('defs').innerHTML = sharedDefs();
-  buildOffice(); buildLiveCard(); buildPhone(); buildCab(); buildSite(); buildYard(); buildWtn(); buildRingAndEnd(); buildStreaks(); buildCaptions(); buildGrain();
+  buildOffice(); buildLiveCard(); buildMontage(); buildPhone(); buildCab(); buildSite(); buildYard(); buildWtn(); buildRingAndEnd(); buildStreaks(); buildCaptions(); buildGrain();
   [
-    'bg', 'auroraA', 'auroraC', 'office', 'officeCam', 'displayWrap', 'sheen', 'cursor', 'grab', 'dTap',
+    'bg', 'auroraA', 'auroraC', 'office', 'officeCam', 'displayWrap', 'sheen', 'cursor', 'grab', 'dTap', 'build', 'tilePop', 'tilePopRing', 'montage', 'beam', 'beamPath', 'liveGlow', 'callout', 'callA', 'callB', 'callLine', 'callPath', 'callDot', 'bCoverT', 'bCoverN', 'bNetGlow', 'wtnScan', 'wtnLoupe',
     'schStart', 'schPatch', 'schAssigned', 'schDone', 'tileLane', 'tileDone', 'tileDrag', 'liveLayer', 'liveCard',
     'cab', 'cabSvg', 'cabWorld', 'cabFront', 'site', 'siteCam', 'sTruck', 'sArmG', 'sRamC', 'sRamR', 'sSkip', 'sCh1', 'sCh2', 'sBeacon', 'craneLight', 'sW0', 'sW1', 'sW2',
     'yard', 'yTruckWrap', 'yTruck', 'yW0', 'yW1', 'yW2', 'yBeacon', 'board', 'bEmpty', 'bFilled', 'bTap',
@@ -56,6 +62,11 @@ function init() {
   ].forEach((id) => { R[id] = $(id); if (!R[id]) console.warn('missing #' + id); });
   PH_SCREENS.forEach((k) => { R[k] = $(k); });
   R.padDrvCover = $('padDrvCover'); R.padCusCover = $('padCusCover');
+  R.strips = BUILD.map((_, i) => $('bs' + i));
+  R.mcards = MONTAGE.map((_, i) => $('mc' + i));
+  R.beamDots = [0, 1, 2].map((i) => $('bp' + i));
+  R.beamLen = R.beamPath.getTotalLength();
+  [R.callPath].forEach((p) => { p.setAttribute('pathLength', '1'); p.style.strokeDasharray = '1 1'; });
   for (let i = 0; i < 4; i++) { R['node' + i] = $('node' + i); R['nodeL' + i] = $('nodeL' + i); }
   for (let i = 0; i < 6; i++) R['tr' + i] = $('tr' + i);
   R.officeCam.style.perspective = '2600px';
@@ -102,7 +113,7 @@ function setRam(p, phi) {
 /* ── Office ────────────────────────────────────────────────────────────── */
 function officePose(t) {
   if (t < 20) return kf(t, [[0, [1210, 650, 0.68, -28, 14]], [1.8, [1150, 532, 0.78, -18, 6], Ease.outExpo], [3.05, [1000, 400, 1.18, -6, 2], Ease.io3], [7.9, [985, 410, 1.22, -4, 1.5], Ease.sine], [8.75, DIVE_POSE, Ease.io3]]);
-  return kf(t, [[33.35, DIVE_POSE], [34.35, [1150, 532, 0.78, -18, 6], Ease.io3], [35.3, [1140, 530, 0.8, -16, 5], Ease.sine], [35.95, [960, 280, 0.07, 0, 0], Ease.in3]]);
+  return kf(t, [[33.35, DIVE_POSE], [34.35, [1130, 520, 0.84, -16, 5], Ease.io3], [35.3, [1110, 525, 0.8, -14, 4], Ease.sine], [36.05, [960, 540, 0.46, -6, 2], Ease.io3], [37.7, [960, 540, 0.5, 4, 1], Ease.sine], [38.25, [960, 540, 0.03, 0, 0], Ease.in3]]);
 }
 function officeZoom(t) {
   if (t < 20) return Math.pow(ZOOM, prog(t, 8.75, 9.98, Ease.in3));
@@ -116,14 +127,23 @@ function dragCentre(t) {
 }
 
 function renderOffice(t) {
-  const vis = (t < 10.02) || (t >= 32.08 && t < 35.97);
+  const vis = (t < 10.02) || (t >= 32.08 && t < 38.3);
   if (!vis) { show(R.office, 0); return; }
-  const fadeIn = prog(t, 0, 1.0, Ease.out2), fadeOut = 1 - prog(t, 35.7, 35.95, Ease.in2);
+  const fadeIn = prog(t, 0, 1.0, Ease.out2), fadeOut = 1 - prog(t, 38.0, 38.25, Ease.in2);
   show(R.office, Math.min(fadeIn, fadeOut));
 
   const [cx, cy, s, ry, rx] = officePose(t);
   tf(R.displayWrap, `translate3d(${f2(cx - 732)}px,${f2(cy - 462)}px,0) rotateY(${f2(ry)}deg) rotateX(${f2(rx)}deg) scale(${s.toFixed(4)})`);
-  const blur = t < 1.2 ? 10 * (1 - prog(t, 0, 1.2, Ease.out3)) : 0;
+  const blur = t < 1.2 ? 4 * (1 - prog(t, 0, 1.2, Ease.out3)) : 0;
+  // The board builds itself: header first, then each column rises into place.
+  const building = t < 2.0;
+  show(R.build, building ? 1 : 0);
+  if (building) R.strips.forEach((el, i) => {
+    const a = i === 0 ? 0.25 : 0.5 + 0.075 * i, q = prog(t, a, a + 0.6, Ease.outExpo);
+    show(el, prog(t, a, a + 0.25));
+    tf(el, i === 0 ? `translateY(${f2((1 - q) * -24)}px)` : `translateY(${f2((1 - q) * 90)}px) scale(${(0.94 + 0.06 * q).toFixed(4)})`);
+    st(el, 'filter', q < 0.98 ? `brightness(${(1 + 0.6 * (1 - q)).toFixed(3)})` : 'none');
+  });
   st(R.displayWrap, 'filter', blur > 0.05 ? `blur(${f2(blur)}px)` : 'none');
   const z = officeZoom(t), f = (z - 1) / (ZOOM - 1);
   st(R.officeCam, 'transformOrigin', `${CHIP_STAGE[0]}px ${CHIP_STAGE[1]}px`);
@@ -132,7 +152,7 @@ function renderOffice(t) {
   // The board: before the drag, the gap the job leaves behind, then the job on Sam's lane; at the end, DONE.
   const back = t > 20;
   const landed = prog(t, DRAG.land - 0.02, DRAG.land + 0.2, Ease.io2);
-  show(R.schStart, back ? 0 : 1);
+  show(R.schStart, back || t < 2.0 ? 0 : 1);
   show(R.schPatch, !back && t >= DRAG.grab ? 1 : 0);
   show(R.schAssigned, back ? 0 : landed);
   show(R.schDone, back ? 1 : 0);
@@ -168,6 +188,20 @@ function renderOffice(t) {
   st(R.dTap, 'left', `${f2(t < 4 ? START_C[0] : LANE_C[0])}px`); st(R.dTap, 'top', `${f2(t < 4 ? START_C[1] : LANE_C[1])}px`);
   tf(R.dTap, `scale(${f2(0.3 + 1.6 * rp)})`);
 
+  // Back at base, the same tile lifts off the board: DONE.
+  const pop = back ? prog(t, 33.7, 34.15, Ease.outBack) * (1 - prog(t, 35.2, 35.7, Ease.io3)) : 0;
+  show(R.tilePop, pop > 0.001 ? 1 : 0);
+  if (pop > 0.001) {
+    tf(R.tilePop, `translateY(${f2(-52 * pop)}px) scale(${(1 + 1.25 * pop).toFixed(4)})`);
+    st(R.tilePop, 'boxShadow', `0 ${f2(30 * pop)}px ${f2(60 * pop)}px rgba(0,0,0,${f2(0.55 * pop)}), 0 0 0 ${f2(2 * pop)}px rgba(255,255,255,.7)`);
+  }
+  const rr = prog(t, 34.0, 34.8, Ease.out3);
+  show(R.tilePopRing, back && t > 34.0 && t < 34.8 ? (1 - rr) * 0.9 : 0);
+  tf(R.tilePopRing, `translateY(${f2(-52)}px) scale(${(1.2 + 1.4 * rr).toFixed(4)})`);
+  // The landing on Sam's lane gets the same ring.
+  const lr = prog(t, DRAG.land, DRAG.land + 0.7, Ease.out3);
+  if (!back) { show(R.tilePopRing, t > DRAG.land && t < DRAG.land + 0.7 ? (1 - lr) * 0.9 : 0); tf(R.tilePopRing, `scale(${(1 + 0.6 * lr).toFixed(4)})`); }
+
   const sh = Math.max(prog(t, 0.9, 2.8, Ease.io2), back ? prog(t, 33.6, 35.0, Ease.io2) : 0);
   st(R.sheen, 'backgroundPosition', `${f2(100 - 100 * (sh % 1 === 0 && sh > 0 ? 1 : sh))}% 0`);
 }
@@ -180,6 +214,21 @@ function renderLive(t) {
   const a = prog(t, 16.9, 17.45, Ease.outExpo), b = prog(t, 20.35, 20.75, Ease.in3);
   show(R.liveCard, prog(t, 16.9, 17.1) * (1 - b));
   tf(R.liveCard, `translateX(${f2((1 - a) * -80 - b * 40)}px) perspective(1600px) rotateY(${f2(8 * (1 - a) + 6)}deg) scale(${(0.96 + 0.04 * a).toFixed(4)})`);
+  // Status travels from the phone to the office: pulses along a beam, and the card's status row lights as each lands.
+  const beamOn = prog(t, 17.2, 17.6) * (1 - prog(t, 20.1, 20.4));
+  show(R.beam, beamOn);
+  st(R.beamPath, 'strokeDashoffset', f2(-t * 40));
+  let glow = 0;
+  R.beamDots.forEach((dot, i) => {
+    const ph = (t - 17.3 - i * 0.33) / 1.0;
+    const u = ph - Math.floor(ph);
+    const on = t > 17.3 + i * 0.33 && t < 20.1;
+    const pt = R.beamPath.getPointAtLength(R.beamLen * Ease.io2(u));
+    attr(dot, 'transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) scale(${(0.6 + 0.6 * Math.sin(Math.PI * u)).toFixed(3)})`);
+    attr(dot, 'opacity', on ? (Math.sin(Math.PI * u)).toFixed(3) : '0');
+    if (on) glow = Math.max(glow, Math.exp(-Math.pow((u - 1) / 0.08, 2)), Math.exp(-Math.pow(u / 0.06, 2)) * 0.6);
+  });
+  show(R.liveGlow, glow * beamOn);
 }
 
 /* ── Cab ───────────────────────────────────────────────────────────────── */
@@ -277,11 +326,19 @@ function renderYard(t) {
   attr(R.yBeacon, 'opacity', (0.25 + 0.75 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 3.2)), 2)).toFixed(3));
 
   // The real Weigh Out dialog: the tare goes in, net follows, Complete weigh-out.
-  const bi = prog(t, 28.15, 28.55, Ease.outExpo), bo = prog(t, 29.62, 29.9, Ease.in3);
+  const bi = prog(t, 28.15, 28.55, Ease.outExpo), bo = prog(t, 29.66, 29.92, Ease.in3);
   show(R.board, prog(t, 28.15, 28.3) * (1 - bo));
   tf(R.board, `translateY(${f2((1 - bi) * 30 + bo * 16)}px) scale(${(0.94 + 0.06 * bi - 0.05 * bo).toFixed(4)})`);
-  show(R.bFilled, prog(t, 28.85, 29.0));
-  const tapAt = 29.42, rp = prog(t, tapAt, tapAt + 0.45, Ease.out3);
+  show(R.bFilled, prog(t, 28.62, 28.72));
+  // The tare is typed a digit at a time; the net weight follows.
+  const n = Math.floor(clamp((t - 28.72) / 0.42) * 5.999);
+  const left = 37 + 18.6 * Math.min(5, n + (t > 29.14 ? 1 : 0));
+  st(R.bCoverT, 'left', `${f2(left)}px`); st(R.bCoverT, 'width', `${f2(Math.max(0, 145 - left))}px`);
+  show(R.bCoverN, t < 29.18 ? 1 : 0);
+  const ng = prog(t, 29.18, 29.6, Ease.out3);
+  show(R.bNetGlow, t > 29.18 ? (1 - ng) * 0.95 : 0);
+  tf(R.bNetGlow, `scale(${(1 + 0.04 * ng).toFixed(4)})`);
+  const tapAt = 29.48, rp = prog(t, tapAt, tapAt + 0.45, Ease.out3);
   st(R.bTap, 'left', `${WEIGH_TAP[0]}px`); st(R.bTap, 'top', `${WEIGH_TAP[1]}px`);
   show(R.bTap, t > tapAt && t < tapAt + 0.45 ? (1 - rp) * 0.9 : 0);
   tf(R.bTap, `scale(${f2(0.3 + 1.2 * rp)})`);
@@ -293,13 +350,24 @@ function bez(u) {
   const m = 1 - u;
   return [0, 1].map((k) => m * m * m * PKT.a[k] + 3 * m * m * u * PKT.b[k] + 3 * m * u * u * PKT.c[k] + u * u * u * PKT.d[k]);
 }
+const WTN_ROW = { y: 183, x0: 150, x1: 560 };  // the date · EWC · quantity · reg row, in note px
 function renderWtn(t) {
   const vis = t >= 29.7 && t < 31.3;
   show(R.wtnLayer, vis ? 1 : 0);
   if (!vis) return;
-  const p = prog(t, 29.75, 30.4, Ease.outExpo), c = prog(t, 30.95, 31.25, Ease.in3);
+  const p = prog(t, 29.75, 30.35, Ease.outExpo), c = prog(t, 30.98, 31.25, Ease.in3);
   show(R.wtn, prog(t, 29.75, 29.95) * (1 - prog(t, 31.1, 31.25)));
-  tf(R.wtn, `translateY(${f2((1 - p) * 460)}px) rotate(${f2((1 - p) * -5)}deg) scale(${(1 - 0.86 * c).toFixed(4)})`);
+  tf(R.wtn, `perspective(1800px) translateY(${f2((1 - p) * 420)}px) rotateX(${f2((1 - p) * 38)}deg) rotate(${f2((1 - p) * -4)}deg) scale(${(1 - 0.86 * c).toFixed(4)})`);
+  const sc = prog(t, 30.05, 30.6, Ease.io2);
+  show(R.wtnScan, t > 30.05 && t < 30.65 ? Math.sin(Math.PI * sc) : 0);
+  tf(R.wtnScan, `translateY(${f2(-120 + 811 * sc)}px)`);
+  // A loupe reads across the note's key facts: date, EWC code, quantity, vehicle.
+  const lo = win(t, 30.3, 31.0, 0.12, 0.1), lx = lerp(WTN_ROW.x0, WTN_ROW.x1, prog(t, 30.35, 30.95, Ease.io2));
+  show(R.wtnLoupe, lo);
+  st(R.wtnLoupe, 'left', `${f2(lx - 130)}px`); st(R.wtnLoupe, 'top', `${f2(WTN_ROW.y - 65 - 6 * lo)}px`);
+  tf(R.wtnLoupe, `scale(${(0.8 + 0.2 * lo).toFixed(4)})`);
+  const im = R.wtnLoupe.firstElementChild;
+  st(im, 'left', `${f2(130 - lx * 2)}px`); st(im, 'top', `${f2(65 - WTN_ROW.y * 2)}px`);
 }
 function renderPacket(t) {
   const vis = t >= 31.1 && t < 31.95;
@@ -322,6 +390,8 @@ function phonePose(t) {
   const w1 = prog(t, 20.85, 21.3, Ease.io3);
   cx = lerp(cx, 1500, w1); cy = lerp(cy, 532 + Math.sin(t * 1.3) * 6, w1); s = lerp(s, 0.98, w1);
   r = lerp(0, -1.5 + Math.sin(t * 0.9) * 0.6, w1);
+  const land = Math.max(...LANDSCAPE.map(([a, b]) => prog(t, a, a + 0.34, Ease.io3) * (1 - prog(t, b, b + 0.34, Ease.io3))));
+  r += -90 * land; cx -= 170 * land; s *= 1 - 0.04 * land;
   const w2 = prog(t, 26.9, 27.35, Ease.in3);
   cx = lerp(cx, 2440, w2); r = lerp(r, 12, w2);
   return { cx, cy, s, r };
@@ -350,6 +420,15 @@ function renderPhone(t) {
     const rise = k.startsWith('signoff') && PHONE_SEQ[i - 1] && !PHONE_SEQ[i - 1][1].startsWith('pad') ? 1 - prog(t, at, at + 0.3, Ease.outExpo) : 0;
     tf(R[k], `translateY(${f2(36 * (i === cur ? rise : 0))}px)`);
   });
+  // Callout: the top of the Next Up card, magnified, DISPATCHED then EN ROUTE.
+  const co = prog(t, 11.75, 12.2, Ease.outBack) * (1 - prog(t, 16.0, 16.3, Ease.in3));
+  show(R.callout, t > 11.75 && t < 16.3 ? clamp(co * 2) : 0);
+  tf(R.callout, `scale(${Math.max(0, co).toFixed(4)})`);
+  show(R.callB, prog(t, 14.7, 14.9));
+  st(R.callPath, 'strokeDashoffset', (1 - prog(t, 11.9, 12.35, Ease.io3) + prog(t, 15.95, 16.25, Ease.io3)).toFixed(4));
+  show(R.callDot, prog(t, 12.25, 12.4) * (1 - prog(t, 15.95, 16.1)));
+  show(R.callLine, t > 11.85 && t < 16.3 ? 1 : 0);
+
   // Each signature appears as it's drawn: the canvas cover slides down past the stroke.
   Object.entries(PAD_REVEAL).forEach(([k, [a, b]]) => {
     const p = prog(t, a, b, Ease.io2), cover = R[k + 'Cover'];
@@ -442,7 +521,7 @@ function renderEnd(t) {
   show(R.tagline, tg); tf(R.tagline, `translateY(${f2((1 - tg) * 16)}px)`);
   const ur = prog(t, 40.25, 40.8, Ease.out3);
   show(R.url, ur); tf(R.url, `translateY(${f2((1 - ur) * 10)}px)`);
-  const z = 1 + 0.025 * prog(t, 38.4, DUR, Ease.out2);
+  const z = 1 + 0.025 * prog(t, 38.4, DUR - MONT, Ease.out2);
   st(R.endSvgWrap, 'transformOrigin', '960px 540px');
   tf(R.endSvgWrap, `scale(${z.toFixed(4)})`);
 }
@@ -464,7 +543,7 @@ function renderCaptions(t) {
   show(R.capScrim, scrim * 0.95);
 }
 
-function renderFx(t) {
+function renderFx(t, tt) {
   // Amber wipe: the job's tile fills the frame, then collapses into the Next Up card on the phone.
   const wo = Math.min(prog(t, 9.6, 9.92, Ease.in2), 1 - prog(t, 10.6, 10.95, Ease.io2));
   show(R.wipe, t > 9.6 && t < 10.95 ? wo : 0);
@@ -480,7 +559,7 @@ function renderFx(t) {
     const x = 960 - 60, y = 540 - 28;
     st(R.wipe2, 'clipPath', `inset(${f2(y * p)}px ${f2((1920 - x - 120) * p)}px ${f2((1080 - y - 56) * p)}px ${f2(x * p)}px round ${f2(16 * p)}px)`);
   }
-  const fl = Math.max(win(t, 9.88, 10.3, 0.05, 0.35) * 0.25, win(t, 32.1, 32.5, 0.04, 0.35) * 0.3, win(t, 38.3, 38.75, 0.04, 0.4) * 0.18);
+  const fl = Math.max(win(t, 9.88, 10.3, 0.05, 0.35) * 0.25, win(t, 32.1, 32.5, 0.04, 0.35) * 0.3, win(tt, 38.3, 38.75, 0.04, 0.4) * 0.18);
   show(R.flash, fl);
   const s1 = prog(t, 9.55, 10.0, Ease.lin), s2 = prog(t, 32.1, 32.85, Ease.out2);
   const so = Math.max(win(t, 9.55, 10.0, 0.15, 0.2) * 0.7, win(t, 32.1, 32.85, 0.05, 0.55) * 0.7);
@@ -490,20 +569,40 @@ function renderFx(t) {
   st(R.grain, 'backgroundPosition', `${Math.floor(rnd(frame) * 256)}px ${Math.floor(rnd(frame + 0.5) * 256)}px`);
 }
 
-function renderBg(t) {
+function renderBg(t, tt) {
   show(R.bg, prog(t, 0, 1.2, Ease.out2));
   const br = 0.75 + 0.25 * Math.sin(t * 0.7);
-  const endBoost = prog(t, 37.5, 39, Ease.io2);
+  const endBoost = prog(tt, 37.5, 39, Ease.io2);
   show(R.auroraA, clamp(br * 0.9 + 0.1 * endBoost));
   show(R.auroraC, clamp((1.75 - br) * 0.85 + 0.15 * endBoost));
   tf(R.auroraA, `translate(${f2(Math.sin(t * 0.31) * 60)}px,${f2(Math.cos(t * 0.27) * 40)}px)`);
   tf(R.auroraC, `translate(${f2(Math.cos(t * 0.23) * 70)}px,${f2(Math.sin(t * 0.29) * 40)}px)`);
 }
 
+/* ── Montage of real screens ───────────────────────────────────────────── */
+function renderMontage(t) {
+  const vis = t > MONT_A && t < MONT_A + MONT;
+  show(R.montage, vis ? 1 : 0);
+  if (!vis) return;
+  const drift = prog(t, 36.1, 37.75, Ease.sine), col = prog(t, 37.72, 38.22, Ease.in3);
+  MONTAGE.forEach(([, , x, y, ry, d], i) => {
+    const el = R.mcards[i], a = MONT_A + 0.15 + d, q = prog(t, a, a + 0.75, Ease.outExpo);
+    const out = 1 + 1.4 * (1 - q), fx = 960 + (x - 960) * out, fy = 540 + (y - 540) * out;
+    const px = lerp(fx, 960, col), py = lerp(fy, 540, col);
+    const dx = (x < 960 ? -1 : 1) * 14 * drift, dy = -10 * drift * (i % 2 ? 1 : -1);
+    show(el, prog(t, a, a + 0.25) * (1 - prog(t, 38.05, 38.22)));
+    tf(el, `translate(${f2(px - x + dx)}px,${f2(py - y + dy)}px) translate(-50%,-50%) rotateY(${f2(ry * (1 - 0.4 * drift) + (1 - q) * ry * 2)}deg) scale(${((0.6 + 0.4 * q) * (1 - 0.95 * col)).toFixed(4)})`);
+    const bl = 10 * (1 - q) + 6 * col;
+    st(el, 'filter', bl > 0.1 ? `blur(${f2(bl)}px)` : 'none');
+  });
+}
+
 function render(t) {
   t = clamp(t, 0, DUR);
-  renderBg(t); renderOffice(t); renderCab(t); renderSite(t); renderYard(t); renderPhone(t); renderLive(t);
-  renderWtn(t); renderPacket(t); renderRing(t); renderEnd(t); renderCaptions(t); renderFx(t);
+  // The ending (ring and wordmark) was timed before the montage; run it MONT seconds late.
+  const tt = t < MONT_A ? t : t < MONT_A + MONT ? MONT_A - 0.0001 : t - MONT;
+  renderBg(t, tt); renderOffice(t); renderMontage(t); renderCab(t); renderSite(t); renderYard(t); renderPhone(t); renderLive(t);
+  renderWtn(t); renderPacket(t); renderRing(tt); renderEnd(tt); renderCaptions(t); renderFx(t, tt);
 }
 
 /* ── Playback ──────────────────────────────────────────────────────────── */

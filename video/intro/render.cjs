@@ -18,7 +18,7 @@ const opt = (name, dflt) => { const i = argv.indexOf('--' + name); return i >= 0
 const ROOT = __dirname;
 const FPS = Number(opt('fps', 60));
 const FROM = Number(opt('from', 0));
-const TO = Number(opt('to', 43));
+const TO = Number(opt('to', 46));
 const OUT = path.resolve(ROOT, opt('out', 'out/fleetlix-intro-1080p60.mp4'));
 const CRF = opt('crf', '16');
 const STILLS = opt('stills', null);

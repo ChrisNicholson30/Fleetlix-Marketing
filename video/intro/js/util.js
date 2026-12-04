@@ -2,7 +2,7 @@
    Everything on screen is a pure function of the film time t (seconds), so the
    browser preview and the frame-by-frame MP4 render produce identical frames. */
 
-const W = 1920, H = 1080, FPS = 60, DUR = 43;
+const W = 1920, H = 1080, FPS = 60, DUR = 46;
 
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 const lerp = (a, b, p) => a + (b - a) * p;

@@ -252,6 +252,9 @@ function buildYard() {
   <div id="board">
     <img id="bEmpty" src="screens/yard-weighout.webp" alt="" decoding="sync">
     <img id="bFilled" src="screens/yard-weighout-filled.webp" alt="" decoding="sync">
+    <div class="bcover" id="bCoverT" style="left:35px;top:360px;width:110px;height:44px;background:rgb(21,26,34)"></div>
+    <div class="bcover" id="bCoverN" style="left:440px;top:448px;width:100px;height:42px;background:rgb(20,31,62)"></div>
+    <div id="bNetGlow"></div>
     <div id="bTap"></div>
   </div>`;
   // The yard skip rides on the bed: inside the truck group, in front of the bed and behind the arm.
@@ -262,7 +265,8 @@ function buildYard() {
 /* ── Transfer note ─────────────────────────────────────────────────────── */
 /* The real WTN that Fleetlix generates for this ticket, as its PDF preview shows it. */
 function buildWtn() {
-  $('wtnLayer').innerHTML = `<div id="wtn"><img src="screens/yard-wtn.webp" alt="" decoding="sync"></div>`;
+  $('wtnLayer').innerHTML = `<div id="wtn"><img src="screens/yard-wtn.webp" alt="" decoding="sync"><div id="wtnScan"></div>
+    <div id="wtnLoupe"><img src="screens/yard-wtn.webp" alt="" decoding="sync"></div></div>`;
 }
 
 /* ── Ring and end card ─────────────────────────────────────────────────── */
