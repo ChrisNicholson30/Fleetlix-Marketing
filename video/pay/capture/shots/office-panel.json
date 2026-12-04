@@ -1,0 +1,50 @@
+{
+ "route": "/film-pay.html?job=44444444-4444-4444-8444-000000024817&w=600",
+ "as": "office",
+ "phase": "none",
+ "w": 640,
+ "h": 900,
+ "scale": 3,
+ "firstWait": 12000,
+ "now": "2026-12-04T09:38:00Z",
+ "steps": [
+  {
+   "shot": "film/panel-card.png",
+   "el": "#panel"
+  },
+  {
+   "click": {
+    "css": "[data-job-pay-panel] button:has-text('Send pay link')"
+   },
+   "wait": 800
+  },
+  {
+   "shot": "film/panel-link.png",
+   "el": "#panel"
+  },
+  {
+   "reload": {
+    "phase": "link"
+   }
+  },
+  {
+   "click": {
+    "css": "[data-job-pay-panel] button:has-text('Send pay link')"
+   },
+   "wait": 800
+  },
+  {
+   "shot": "film/panel-sent.png",
+   "el": "#panel"
+  },
+  {
+   "reload": {
+    "phase": "paid"
+   }
+  },
+  {
+   "shot": "film/panel-paid.png",
+   "el": "#panel"
+  }
+ ]
+}

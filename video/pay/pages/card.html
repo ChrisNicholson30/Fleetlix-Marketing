@@ -1,0 +1,155 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Pay £270.00</title>
+<style nonce="film">
+  .fields { margin-top:20px; }
+  .fields form { margin:0; display:flex; flex-direction:column; }
+  .fields .btn { margin-top:20px; order:9; }
+  /* Blink's own markup (blinkElement), laid out like a card terminal: name or
+     business first, then the card. :has() reorders without touching the DOM
+     Blink's script reads; without it the order is simply Blink's. */
+  .fields .field-label { order:3; display:block; margin:16px 0 6px; color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .fields .fieldgroup-container { order:4; margin:0 !important; }
+  .fields .field-label:has(+ .fieldgroup-container .blink-form__input--customer-name),
+  .fields .field-label.fx-name { order:1; margin-top:0; }
+  .fields .fieldgroup-container:has(.blink-form__input--customer-name) { order:2; }
+  .fields .field-label:has(+ .fieldgroup-container .blink-form__input--customer-email),
+  .fields .fieldgroup-container:has(.blink-form__input--customer-email) { display:none; }
+  /* Blink's hosted fields arrive as borderless 36px strips (its iframes draw
+     only the text), which read as empty space: give each a real box, 48px tall,
+     card number full width, expiry and CVV side by side. */
+  .fields .fieldgroup-container:has(.blink-form__input--card-number),
+  .fields .fieldgroup-container:has(iframe) { display:grid !important; grid-template-columns:1fr 1fr; gap:10px; }
+  .fields .blink-form__group-child { box-sizing:border-box; display:flex; align-items:center; min-height:48px; width:auto !important; float:none !important; padding:0 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  .fields .blink-form__group-child:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .fields .fieldgroup-child--width-12 { grid-column:1 / -1; }
+  .fields .blink-form__group-child iframe { flex:1; min-width:0; }
+  /* Blink's field wrapper drops to display:none when the window is resized
+     (measured on staging: the frames went from 245px to 0 wide, leaving dead
+     boxes). Pinned visible, the fields survive any resize or rotation. */
+  .fields .hostedfield-wrapper { display:block !important; flex:1 1 auto; min-width:0; height:auto; padding:0; border:0; background:transparent; box-shadow:none; }
+  .fields .hostedfield-wrapper > div { display:flex; align-items:center; width:100%; }
+  /* Same colour scheme as Blink's frame document, so the browser paints no
+     opaque white canvas behind the field in dark mode. */
+  .fields .hostedfield-frame { color-scheme:light; background:transparent; }
+  .fields .blink-form__group-child:has(.hf-focus) { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .fields .blink-form__group-child:has(.hf-user-invalid),
+  .fields form.tried .blink-form__group-child:has(.hf-invalid) { border-color:var(--bad); }
+  .fields .card-error { margin:12px 0 0; color:var(--bad); }
+  @media (max-width:420px) { .fields .cards_icons { display:none !important; } }
+  .fields .cards_icons { position:static !important; inset:auto !important; transform:none !important; display:flex; gap:4px; margin-left:8px; padding:0 !important; border:0 !important; background:none !important; flex-shrink:0; }
+  .fields .cards_icons img { height:18px; width:auto; }
+  .fields .cards_icons img:nth-child(n+3) { display:none; }
+  /* Inside the Pay Terminal (?view=terminal): the terminal already shows the
+     amount, the name and the reference, so the page is just the card. */
+  body.terminal { background:var(--card); }
+  body.terminal .wrap { padding:0; min-height:0; }
+  body.terminal .sheet { box-shadow:none; border:0; border-radius:0; background:transparent; }
+  body.terminal .body { padding:16px; }
+  .fields .blink-form__input--customer-name { box-sizing:border-box; width:100%; min-height:48px; padding:0 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; font-size:16px; }
+  .fields .blink-form__input--customer-name:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .back { display:inline-flex; align-items:center; gap:6px; margin:0 0 14px; color:var(--muted); font-size:14px; font-weight:600; text-decoration:none; }
+  .back:hover { color:var(--ink); }
+  .lead { margin:14px 0 0; color:var(--muted); font-size:15px; }
+  .acs { margin-top:16px; }
+  .exits[hidden] { display:none; }
+  /* Apple Pay, above the card fields. Hidden until Apple says this device can
+     pay (walletScript), so no empty box and no stray "or" ever shows. */
+  .wallets { margin-top:20px; }
+  .wallets[hidden] { display:none; }
+  .wallets form { margin:0; }
+  .wallets .fieldgroup-container { display:none; }
+  .wallets apple-pay-button { display:block; width:100%; --apple-pay-button-width:100%; --apple-pay-button-height:48px; --apple-pay-button-border-radius:12px; --apple-pay-button-padding:0; --apple-pay-button-box-sizing:border-box; }
+  .or { display:flex; align-items:center; gap:12px; margin:20px 0 0; color:var(--muted); font-size:13px; }
+  .or::before, .or::after { content:''; flex:1; height:1px; background:var(--line); }
+</style><style nonce="film">:root{--accent:#0098C7;--accent-ink:#1A1D21;}
+  :root { color-scheme: light dark;
+    --bg:#EEF2F6; --bg2:#E3E9F0; --card:#FFFFFF; --ink:#14181D; --muted:#5B6572; --line:#DCE2E9; --soft:#F5F7FA;
+    --ok:#127A45; --ok-bg:#E6F5EC; --bad:#B3261E; --bad-bg:#FBEAE8; --warn:#8A5A00; --warn-bg:#FFF4DE;
+    --shadow:0 1px 2px rgba(16,24,40,.06), 0 12px 32px rgba(16,24,40,.10); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0E1216; --bg2:#141A20; --card:#181E25; --ink:#EDF1F5; --muted:#9AA6B2; --line:#28313A; --soft:#1F262E;
+    --ok:#5FD39A; --ok-bg:#13291E; --bad:#FF8F84; --bad-bg:#2D1715; --warn:#F2C26B; --warn-bg:#2B2213;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.45); } }
+  :root[data-theme="dark"] {
+    --bg:#0E1216; --bg2:#141A20; --card:#181E25; --ink:#EDF1F5; --muted:#9AA6B2; --line:#28313A; --soft:#1F262E;
+    --ok:#5FD39A; --ok-bg:#13291E; --bad:#FF8F84; --bad-bg:#2D1715; --warn:#F2C26B; --warn-bg:#2B2213;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.45); color-scheme: dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+  *, *::before, *::after { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; overflow-x:clip; }
+  body { background:radial-gradient(1200px 600px at 50% -10%, color-mix(in srgb, var(--accent) 16%, var(--bg)) 0%, var(--bg) 55%, var(--bg2) 100%);
+    color:var(--ink); font:16px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; }
+  .wrap { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    padding:max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+  .sheet { width:100%; max-width:460px; background:var(--card); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow); overflow:hidden; }
+  .merchant { display:flex; align-items:center; gap:12px; padding:20px 24px; border-bottom:1px solid var(--line); }
+  .merchant img { height:40px; max-width:140px; object-fit:contain; border-radius:8px; }
+  .monogram { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; flex:none;
+    background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:18px; }
+  .merchant .name { font-weight:700; font-size:16px; line-height:1.25; overflow-wrap:anywhere; }
+  .merchant .sub { color:var(--muted); font-size:13px; }
+  .body { padding:24px; }
+  .eyebrow { margin:0 0 6px; color:var(--muted); font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+  .amount { margin:0; font-size:44px; line-height:1.05; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .facts { margin:20px 0 0; padding:0; list-style:none; border-top:1px solid var(--line); }
+  .facts li { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .facts .k { color:var(--muted); } .facts .v { font-weight:600; text-align:right; overflow-wrap:anywhere; }
+  .actions { display:grid; gap:12px; margin-top:24px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:56px; padding:0 20px;
+    border-radius:16px; border:0; font:inherit; font-size:17px; font-weight:700; text-decoration:none; cursor:pointer;
+    transition:transform .08s ease, filter .15s ease; -webkit-tap-highlight-color:transparent; }
+  .btn:active { transform:scale(.985); }
+  .btn:focus-visible { outline:3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset:3px; }
+  .btn.primary { background:var(--accent); color:var(--accent-ink); box-shadow:0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .btn.primary:hover { filter:brightness(1.05); }
+  .btn.secondary { background:var(--soft); color:var(--ink); border:1px solid var(--line); }
+  .btn.choice { justify-content:flex-start; text-align:left; min-height:64px; padding:10px 20px; }
+  .btn.choice svg { flex:none; }
+  .btn .label { display:flex; flex-direction:column; min-width:0; }
+  .btn .hint { font-size:13px; font-weight:500; opacity:.8; line-height:1.3; }
+  .eyebrow.choose { margin-top:24px; margin-bottom:0; }
+  .eyebrow.choose + .actions { margin-top:12px; }
+  .steps { margin:20px 0 0; padding:0; list-style:none; display:grid; gap:12px; }
+  .steps li { display:flex; gap:12px; align-items:flex-start; font-size:15px; }
+  .steps .n { flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:13px; font-weight:800;
+    background:color-mix(in srgb, var(--accent) 14%, var(--card)); color:var(--ink); }
+  .trust { margin:16px 0 0; color:var(--muted); font-size:13px; text-align:center; text-wrap:balance; }
+  .trust svg { vertical-align:-2px; margin-right:4px; }
+  .brands { display:flex; justify-content:center; gap:6px; margin-top:10px; }
+  .brands span { font-size:11px; font-weight:800; letter-spacing:.04em; padding:3px 7px; border-radius:6px; border:1px solid var(--line); color:var(--muted); }
+  .state { display:flex; flex-direction:column; align-items:center; text-align:center; padding:8px 0 4px; }
+  .badge { width:64px; height:64px; border-radius:50%; display:grid; place-items:center; margin-bottom:16px; }
+  .badge.ok { background:var(--ok-bg); color:var(--ok); } .badge.bad { background:var(--bad-bg); color:var(--bad); }
+  .badge.wait { background:var(--warn-bg); color:var(--warn); }
+  .state h1 { margin:0 0 6px; font-size:24px; line-height:1.2; }
+  .state p { margin:0; color:var(--muted); }
+  .note { margin:16px 0 0; padding:12px 14px; border-radius:12px; background:var(--soft); color:var(--muted); font-size:14px; }
+  .foot { width:100%; max-width:460px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 10px;
+    margin-top:18px; color:var(--muted); font-size:12px; text-align:center; }
+  .foot .lockup { display:inline-flex; align-items:center; gap:6px; font-weight:600; color:var(--ink); }
+  .foot a { color:inherit; }
+  .foot .ask { flex-basis:100%; }
+  .spin { width:22px; height:22px; border-radius:50%; border:3px solid color-mix(in srgb, var(--accent-ink) 35%, transparent); border-top-color:var(--accent-ink); animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .btn { transition:none; } .spin { animation-duration:2s; } }
+  @media (max-width:380px) { .body { padding:20px; } .merchant { padding:16px 20px; } .amount { font-size:38px; } }
+</style><style>@font-face{font-family:"SF Pro Text";font-weight:400;src:url(../fonts/Inter-400.woff2) format("woff2")}@font-face{font-family:"SF Pro Text";font-weight:500;src:url(../fonts/Inter-500.woff2) format("woff2")}@font-face{font-family:"SF Pro Text";font-weight:600;src:url(../fonts/Inter-600.woff2) format("woff2")}@font-face{font-family:"SF Pro Text";font-weight:700;src:url(../fonts/Inter-700.woff2) format("woff2")}@font-face{font-family:"SF Pro Text";font-weight:800;src:url(../fonts/Inter-800.woff2) format("woff2")}.hf{color:var(--muted);font-size:16px}.hf.typed{color:var(--ink)}</style></head>
+<body><div class="wrap"><main class="sheet"><header class="merchant"><span class="monogram" aria-hidden="true">R</span><div><div class="name">Riverside Waste</div></div></header><div class="body"><a class="back" href="#">&larr; Back to payment</a>
+<p class="eyebrow">Card payment · job J-24817</p>
+<p class="amount">£270.00</p>
+<p class="lead">Priya Shah</p>
+<p class="lead">Enter your card details. Your bank may ask you to confirm it’s you.</p>
+
+<div class="fields">
+<form method="POST" action="#" id="payment">
+<label class="field-label fx-name">Name or Business</label>
+<div class="fieldgroup-container"><input class="blink-form__input--customer-name" name="customer_name" value="Priya Shah"></div>
+<label class="field-label">Card Details</label>
+<div class="fieldgroup-container"><div class="blink-form__group-child fieldgroup-child--width-12"><div class="hostedfield-wrapper"><div><span class="hf blink-form__input--card-number" data-f="cc" data-ph="1234 1234 1234 1234">1234 1234 1234 1234</span></div></div></div><div class="blink-form__group-child "><div class="hostedfield-wrapper"><div><span class="hf" data-f="exp" data-ph="MM / YY">MM / YY</span></div></div></div><div class="blink-form__group-child "><div class="hostedfield-wrapper"><div><span class="hf" data-f="cvv" data-ph="CVV">CVV</span></div></div></div></div>
+<button class="btn primary" type="submit"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg><span>Pay £270.00</span></button>
+</form>
+</div>
+<p class="trust"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg><span>Your card number is tokenised by Blink. Fleetlix never sees or stores it.</span></p>
+</div></main><footer class="foot"><span class="lockup"><svg viewBox="0 0 200 200" width="20" height="20" aria-hidden="true" focusable="false"><rect width="200" height="200" rx="44" fill="#1A1D21"/><rect x="48" y="40" width="22" height="86" fill="#FF8A00"/><rect x="48" y="104" width="56" height="22" fill="#FF8A00"/><rect x="130" y="74" width="22" height="86" fill="#0098C7"/><rect x="96" y="138" width="56" height="22" fill="#0098C7"/></svg> Fleetlix Pay</span><span>· powered by Blink Payment</span><span class="ask">Questions about this payment? Call Riverside Waste on <a href="tel:01414960731">0141 496 0731</a>.</span></footer></div></body></html>

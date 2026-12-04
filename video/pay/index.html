@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleetlix Pay Film</title>
+<link rel="stylesheet" href="film.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="frame">
+    <div class="layer" id="bg"><div class="layer" id="bgGrid"></div><div class="aurora" id="auroraA"></div><div class="aurora" id="auroraC"></div></div>
+    <div class="layer" id="hook"></div>
+    <div class="layer" id="lockLayer"></div>
+    <div class="layer" id="officeLayer"></div>
+    <div class="layer" id="phoneLayer"></div>
+    <div class="layer" id="montage"></div>
+    <svg class="layer" id="packetSvg"></svg>
+    <div class="layer" id="captions"></div>
+    <div class="layer" id="endLayer"></div>
+    <div class="layer" id="wipe"></div>
+    <div class="layer" id="flash"></div>
+    <div class="layer" id="vignette"></div>
+    <div class="layer" id="grain"></div>
+  </div>
+</div>
+<div id="controls">
+  <button id="playBtn" aria-label="Play or pause">▶</button>
+  <input id="scrub" type="range" min="0" max="32" step="0.001" value="0" aria-label="Scrub">
+  <time id="clock">0.00</time>
+</div>
+<script src="js/util.js"></script>
+<script src="js/film.js"></script>
+</body>
+</html>
