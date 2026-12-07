@@ -15,10 +15,16 @@ import { CALL_WINDOW, CALL_WINDOW_CLOSED } from "../../src/config/scotlandDwt";
 
 // Cloudflare Pages Function: POST /api/scotland-dwt-readiness
 //
-// The "1 January Readiness Check" booking on /scotland-dwt. It turns the form
-// into a Lead in the Fleetlix app (source = "scotland-dwt"), through the same
-// enquiry endpoint the app's own lead capture uses, then emails the visitor a
-// confirmation.
+// The "1 January Readiness Check" booking on /scotland-dwt. It emails the
+// booking (answers, score, campaign tags) to the office, then emails the
+// visitor a confirmation.
+//
+// TWO MODES, chosen by whether FLEETLIX_ENQUIRY_KEY is set:
+//   unset (today, decided 7 Dec 2026): email only. Fleetlix has no sales
+//     company in the app, so the office email IS the booking record.
+//   set: the booking also becomes a Lead in the app (source = "scotland-dwt")
+//     through the same enquiry endpoint the app's lead capture uses. If the
+//     app refuses it, the office email is marked NOT IN LEADS.
 //
 // WHY A PROXY, NOT A BROWSER POST. fleetlix.com's CSP is `connect-src 'self'`
 // and `form-action 'self'`, and the site promises no third-party requests. The
@@ -27,16 +33,15 @@ import { CALL_WINDOW, CALL_WINDOW_CLOSED } from "../../src/config/scotlandDwt";
 // as its origin (minted in the app under Admin > Booking Widget, stored here as
 // the FLEETLIX_ENQUIRY_KEY secret).
 //
-// PERSIST FIRST. If the app cannot take the lead, the full submission is
-// emailed to the office instead, marked as not saved, so a booking is never
-// lost to an outage. Only if both fail does the visitor see an error.
+// PERSIST FIRST. The visitor only sees "booked" once the office email (or the
+// Lead) has been accepted. If neither can be, they see an error instead.
 //
 // Spam: a honeypot field and a minimum fill time. The app's enquiry endpoint
 // rate-limits by caller as well. No Turnstile: it would load a third-party
 // script, which /cookies promises we don't do.
 //
 // Env (Pages secrets / variables):
-//   FLEETLIX_ENQUIRY_KEY   required. Publishable embed key for the Fleetlix tenant.
+//   FLEETLIX_ENQUIRY_KEY   optional. Publishable embed key for the tenant whose Leads should get the booking.
 //   FLEETLIX_APP_ORIGIN    optional, default https://fleetlix.app
 //   ENQUIRY_SITE_ORIGIN    optional, default https://fleetlix.com (the key's allowed origin)
 //   RESEND_API_KEY, INTEREST_TO_EMAIL, INTEREST_FROM_EMAIL   as register-interest.
@@ -208,7 +213,9 @@ ${table(answersFor(p, result.score).slice(1).map((a) => [a.label, a.value]))}
   return { subject: "Your 1 January readiness check is booked", html, text };
 }
 
-function fallbackEmail(p: Parsed, score: number, why: string) {
+/** The office copy of a booking. `why` is set only when a key IS configured
+ *  and the app refused the Lead: then it is an alarm, not a routine email. */
+function officeEmail(p: Parsed, score: number, why: string | null) {
   const rows: Array<[string, string]> = [
     ["Name", p.name],
     ["Company", p.company],
@@ -218,8 +225,18 @@ function fallbackEmail(p: Parsed, score: number, why: string) {
     ...answersFor(p, score).map((a): [string, string] => [a.label, a.value]),
     ["Message", p.message || "—"],
     ["Campaign", Object.entries(cleanUtm(p.utm) ?? {}).map(([k, v]) => `${k}=${v}`).join(" · ") || "—"],
-    ["Why not saved", why],
+    ...(why ? [["Why not saved", why] as [string, string]] : []),
   ];
+  if (!why) {
+    return {
+      subject: `Scotland DWT readiness check · ${p.name} · ${p.company} · ${shortDay(p.call_day)} ${p.call_slot}`,
+      html: shell(
+        "Scotland DWT",
+        `<h1 style="margin:0 0 14px 0;font-family:'Space Grotesk',Helvetica,Arial,sans-serif;font-size:22px;color:#1F2328;">New readiness check booked</h1><p style="${p14}">Call them on ${esc(shortDay(p.call_day))}, ${esc(CALL_SLOT_LABEL[p.call_slot].toLowerCase())}. Reply to this email to reach them.</p>${table(rows)}`,
+      ),
+      text: rows.map(([k, v]) => `${k}: ${v}`).join("\n"),
+    };
+  }
   return {
     subject: `NOT IN LEADS · Scotland DWT readiness · ${p.name} · ${p.company}`,
     html: shell(
@@ -319,18 +336,31 @@ export const onRequestPost = async ({ request, env }: Ctx): Promise<Response> =>
   }
 
   const canEmail = !!(env.RESEND_API_KEY && env.INTEREST_TO_EMAIL && env.INTEREST_FROM_EMAIL);
-  const lead = env.FLEETLIX_ENQUIRY_KEY
-    ? await createLead(env, p, result.score)
-    : ({ ok: false, why: "FLEETLIX_ENQUIRY_KEY not set" } as const);
+  const unsaved = () => fail(502, { error: "We couldn't save your booking just now. Please try again in a minute." });
 
-  if (!lead.ok) {
-    console.error(`scotland-dwt-readiness: lead not saved (${lead.why})`);
-    if (!canEmail) return fail(502, { error: "We couldn't save your booking just now. Please try again in a minute." });
+  // With a key: the Lead is the record and the office email is only needed
+  // when the app refuses it. Without one: the office email is the record.
+  let officeWhy: string | null = null;
+  let needOfficeEmail = true;
+  if (env.FLEETLIX_ENQUIRY_KEY) {
+    const lead = await createLead(env, p, result.score);
+    if (lead.ok) needOfficeEmail = false;
+    else {
+      console.error(`scotland-dwt-readiness: lead not saved (${lead.why})`);
+      officeWhy = lead.why;
+    }
+  }
+
+  if (needOfficeEmail) {
+    if (!canEmail) {
+      console.error("scotland-dwt-readiness: no way to record the booking (no key, no email settings)");
+      return unsaved();
+    }
     try {
-      await resend(env, { to: [env.INTEREST_TO_EMAIL], reply_to: p.email, ...fallbackEmail(p, result.score, lead.why) });
+      await resend(env, { to: [env.INTEREST_TO_EMAIL], reply_to: p.email, ...officeEmail(p, result.score, officeWhy) });
     } catch (err) {
-      console.error("scotland-dwt-readiness: fallback email failed", err);
-      return fail(502, { error: "We couldn't save your booking just now. Please try again in a minute." });
+      console.error("scotland-dwt-readiness: office email failed", err);
+      return unsaved();
     }
   }
 
