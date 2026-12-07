@@ -15,41 +15,35 @@ import { CALL_WINDOW, CALL_WINDOW_CLOSED } from "../../src/config/scotlandDwt";
 
 // Cloudflare Pages Function: POST /api/scotland-dwt-readiness
 //
-// The "1 January Readiness Check" booking on /scotland-dwt. It emails the
-// booking (answers, score, campaign tags) to the office, then emails the
-// visitor a confirmation.
+// The "1 January Readiness Check" booking on /scotland-dwt.
 //
-// TWO MODES, chosen by whether FLEETLIX_ENQUIRY_KEY is set:
-//   unset (today, decided 7 Dec 2026): email only. Fleetlix has no sales
-//     company in the app, so the office email IS the booking record.
-//   set: the booking also becomes a Lead in the app (source = "scotland-dwt")
-//     through the same enquiry endpoint the app's lead capture uses. If the
-//     app refuses it, the office email is marked NOT IN LEADS.
+// 1. Records the booking in the Fleetlix console (Enquiries tab), through the
+//    app's POST /api/marketing/enquiry with a shared secret (decided 7 Dec 2026:
+//    Fleetlix has no sales company in the app, so the console is the worklist).
+// 2. Emails the office a copy every time: the notification. If step 1 failed,
+//    the email says NOT IN CONSOLE and is the only copy.
+// 3. Emails the visitor a confirmation.
 //
 // WHY A PROXY, NOT A BROWSER POST. fleetlix.com's CSP is `connect-src 'self'`
 // and `form-action 'self'`, and the site promises no third-party requests. The
-// browser therefore only ever talks to this function; the function talks to
-// fleetlix.app server-side with an embed key that lists https://fleetlix.com
-// as its origin (minted in the app under Admin > Booking Widget, stored here as
-// the FLEETLIX_ENQUIRY_KEY secret).
+// browser only ever talks to this function; the function talks to fleetlix.app
+// server to server.
 //
-// PERSIST FIRST. The visitor only sees "booked" once the office email (or the
-// Lead) has been accepted. If neither can be, they see an error instead.
+// PERSIST FIRST. The visitor sees "booked" once the console OR the office email
+// has the booking. If neither does, they see an error, never a false "booked".
 //
-// Spam: a honeypot field and a minimum fill time. The app's enquiry endpoint
-// rate-limits by caller as well. No Turnstile: it would load a third-party
-// script, which /cookies promises we don't do.
+// Spam: a honeypot field and a minimum fill time. No Turnstile: it would load a
+// third-party script, which /cookies promises we don't do.
 //
 // Env (Pages secrets / variables):
-//   FLEETLIX_ENQUIRY_KEY   optional. Publishable embed key for the tenant whose Leads should get the booking.
-//   FLEETLIX_APP_ORIGIN    optional, default https://fleetlix.app
-//   ENQUIRY_SITE_ORIGIN    optional, default https://fleetlix.com (the key's allowed origin)
+//   MARKETING_ENQUIRY_SECRET  the same value as the app's MARKETING_ENQUIRY_SECRET.
+//                             Unset: email only, and the email says nothing about the console.
+//   FLEETLIX_APP_ORIGIN       optional, default https://fleetlix.app
 //   RESEND_API_KEY, INTEREST_TO_EMAIL, INTEREST_FROM_EMAIL   as register-interest.
 
 type Env = {
-  FLEETLIX_ENQUIRY_KEY?: string;
+  MARKETING_ENQUIRY_SECRET?: string;
   FLEETLIX_APP_ORIGIN?: string;
-  ENQUIRY_SITE_ORIGIN?: string;
   RESEND_API_KEY?: string;
   INTEREST_TO_EMAIL?: string;
   INTEREST_FROM_EMAIL?: string;
@@ -108,39 +102,36 @@ function cleanUtm(raw: Record<string, string> | undefined) {
   return Object.keys(out).length ? out : undefined;
 }
 
-async function createLead(env: Env, p: Parsed, score: number): Promise<{ ok: true; id: string } | { ok: false; why: string }> {
+/** Records the booking in the console. Never throws. */
+async function recordInConsole(env: Env, p: Parsed, score: number, idempotencyKey: string): Promise<{ ok: true } | { ok: false; why: string }> {
   const appOrigin = env.FLEETLIX_APP_ORIGIN || "https://fleetlix.app";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch(`${appOrigin}/api/embed/v1/enquiry`, {
+    const res = await fetch(`${appOrigin}/api/marketing/enquiry`, {
       method: "POST",
       signal: controller.signal,
-      headers: {
-        "content-type": "application/json",
-        "x-fleetlix-key": env.FLEETLIX_ENQUIRY_KEY!,
-        // The key's allowlist authorises the origin, so send the one it lists.
-        origin: env.ENQUIRY_SITE_ORIGIN || "https://fleetlix.com",
-      },
+      headers: { "content-type": "application/json", "x-fleetlix-marketing-secret": env.MARKETING_ENQUIRY_SECRET! },
       body: JSON.stringify({
+        source: "scotland-dwt",
+        idempotencyKey,
         name: p.name,
+        company: p.company,
         email: p.email,
         phone: p.phone || undefined,
-        company: p.company,
         postcode: p.postcode || undefined,
         message: p.message || undefined,
-        source: "scotland-dwt",
-        service: "Scotland DWT readiness check",
-        page: "/scotland-dwt",
-        idempotency_key: p.idempotency_key,
         answers: answersFor(p, score),
+        score,
+        callDay: p.call_day,
+        callSlot: p.call_slot,
         utm: cleanUtm(p.utm),
         referrer: p.referrer || undefined,
       }),
     });
-    const body = (await res.json().catch(() => ({}))) as { ok?: boolean; id?: string; error?: string; code?: string };
-    if (res.ok && body.ok && body.id) return { ok: true, id: body.id };
-    return { ok: false, why: `app ${res.status}${body.code ? ` ${body.code}` : ""}` };
+    const body = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
+    if ((res.status === 201 || res.status === 200) && body.id) return { ok: true };
+    return { ok: false, why: `app ${res.status}${body.error ? ` ${body.error}` : ""}` };
   } catch (e) {
     return { ok: false, why: e instanceof Error ? e.message : "network error" };
   } finally {
@@ -213,8 +204,8 @@ ${table(answersFor(p, result.score).slice(1).map((a) => [a.label, a.value]))}
   return { subject: "Your 1 January readiness check is booked", html, text };
 }
 
-/** The office copy of a booking. `why` is set only when a key IS configured
- *  and the app refused the Lead: then it is an alarm, not a routine email. */
+/** The office copy of a booking. `why` is set only when the console IS
+ *  configured and refused the booking: then this email is the only copy. */
 function officeEmail(p: Parsed, score: number, why: string | null) {
   const rows: Array<[string, string]> = [
     ["Name", p.name],
@@ -225,7 +216,7 @@ function officeEmail(p: Parsed, score: number, why: string | null) {
     ...answersFor(p, score).map((a): [string, string] => [a.label, a.value]),
     ["Message", p.message || "—"],
     ["Campaign", Object.entries(cleanUtm(p.utm) ?? {}).map(([k, v]) => `${k}=${v}`).join(" · ") || "—"],
-    ...(why ? [["Why not saved", why] as [string, string]] : []),
+    ...(why ? [["Why not in the console", why] as [string, string]] : []),
   ];
   if (!why) {
     return {
@@ -238,10 +229,10 @@ function officeEmail(p: Parsed, score: number, why: string | null) {
     };
   }
   return {
-    subject: `NOT IN LEADS · Scotland DWT readiness · ${p.name} · ${p.company}`,
+    subject: `NOT IN CONSOLE · Scotland DWT readiness · ${p.name} · ${p.company}`,
     html: shell(
       "Action needed",
-      `<h1 style="margin:0 0 14px 0;font-family:'Space Grotesk',Helvetica,Arial,sans-serif;font-size:22px;color:#C8362D;">Readiness check NOT saved in Leads</h1><p style="${p14}">The app did not accept this booking, so it is only in this email. Add it to Leads by hand.</p>${table(rows)}`,
+      `<h1 style="margin:0 0 14px 0;font-family:'Space Grotesk',Helvetica,Arial,sans-serif;font-size:22px;color:#C8362D;">Readiness check NOT saved in the console</h1><p style="${p14}">The app did not accept this booking, so this email is the only copy. Call them on ${esc(shortDay(p.call_day))}, ${esc(CALL_SLOT_LABEL[p.call_slot].toLowerCase())}. The reason it wasn&rsquo;t saved is at the bottom.</p>${table(rows)}`,
     ),
     text: rows.map(([k, v]) => `${k}: ${v}`).join("\n"),
   };
@@ -337,31 +328,33 @@ export const onRequestPost = async ({ request, env }: Ctx): Promise<Response> =>
 
   const canEmail = !!(env.RESEND_API_KEY && env.INTEREST_TO_EMAIL && env.INTEREST_FROM_EMAIL);
   const unsaved = () => fail(502, { error: "We couldn't save your booking just now. Please try again in a minute." });
+  // A no-JS post brings no key from the browser, so make one here.
+  const idempotencyKey = p.idempotency_key && p.idempotency_key.length >= 8 ? p.idempotency_key : crypto.randomUUID();
 
-  // With a key: the Lead is the record and the office email is only needed
-  // when the app refuses it. Without one: the office email is the record.
-  let officeWhy: string | null = null;
-  let needOfficeEmail = true;
-  if (env.FLEETLIX_ENQUIRY_KEY) {
-    const lead = await createLead(env, p, result.score);
-    if (lead.ok) needOfficeEmail = false;
+  let inConsole = false;
+  let consoleWhy: string | null = null;
+  if (env.MARKETING_ENQUIRY_SECRET) {
+    const saved = await recordInConsole(env, p, result.score, idempotencyKey);
+    if (saved.ok) inConsole = true;
     else {
-      console.error(`scotland-dwt-readiness: lead not saved (${lead.why})`);
-      officeWhy = lead.why;
+      consoleWhy = saved.why;
+      console.error(`scotland-dwt-readiness: not saved in the console (${saved.why})`);
     }
   }
 
-  if (needOfficeEmail) {
-    if (!canEmail) {
-      console.error("scotland-dwt-readiness: no way to record the booking (no key, no email settings)");
-      return unsaved();
-    }
+  // The office email goes every time: it is how Chris hears about a booking.
+  let emailed = false;
+  if (canEmail) {
     try {
-      await resend(env, { to: [env.INTEREST_TO_EMAIL], reply_to: p.email, ...officeEmail(p, result.score, officeWhy) });
+      await resend(env, { to: [env.INTEREST_TO_EMAIL], reply_to: p.email, ...officeEmail(p, result.score, consoleWhy) });
+      emailed = true;
     } catch (err) {
       console.error("scotland-dwt-readiness: office email failed", err);
-      return unsaved();
     }
+  }
+  if (!inConsole && !emailed) {
+    console.error("scotland-dwt-readiness: booking recorded nowhere");
+    return unsaved();
   }
 
   // Best-effort: the booking is already safe, so a failed confirmation is
