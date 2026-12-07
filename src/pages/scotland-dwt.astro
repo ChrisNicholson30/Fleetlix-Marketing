@@ -1,0 +1,715 @@
+---
+// /scotland-dwt: the Scotland Phase 1 landing page. Its single job is to turn a
+// Scottish permitted-site operator into a booked "1 January Readiness Check".
+//
+// Copy rules (src/config/scotlandDwt.ts has the full list; enforce in review):
+//   - The only status claim is "Listed on Defra's compatible software list".
+//     Never "approved", "certified", "endorsed" or "partner" for Defra or SEPA.
+//   - Phase 2 dates are always "expected".
+//   - General information, not legal advice; the sources line says where to check.
+//   - The weighbridge-indicator bridge used at one customer site is private and
+//     is not marketed here.
+//
+// Motion: every scene renders finished with JS off or reduced motion on, and
+// src/scripts/scotland-dwt.ts plays them only while they are on screen. No
+// analytics: campaign attribution travels on the booking itself (UTM tags).
+import Base from "../layouts/Base.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import DefraListedBadge from "../components/DefraListedBadge.astro";
+import ReadinessForm from "../components/ReadinessForm";
+import { DWTS_FACTS, DWTS_MILESTONES } from "../config/dwts";
+import { SHOW_TRS_REFERENCE } from "../config/featureFlags";
+import {
+  PAT_EXEMPTIONS,
+  RECORDINGS,
+  SCOTLAND_GO_LIVE_ISO,
+  SCOTTISH_BANK_HOLIDAYS_2027,
+  SOURCES,
+  SOURCES_CHECKED,
+  TRS_REFERENCE,
+  filingDeadline,
+} from "../config/scotlandDwt";
+
+const title = "Scotland Digital Waste Tracking from 1 January 2027 | Fleetlix";
+const description =
+  "Scotland's digital waste tracking starts 1 January 2027 for permitted sites receiving waste. Fleetlix files every receipt to Defra with no retyping. Book a free 15-minute readiness check.";
+
+const phase2Beta = DWTS_MILESTONES.find((m) => m.id === "phase-2-public-beta")!;
+const phase2Mandatory = DWTS_MILESTONES.find((m) => m.id === "phase-2-mandatory")!;
+
+// Build-time countdown so the hero is right even with JS off.
+const msLeft = Math.max(0, new Date(SCOTLAND_GO_LIVE_ISO).getTime() - Date.now());
+const daysLeft = Math.floor(msLeft / 86_400_000);
+const isLive = msLeft === 0;
+
+// The calculator's worked example: waste received on go-live day itself.
+const exampleReceived = "2027-01-01";
+const exampleDue = filingDeadline(exampleReceived, SCOTTISH_BANK_HOLIDAYS_2027);
+const fmt = (ymd: string) => {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y!, m! - 1, d!)).toLocaleDateString("en-GB", {
+    timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric",
+  });
+};
+
+const changes = [
+  {
+    n: "01",
+    title: "Phase 1 applies to permitted sites receiving waste",
+    body: "If your site holds a SEPA permit or waste management licence and takes waste in, every load you receive needs a digital record with a Waste Tracking ID, filed by the end of the second working day after it arrives.",
+  },
+  {
+    n: "02",
+    title: "Your existing duty of care still applies",
+    body: "Digital tracking is an extra duty, not a replacement. Waste transfer notes and Special Waste consignment notes are still required alongside it for now.",
+  },
+  {
+    n: "03",
+    title: "Register, get your API code, hand it to your software",
+    body: `Register your organisation for Report receipt of waste on GOV.UK (Defra's fee is ${DWTS_FACTS.fee} a year per legal entity). You get an API code for each permitted site, and your software provider files under it. Nobody else can register for you.`,
+  },
+];
+
+const checklist = [
+  "Registered for Report receipt of waste?",
+  "An API code for every permitted site?",
+  "Your usual EWC codes mapped?",
+  "Tickets and transfer notes feeding receipts?",
+  "Someone named to fix a failed submission?",
+];
+
+const faqs: Array<{ q: string; a: string }> = [
+  {
+    q: "I already have weighbridge software. Do I have to replace it?",
+    a: "No. On the readiness call we look at how your tickets are produced today and agree the simplest way for them to reach Fleetlix at your site. From there, each ticket or signed transfer note becomes the receipt and is filed to Defra without anyone retyping it.",
+  },
+  {
+    q: "Do I need new hardware?",
+    a: "No. Fleetlix runs in the browser and installs as an app on the phones, tablets and PCs you already have. There is no on-site server and nothing to fit.",
+  },
+  {
+    q: "What happens if a submission fails?",
+    a: "It doesn't vanish. Anything Defra rejects or hasn't confirmed lands in the DEFRA command centre with a plain-English reason and the filing deadline it is up against. Fix it and resubmit from the same screen. Rate limits and Defra outages are retried for you rather than landing as errors.",
+  },
+  {
+    q: "What about Phase 2 for collectors, carriers and brokers?",
+    a: `Phase 2 brings in carriers, brokers, dealers and exempt operations. Defra's public beta is expected in ${phase2Beta.dateLabel.toLowerCase()} and the mandatory date is expected to be ${phase2Mandatory.dateLabel}. SEPA has said the Scottish Phase 2 regulations are still being drafted, so treat both dates as expected, not fixed.`,
+  },
+  {
+    q: "Does SEPA or Defra approve software?",
+    a: "No. Defra keeps a public list of providers whose software is integrated with its Receipt of Waste API, and Fleetlix is on it. The badge on this page links straight to that list so you can check it yourself.",
+  },
+  {
+    q: "Is Fleetlix built for Scotland?",
+    a: "Yes. Fleetlix is built in Glasgow. It files each receipt under the API code of the site that actually received the load, counts the filing deadline in working days, and the readiness call is with people who work with Scottish sites.",
+  },
+];
+if (PAT_EXEMPTIONS !== null) {
+  faqs.push({
+    q: "Does Fleetlix have any Production Approval Test exemptions?",
+    a: PAT_EXEMPTIONS.length === 0
+      ? "No. Fleetlix has no exemptions from Defra's Production Approval Tests."
+      : `Yes, and we are required to tell you about them: ${PAT_EXEMPTIONS.join("; ")}.`,
+  });
+}
+
+const videoAttrs = { autoplay: true, muted: true, loop: true, playsinline: true, preload: "metadata" } as const;
+---
+
+<Base title={title} description={description}>
+  <!-- Slim landing header: logo and the one action. -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[color:var(--color-graphite)]/90 backdrop-blur-md">
+    <div aria-hidden="true" class="scroll-progress pointer-events-none absolute inset-x-0 bottom-0 h-0.5" data-scroll-progress></div>
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
+      <a href="/" class="inline-flex min-h-11 items-center" aria-label="Fleetlix home">
+        <img src="/fleetlix-logo-reversed.svg" alt="Fleetlix" width="3707" height="400" class="h-5 w-auto lg:h-6" />
+      </a>
+      <a href="#book" class="inline-flex min-h-11 items-center rounded-lg bg-[color:var(--color-amber)] px-4 text-sm font-semibold text-[color:var(--color-graphite)] hover:brightness-105 transition">
+        Book a readiness check
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1 · Hero -->
+    <section class="sdwt-hero relative overflow-hidden bg-[color:var(--color-graphite)] text-white">
+      <div aria-hidden="true" class="sdwt-grid pointer-events-none absolute inset-0"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -top-32 -right-24 h-96 w-96 rounded-full bg-[color:var(--color-cyan)]/20 blur-3xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-[color:var(--color-amber)]/15 blur-3xl"></div>
+
+      <div class="relative mx-auto grid max-w-7xl gap-12 px-6 pt-14 pb-20 md:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-28">
+        <div class="lg:col-span-6 lg:pt-6">
+          <p class="hero-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs font-semibold tracking-[0.16em] uppercase text-white/85">
+            <span class="sdwt-saltire" aria-hidden="true"></span>
+            Scotland · Phase 1 · From 1 January 2027
+          </p>
+          <h1 class="hero-rise mt-6 font-[family-name:var(--font-display)] text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl" style="--stagger:80ms">
+            Scotland&rsquo;s digital waste tracking starts 1&nbsp;January. <span class="text-[color:var(--color-amber)]">Fleetlix is ready.</span>
+          </h1>
+          <p class="hero-rise mt-6 max-w-xl text-lg text-white/85 sm:text-xl" style="--stagger:160ms">
+            Weighbridge to receipt to Defra, with no retyping, built for Scottish sites.
+          </p>
+
+          <div class="hero-rise mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" style="--stagger:240ms">
+            <a href="#book" class="btn-sheen inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[color:var(--color-amber)] px-7 text-base font-semibold text-[color:var(--color-graphite)] shadow-lg shadow-black/30 hover:brightness-105 transition">
+              Book a readiness check
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14" /><path d="m13 5 7 7-7 7" /></svg>
+            </a>
+            <a href="#changes" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-6 text-base font-semibold text-white hover:border-white/40 transition">
+              What changes on 1 January
+            </a>
+          </div>
+          <p class="hero-rise mt-3 text-sm text-white/70" style="--stagger:280ms">Free, 15 minutes, and it ends with a clear yes or no.</p>
+
+          <!-- Live countdown -->
+          <div class="hero-rise mt-10" style="--stagger:320ms" data-countdown data-iso={SCOTLAND_GO_LIVE_ISO}>
+            <p class="text-xs font-semibold tracking-[0.18em] uppercase text-white/70">Until Phase 1 is in force in Scotland</p>
+            <div class="mt-3 flex gap-2 sm:gap-3" data-cd-tiles hidden={isLive}>
+              {[["d", String(daysLeft), "days"], ["h", "--", "hrs"], ["m", "--", "mins"], ["s", "--", "secs"]].map(([k, v, l]) => (
+                <div class="sdwt-tile">
+                  <span class="sdwt-tile-num" data-cd={k}>{v}</span>
+                  <span class="sdwt-tile-label">{l}</span>
+                </div>
+              ))}
+            </div>
+            <p class="mt-3 text-lg font-semibold text-[color:var(--color-amber)]" data-cd-live hidden={!isLive}>
+              Live in Scotland since 1 January 2027.
+            </p>
+          </div>
+
+          <div class="hero-rise mt-8" style="--stagger:380ms">
+            <DefraListedBadge tone="dark" />
+          </div>
+        </div>
+
+        <!-- Animated flow: ticket → receipt → Waste Tracking ID -->
+        <div class="lg:col-span-6">
+          <div class="sdwt-flow hero-fade" style="--stagger:300ms" data-scene data-hold="3200" role="img" aria-label="A weighbridge ticket becomes a Receipt of Waste record, passes its checks, and Defra returns a Waste Tracking ID.">
+            <div class="sdwt-card">
+              <div class="sdwt-card-head">
+                <span class="sdwt-dot bg-[color:var(--color-amber)]"></span> Weighbridge ticket
+                <span class="ml-auto font-mono text-white/60">#48213</span>
+              </div>
+              <dl class="sdwt-rows">
+                <div data-seq data-wait="400"><dt>Gross</dt><dd>18,420 kg</dd></div>
+                <div data-seq data-wait="250"><dt>Tare</dt><dd>11,060 kg</dd></div>
+                <div data-seq data-wait="250"><dt>Net</dt><dd class="text-[color:var(--color-amber)]">7,360 kg</dd></div>
+                <div data-seq data-wait="250"><dt>EWC</dt><dd>17 09 04</dd></div>
+              </dl>
+            </div>
+
+            <div class="sdwt-link" data-seq data-wait="300"><span></span></div>
+
+            <div class="sdwt-card">
+              <div class="sdwt-card-head">
+                <span class="sdwt-dot bg-[color:var(--color-cyan)]"></span> Receipt of waste
+                <span class="ml-auto text-white/60">built automatically</span>
+              </div>
+              <ul class="sdwt-checks">
+                <li data-seq data-wait="500"><i></i>Site API code</li>
+                <li data-seq data-wait="220"><i></i>EWC on Defra&rsquo;s list</li>
+                <li data-seq data-wait="220"><i></i>Weight: weighed, not estimated</li>
+                <li data-seq data-wait="220"><i></i>Carrier registration</li>
+              </ul>
+            </div>
+
+            <div class="sdwt-link" data-seq data-wait="300"><span></span></div>
+
+            <div class="sdwt-card sdwt-card-id">
+              <div class="sdwt-card-head">
+                <span class="sdwt-dot bg-[color:var(--color-success)]"></span> Defra
+                <span class="ml-auto text-white/60">Report receipt of waste</span>
+              </div>
+              <div class="sdwt-stamp" data-seq data-wait="700">
+                <span class="text-xs uppercase tracking-[0.16em] text-white/70">Waste Tracking ID</span>
+                <span class="font-mono text-lg text-white sm:text-xl">WT-7Q4K-2M9X</span>
+                <span class="sdwt-pill">Filed · deadline met</span>
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 text-center text-xs text-white/60">Illustration. Ticket and ID values are examples.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · What changes -->
+    <section id="changes" class="bg-[color:var(--color-offwhite)]">
+      <div class="mx-auto max-w-7xl px-6 py-20 md:py-28">
+        <div class="max-w-2xl" data-reveal>
+          <p class="text-xs font-semibold tracking-[0.18em] uppercase text-[color:var(--color-cyan)]">What changes on 1 January</p>
+          <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight md:text-4xl">Three things every Scottish receiving site needs to know.</h2>
+        </div>
+        <div class="mt-12 grid gap-5 md:grid-cols-3">
+          {changes.map((c, i) => (
+            <article class="sdwt-change rounded-2xl border border-[color:var(--color-mist)] bg-white p-6 md:p-7" data-reveal style={`--stagger:${i * 90}ms`}>
+              <span class="font-[family-name:var(--font-display)] text-4xl font-extrabold text-[color:var(--color-amber)]">{c.n}</span>
+              <h3 class="mt-4 text-xl font-bold">{c.title}</h3>
+              <p class="mt-3 leading-relaxed text-[color:var(--color-slate)]">{c.body}</p>
+            </article>
+          ))}
+        </div>
+
+        <!-- Filing-deadline calculator -->
+        <div class="mt-14 overflow-hidden rounded-2xl border border-[color:var(--color-mist)] bg-white" data-reveal data-deadline>
+          <div class="grid gap-8 p-6 md:p-8 lg:grid-cols-12">
+            <div class="lg:col-span-5">
+              <p class="text-xs font-semibold tracking-[0.18em] uppercase text-[color:var(--color-cyan)]">The two-working-day clock</p>
+              <h3 class="mt-3 font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight">When must a load be filed?</h3>
+              <p class="mt-3 text-[color:var(--color-slate)]">Pick the day a load arrives. The record must be complete by {DWTS_FACTS.filingWindow}. Weekends and Scottish bank holidays don&rsquo;t count.</p>
+              <label for="dl-received" class="mt-6 block text-xs font-semibold tracking-[0.14em] uppercase text-[color:var(--color-slate)]">Waste received on</label>
+              <input id="dl-received" type="date" value={exampleReceived} min="2027-01-01" max="2027-12-31" class="mt-1.5 min-h-11 w-full max-w-xs rounded-lg border border-[color:var(--color-mist)] bg-[color:var(--color-offwhite)] px-3.5 text-[color:var(--color-graphite)] focus:border-[color:var(--color-cyan)] focus:outline-none" />
+            </div>
+            <div class="lg:col-span-7">
+              <p class="text-sm text-[color:var(--color-slate)]">File by the end of</p>
+              <p class="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[color:var(--color-graphite)] sm:text-3xl" aria-live="polite" data-deadline-out>{fmt(exampleDue)}</p>
+              <ol class="dl-strip mt-6 is-drawn" data-deadline-strip aria-label="Days between receipt and the filing deadline">
+                <li class="dl-day dl-received"><span class="dl-dow">Fri</span><span class="dl-num">1</span><span class="dl-note">Received</span></li>
+                <li class="dl-day dl-off"><span class="dl-dow">Sat</span><span class="dl-num">2</span><span class="dl-note">Weekend</span></li>
+                <li class="dl-day dl-off"><span class="dl-dow">Sun</span><span class="dl-num">3</span><span class="dl-note">Weekend</span></li>
+                <li class="dl-day dl-off"><span class="dl-dow">Mon</span><span class="dl-num">4</span><span class="dl-note">Bank holiday</span></li>
+                <li class="dl-day dl-work"><span class="dl-dow">Tue</span><span class="dl-num">5</span><span class="dl-note">Working day 1</span></li>
+                <li class="dl-day dl-due"><span class="dl-dow">Wed</span><span class="dl-num">6</span><span class="dl-note">File by midnight</span></li>
+              </ol>
+              <p class="mt-5 text-sm text-[color:var(--color-slate)]">Fleetlix counts this for every load and puts anything close to its deadline in front of the office. Illustrative only: check the regulations for the legal definition of a working day.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · How Fleetlix does it -->
+    <section id="how" class="bg-white border-y border-[color:var(--color-mist)]">
+      <div class="mx-auto max-w-7xl px-6 py-20 md:py-28">
+        <div class="max-w-2xl" data-reveal>
+          <p class="text-xs font-semibold tracking-[0.18em] uppercase text-[color:var(--color-cyan)]">How Fleetlix does it</p>
+          <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight md:text-4xl">Filed from the work you already do.</h2>
+          <p class="mt-4 text-lg text-[color:var(--color-slate)]">One claim per card, each one you can see working on the readiness call.</p>
+        </div>
+
+        <div class="mt-14 grid gap-6 lg:grid-cols-2">
+          <!-- Card 1 · Filing -->
+          <article class="sdwt-feature" data-reveal data-spotlight>
+            <div class="sdwt-stage">
+              {RECORDINGS.filing ? (
+                <video src={RECORDINGS.filing} {...videoAttrs} class="h-full w-full object-cover" aria-label="Screen recording: a signed transfer note filed to Defra" />
+              ) : (
+                <div class="sc-file" data-scene data-hold="2600" aria-hidden="true">
+                  <div class="sc-doc">
+                    <span class="sc-doc-title">Waste transfer note</span>
+                    <span class="sc-line"></span><span class="sc-line w-2/3"></span><span class="sc-line w-1/2"></span>
+                    <span class="sc-sign" data-seq data-wait="500">Signed</span>
+                  </div>
+                  <div class="sc-arrow" data-seq data-wait="400"></div>
+                  <div class="sc-status">
+                    <span class="sc-badge sc-wait on">Ready</span>
+                    <span class="sc-badge sc-send" data-seq data-replaces data-wait="200">Filing…</span>
+                    <span class="sc-badge sc-ok" data-seq data-replaces data-wait="1100">Waste Tracking ID received</span>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div class="p-6 md:p-7">
+              <h3 class="text-xl font-bold">Ticket to Waste Tracking ID, with no retyping</h3>
+              <p class="mt-3 leading-relaxed text-[color:var(--color-slate)]">The weighbridge ticket and signed transfer note already hold the weights, EWC codes and carrier. Fleetlix builds the receipt from them and files it under the receiving site&rsquo;s own API code, then stores the Waste Tracking ID against the job.</p>
+            </div>
+          </article>
+
+          <!-- Card 2 · Command centre -->
+          <article class="sdwt-feature" data-reveal data-spotlight style="--stagger:90ms">
+            <div class="sdwt-stage">
+              {RECORDINGS.commandCentre ? (
+                <video src={RECORDINGS.commandCentre} {...videoAttrs} class="h-full w-full object-cover" aria-label="Screen recording: the DEFRA command centre" />
+              ) : (
+                <div class="sc-cc" data-scene data-hold="3000" aria-hidden="true">
+                  <div class="sc-cc-tiles">
+                    <span><b>2</b> Needs action</span><span><b>1</b> Due today</span><span><b>146</b> Filed this week</span>
+                  </div>
+                  <ul class="sc-cc-rows">
+                    <li><span class="sc-ref">TKT-48211</span><span class="sc-badge sc-ok on">Filed</span></li>
+                    <li>
+                      <span class="sc-ref">TKT-48212</span>
+                      <span class="sc-swap">
+                        <span class="sc-badge sc-bad on">Rejected</span>
+                        <span class="sc-badge sc-send" data-seq data-replaces data-wait="1600">Resubmitting…</span>
+                        <span class="sc-badge sc-ok" data-seq data-replaces data-wait="1000">Filed</span>
+                      </span>
+                    </li>
+                    <li class="sc-reason">Carrier registration number missing. Add it to the job and resubmit.</li>
+                    <li>
+                      <span class="sc-ref">TKT-48213</span>
+                      <span class="sc-swap">
+                        <span class="sc-badge sc-wait on">Defra busy, will retry</span>
+                        <span class="sc-badge sc-ok" data-seq data-replaces data-wait="900">Filed</span>
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              )}
+            </div>
+            <div class="p-6 md:p-7">
+              <h3 class="text-xl font-bold">The DEFRA command centre</h3>
+              <p class="mt-3 leading-relaxed text-[color:var(--color-slate)]">Pending, failed and resubmitted records in one place, each with a plain-English reason and the deadline it&rsquo;s up against. Fix it, resubmit, done. Rate limits and outages retry on their own.</p>
+            </div>
+          </article>
+
+          <!-- Card 3 · EWC validation -->
+          <article class="sdwt-feature" data-reveal data-spotlight>
+            <div class="sdwt-stage">
+              {RECORDINGS.ewc ? (
+                <video src={RECORDINGS.ewc} {...videoAttrs} class="h-full w-full object-cover" aria-label="Screen recording: EWC validation before submission" />
+              ) : (
+                <div class="sc-ewc" data-scene data-hold="2800" aria-hidden="true">
+                  <div class="sc-ewc-row">
+                    <span class="sc-code">17 09 04</span>
+                    <span class="sc-desc">Mixed construction and demolition waste</span>
+                    <span class="sc-tick" data-seq data-wait="700">On Defra&rsquo;s list</span>
+                  </div>
+                  <div class="sc-ewc-row">
+                    <span class="sc-code">17 06 05*</span>
+                    <span class="sc-desc">Construction materials containing asbestos</span>
+                    <span class="sc-warn" data-seq data-wait="900">Special Waste: hazard details needed</span>
+                  </div>
+                  <div class="sc-ewc-block" data-seq data-wait="700">Held back from Defra until it&rsquo;s complete</div>
+                </div>
+              )}
+            </div>
+            <div class="p-6 md:p-7">
+              <h3 class="text-xl font-bold">EWC codes checked before Defra sees them</h3>
+              <p class="mt-3 leading-relaxed text-[color:var(--color-slate)]">Every code is checked against Defra&rsquo;s own list, and Special Waste needs its hazard details before it can go. A record that would be rejected is caught in Fleetlix, where it&rsquo;s quick to fix, not after the deadline clock has started to bite.</p>
+            </div>
+          </article>
+
+          <!-- Card 4 · Groups -->
+          <article class="sdwt-feature" data-reveal data-spotlight style="--stagger:90ms">
+            <div class="sdwt-stage">
+              {RECORDINGS.groups ? (
+                <video src={RECORDINGS.groups} {...videoAttrs} class="h-full w-full object-cover" aria-label="Screen recording: several companies in one Fleetlix group" />
+              ) : (
+                <div class="sc-grp" data-scene data-hold="2600" aria-hidden="true">
+                  <div class="sc-grp-hub">One login</div>
+                  <div class="sc-grp-cos">
+                    <div class="sc-co" data-seq data-wait="450"><b>Company A</b><span>2 sites · 2 API codes</span></div>
+                    <div class="sc-co" data-seq data-wait="300"><b>Company B</b><span>1 site · 1 API code</span></div>
+                    <div class="sc-co" data-seq data-wait="300"><b>Company C</b><span>3 sites · 3 API codes</span></div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div class="p-6 md:p-7">
+              <h3 class="text-xl font-bold">Groups: several companies, one login</h3>
+              <p class="mt-3 leading-relaxed text-[color:var(--color-slate)]">Run more than one company? Each one files under its own Defra registration, with an API code per site, so every receipt lands under the right name. Your team switches between them without logging out.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · Proof -->
+    <section class="bg-[color:var(--color-offwhite)]">
+      <div class="mx-auto max-w-7xl px-6 py-20 md:py-24">
+        <div class="grid items-center gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-6" data-reveal>
+            <p class="text-xs font-semibold tracking-[0.18em] uppercase text-[color:var(--color-cyan)]">Check it yourself</p>
+            <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight md:text-4xl">On Defra&rsquo;s list, and built in Glasgow.</h2>
+            <p class="mt-4 text-lg text-[color:var(--color-slate)]">Defra publishes the providers whose software is integrated with its Receipt of Waste API. Fleetlix is listed as Fleetlix Ltd. Don&rsquo;t take a badge on trust, ours included: follow the link and look.</p>
+            <div class="mt-6"><DefraListedBadge /></div>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-6" data-reveal="right">
+            <div class="sdwt-stat"><span class="sdwt-stat-num" data-count="2">2</span><span class="sdwt-stat-label">working days to file each load</span></div>
+            <div class="sdwt-stat"><span class="sdwt-stat-num">1</span><span class="sdwt-stat-label">API code per permitted site</span></div>
+            <div class="sdwt-stat"><span class="sdwt-stat-num">0</span><span class="sdwt-stat-label">loads retyped into Defra</span></div>
+          </div>
+        </div>
+
+        {SHOW_TRS_REFERENCE && (
+          <figure class="mt-14 rounded-2xl border border-[color:var(--color-mist)] bg-white p-8 md:p-10" data-reveal>
+            <blockquote class="font-[family-name:var(--font-display)] text-2xl font-bold leading-snug text-[color:var(--color-graphite)] md:text-3xl">&ldquo;{TRS_REFERENCE.quote}&rdquo;</blockquote>
+            <figcaption class="mt-4 text-[color:var(--color-slate)]">{TRS_REFERENCE.attribution} · {TRS_REFERENCE.name}, {TRS_REFERENCE.place}</figcaption>
+          </figure>
+        )}
+      </div>
+    </section>
+
+    <!-- 5 · Coming next -->
+    <section class="bg-white border-y border-[color:var(--color-mist)]">
+      <div class="mx-auto max-w-7xl px-6 py-20 md:py-24">
+        <div class="max-w-2xl" data-reveal>
+          <p class="text-xs font-semibold tracking-[0.18em] uppercase text-[color:var(--color-cyan)]">Coming next</p>
+          <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight md:text-4xl">Phase 1 is the weighbridge. Phase 2 is everyone who moves the waste.</h2>
+        </div>
+        <div class="mt-12 grid gap-5 md:grid-cols-2">
+          <article class="rounded-2xl border border-[color:var(--color-mist)] p-6 md:p-7" data-reveal>
+            <span class="inline-flex rounded-full bg-[color:var(--color-cyan)]/10 px-3 py-1 text-xs font-semibold text-[color:var(--color-cyan)]">Collectors, carriers and brokers</span>
+            <h3 class="mt-4 text-xl font-bold">Phase 2</h3>
+            <ol class="sdwt-mini-rail mt-5">
+              <li><b>{phase2Beta.dateLabel}</b><span>Public beta, expected</span></li>
+              <li><b>{phase2Mandatory.dateLabel}</b><span>Mandatory, expected</span></li>
+            </ol>
+            <p class="mt-5 leading-relaxed text-[color:var(--color-slate)]">Scottish Phase 2 regulations are still being drafted, so both dates may move. Fleetlix already connects collections, brokers and suppliers, which is the data Phase 2 asks for.</p>
+          </article>
+          <article class="rounded-2xl border border-[color:var(--color-mist)] p-6 md:p-7" data-reveal style="--stagger:90ms">
+            <span class="inline-flex rounded-full bg-[color:var(--color-amber)]/15 px-3 py-1 text-xs font-semibold text-[color:var(--color-graphite)]">In development for 2027</span>
+            <h3 class="mt-4 text-xl font-bold">Proof-of-service links</h3>
+            <p class="mt-3 leading-relaxed text-[color:var(--color-slate)]">Photos, location, time, the weight and the paperwork for a job in one secure link your customer can open without a login. Settle &ldquo;you never collected&rdquo; in minutes, using the phones your drivers already carry.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · FAQ -->
+    <section id="faq" class="bg-[color:var(--color-offwhite)]">
+      <div class="mx-auto max-w-4xl px-6 py-20 md:py-24">
+        <div data-reveal>
+          <p class="text-xs font-semibold tracking-[0.18em] uppercase text-[color:var(--color-cyan)]">Questions</p>
+          <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight md:text-4xl">What Scottish sites ask us.</h2>
+        </div>
+        <div class="mt-10 divide-y divide-[color:var(--color-mist)] border-y border-[color:var(--color-mist)]" data-reveal>
+          {faqs.map((f) => (
+            <details class="faq-item group">
+              <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-2 -mx-2 py-5 text-left transition-colors hover:bg-[color:var(--color-mist)]/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-cyan)]">
+                <h3 class="text-lg font-bold md:text-xl">{f.q}</h3>
+                <span aria-hidden="true" class="faq-icon inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[color:var(--color-mist)] bg-white text-[color:var(--color-cyan)] transition-transform">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" class="h-5 w-5"><path d="M12 5v14M5 12h14" /></svg>
+                </span>
+              </summary>
+              <p class="-mt-1 pb-6 pr-4 leading-relaxed text-[color:var(--color-slate)] sm:pr-12">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 · Booking form -->
+    <section id="book" class="relative overflow-hidden bg-[color:var(--color-graphite)] text-white">
+      <div aria-hidden="true" class="sdwt-grid pointer-events-none absolute inset-0 opacity-60"></div>
+      <div class="relative mx-auto grid max-w-7xl gap-12 px-6 py-20 md:py-28 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <p class="text-xs font-semibold tracking-[0.18em] uppercase text-[color:var(--color-amber)]">The 1 January Readiness Check</p>
+          <h2 class="mt-3 font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Fifteen minutes. A clear yes or no.</h2>
+          <p class="mt-4 text-lg text-white/85">A free call before Christmas. We go through five questions with you and tell you straight whether your site is ready to file from 1 January, and what to do if it isn&rsquo;t.</p>
+          <ol class="sdwt-checklist mt-8">
+            {checklist.map((c, i) => (
+              <li data-reveal style={`--stagger:${i * 70}ms`}><span>{i + 1}</span>{c}</li>
+            ))}
+          </ol>
+        </div>
+        <div class="lg:col-span-7">
+          <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-black/30 sm:p-7 lg:p-8">
+            <ReadinessForm client:visible />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 · Sources -->
+    <section class="bg-[color:var(--color-offwhite)] border-t border-[color:var(--color-mist)]">
+      <div class="mx-auto max-w-7xl px-6 py-10 text-sm text-[color:var(--color-slate)]">
+        <p><strong class="text-[color:var(--color-graphite)]">Sources and dates checked: {SOURCES_CHECKED}.</strong> General information, not legal advice. SEPA regulates digital waste tracking in Scotland; check the regulations and SEPA&rsquo;s guidance for your own site.</p>
+        <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+          {SOURCES.map((s) => (
+            <li><a href={s.href} rel="noopener" target="_blank" class="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[color:var(--color-graphite)]">{s.label}</a></li>
+          ))}
+        </ul>
+        <p class="mt-3">More detail on every nation and phase: <a href="/digital-waste-tracking" class="underline underline-offset-4 hover:text-[color:var(--color-graphite)]">our digital waste tracking guide</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<script>
+  import "../scripts/scotland-dwt";
+</script>
+
+<style>
+  /* ── Hero backdrop ─────────────────────────────────────────────────── */
+  .sdwt-grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 70% 30%, #000 20%, transparent 75%);
+  }
+  .sdwt-saltire {
+    width: 18px; height: 12px; border-radius: 2px; background: #005eb8;
+    background-image:
+      linear-gradient(33.7deg, transparent 44%, #fff 44%, #fff 56%, transparent 56%),
+      linear-gradient(-33.7deg, transparent 44%, #fff 44%, #fff 56%, transparent 56%);
+  }
+
+  .sdwt-tile {
+    display: flex; flex-direction: column; align-items: center; min-width: 4.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 0.9rem;
+    background: rgba(255, 255, 255, 0.05); padding: 0.6rem 0.5rem;
+  }
+  .sdwt-tile-num { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
+  .sdwt-tile-label { margin-top: 0.35rem; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
+  @media (min-width: 640px) { .sdwt-tile { min-width: 5rem; } .sdwt-tile-num { font-size: 2.25rem; } }
+
+  /* ── Hero flow scene ───────────────────────────────────────────────── */
+  .sdwt-flow { display: flex; flex-direction: column; max-width: 30rem; margin-inline: auto; }
+  .sdwt-card {
+    border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 1rem;
+    background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+    padding: 1rem 1.1rem; box-shadow: 0 20px 40px -20px rgba(0,0,0,0.6);
+  }
+  .sdwt-card-head { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: #fff; }
+  .sdwt-dot { width: 0.55rem; height: 0.55rem; border-radius: 999px; display: inline-block; }
+  .sdwt-rows { margin-top: 0.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1rem; }
+  .sdwt-rows > div { display: flex; justify-content: space-between; gap: 0.5rem; border-bottom: 1px dashed rgba(255,255,255,0.12); padding-bottom: 0.3rem; font-size: 0.85rem; }
+  .sdwt-rows dt { color: rgba(255,255,255,0.65); }
+  .sdwt-rows dd { font-family: var(--font-mono); color: #fff; }
+  .sdwt-checks { margin-top: 0.75rem; display: grid; gap: 0.45rem; font-size: 0.875rem; color: rgba(255,255,255,0.88); }
+  .sdwt-checks li { display: flex; align-items: center; gap: 0.6rem; }
+  .sdwt-checks i {
+    width: 1.1rem; height: 1.1rem; border-radius: 999px; flex-shrink: 0;
+    background: var(--color-cyan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/70% no-repeat;
+  }
+  .sdwt-link { position: relative; height: 2.25rem; margin-left: 1.6rem; width: 2px; background: rgba(255,255,255,0.14); overflow: hidden; }
+  .sdwt-link span { position: absolute; left: 0; top: 0; width: 2px; height: 100%; background: linear-gradient(var(--color-amber), var(--color-cyan)); transform-origin: top; }
+  .sdwt-stamp { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.3rem; }
+  .sdwt-pill {
+    align-self: flex-start; margin-top: 0.25rem; border-radius: 999px; padding: 0.2rem 0.65rem;
+    font-size: 0.75rem; font-weight: 600; color: #fff; background: rgba(31,138,76,0.35); border: 1px solid rgba(31,138,76,0.7);
+  }
+  .sdwt-card-id { border-color: rgba(0,152,199,0.45); }
+
+  /* ── Feature cards and their stages ────────────────────────────────── */
+  .sdwt-feature {
+    position: relative; overflow: hidden; border-radius: 1.25rem;
+    border: 1px solid var(--color-mist); background: var(--color-offwhite);
+  }
+  .sdwt-feature::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(0,152,199,0.10), transparent 60%);
+  }
+  .sdwt-feature:hover::before { opacity: 1; }
+  .sdwt-stage {
+    position: relative; aspect-ratio: 16 / 9; background: var(--color-graphite); color: #fff;
+    display: flex; align-items: center; justify-content: center; padding: 1.25rem; overflow: hidden;
+  }
+
+  .sc-badge {
+    display: inline-flex; align-items: center; border-radius: 999px; padding: 0.25rem 0.7rem;
+    font-size: 0.75rem; font-weight: 600; white-space: nowrap; border: 1px solid transparent;
+  }
+  .sc-ok { background: rgba(31,138,76,0.3); border-color: rgba(31,138,76,0.75); }
+  .sc-bad { background: rgba(200,54,45,0.3); border-color: rgba(200,54,45,0.8); }
+  .sc-send { background: rgba(0,152,199,0.3); border-color: rgba(0,152,199,0.8); }
+  .sc-wait { background: rgba(255,138,0,0.22); border-color: rgba(255,138,0,0.7); }
+
+  /* Filing */
+  .sc-file { display: flex; align-items: center; gap: 1rem; width: 100%; max-width: 26rem; }
+  .sc-doc { position: relative; flex: 0 0 42%; display: flex; flex-direction: column; gap: 0.45rem; border-radius: 0.75rem; background: #fff; color: var(--color-graphite); padding: 0.9rem; }
+  .sc-doc-title { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .sc-line { display: block; height: 0.4rem; border-radius: 99px; background: var(--color-mist); }
+  .sc-sign { margin-top: 0.35rem; font-family: "Brush Script MT", cursive; font-size: 1.25rem; color: var(--color-cyan); }
+  .sc-arrow { flex: 1; height: 2px; background: linear-gradient(90deg, var(--color-amber), var(--color-cyan)); border-radius: 2px; }
+  .sc-status { position: relative; flex: 0 0 40%; display: grid; }
+  .sc-status > *, .sc-swap > * { grid-area: 1 / 1; justify-self: start; }
+  .sc-swap { display: grid; }
+
+  /* Command centre */
+  .sc-cc { width: 100%; max-width: 28rem; font-size: 0.8rem; }
+  .sc-cc-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+  .sc-cc-tiles span { border-radius: 0.6rem; background: rgba(255,255,255,0.06); padding: 0.4rem 0.5rem; color: rgba(255,255,255,0.78); font-size: 0.7rem; }
+  .sc-cc-tiles b { display: block; font-family: var(--font-display); font-size: 1.1rem; color: #fff; }
+  .sc-cc-rows { margin-top: 0.6rem; display: grid; gap: 0.35rem; }
+  .sc-cc-rows li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; border-radius: 0.5rem; background: rgba(255,255,255,0.04); padding: 0.35rem 0.6rem; }
+  .sc-cc-rows .sc-reason { display: block; background: transparent; padding-top: 0; font-size: 0.72rem; color: rgba(255,255,255,0.72); }
+  .sc-ref { font-family: var(--font-mono); color: rgba(255,255,255,0.9); }
+  /* Resolved: struck through once the row reads Filed (and in the static final state). */
+  .sc-cc:not(.is-animated) .sc-reason, .sc-cc.is-done .sc-reason { text-decoration: line-through; opacity: 0.5; transition: opacity 0.4s; }
+
+  /* EWC */
+  .sc-ewc { width: 100%; max-width: 28rem; display: grid; gap: 0.6rem; font-size: 0.8rem; }
+  .sc-ewc-row { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; align-items: center; border-radius: 0.6rem; background: rgba(255,255,255,0.05); padding: 0.55rem 0.7rem; }
+  .sc-code { font-family: var(--font-mono); font-size: 0.95rem; color: #fff; }
+  .sc-desc { color: rgba(255,255,255,0.75); }
+  .sc-tick, .sc-warn { grid-column: 1 / -1; font-weight: 600; }
+  .sc-tick { color: #6fd49a; }
+  .sc-warn { color: #ffb45c; }
+  .sc-ewc-block { border-radius: 0.6rem; border: 1px dashed rgba(255,138,0,0.6); padding: 0.45rem 0.7rem; color: #ffd3a1; font-weight: 600; }
+
+  /* Groups */
+  .sc-grp { display: flex; align-items: center; gap: 1.25rem; width: 100%; max-width: 28rem; }
+  .sc-grp-hub { flex: 0 0 auto; border-radius: 999px; padding: 0.9rem 1rem; background: var(--color-amber); color: var(--color-graphite); font-weight: 700; font-size: 0.8rem; box-shadow: 0 0 0 6px rgba(255,138,0,0.15); }
+  .sc-grp-cos { flex: 1; display: grid; gap: 0.5rem; border-left: 2px solid rgba(255,255,255,0.15); padding-left: 1rem; }
+  .sc-co { display: flex; flex-direction: column; border-radius: 0.6rem; background: rgba(255,255,255,0.06); padding: 0.45rem 0.7rem; font-size: 0.78rem; }
+  .sc-co b { color: #fff; }
+  .sc-co span { color: rgba(255,255,255,0.72); }
+
+  @media (max-width: 479px) {
+    .sdwt-stage { aspect-ratio: auto; min-height: 13rem; }
+    .sc-file { flex-direction: column; align-items: stretch; }
+    .sc-arrow { height: 1.25rem; width: 2px; margin-left: 1rem; flex: none; }
+    .sc-grp { flex-direction: column; align-items: stretch; }
+    .sc-grp-hub { align-self: flex-start; }
+  }
+
+  /* ── Scene choreography ────────────────────────────────────────────── *
+   * Without .is-animated (no JS, reduced motion) everything shows in its
+   * finished state; for swap groups that means the LAST state. */
+  .sc-status > :not(:last-child), .sc-swap > :not(:last-child) { visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .is-animated [data-seq] { opacity: 0; transform: translateY(6px); transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .is-animated [data-seq].on { opacity: 1; transform: none; }
+    .is-animated .sc-status > *, .is-animated .sc-swap > * { visibility: visible; opacity: 0; transition: opacity 0.35s ease; }
+    .is-animated .sc-status > .on, .is-animated .sc-swap > .on { opacity: 1; transform: none; }
+    .is-animated .sdwt-link span { transform: scaleY(0); transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+    .is-animated .sdwt-link.on { opacity: 1; transform: none; }
+    .is-animated .sdwt-link.on span { transform: scaleY(1); }
+    .is-animated .sdwt-stamp.on .sdwt-pill { animation: stampIn 0.5s cubic-bezier(0.22, 1.4, 0.36, 1) both 0.15s; }
+    .is-animated .sc-arrow { transform: scaleX(0); transform-origin: left; transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+    .is-animated .sc-arrow.on { opacity: 1; transform: scaleX(1); }
+    .is-animated .sc-send.on { animation: pulse 1s ease-in-out infinite; }
+    .is-animated.is-done .sdwt-card-id { box-shadow: 0 0 0 1px rgba(0,152,199,0.6), 0 0 40px -6px rgba(0,152,199,0.55); transition: box-shadow 0.6s; }
+    @keyframes stampIn { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; transform: scale(1); } }
+    @keyframes pulse { 50% { opacity: 0.55; } }
+  }
+
+  /* ── Proof stats ───────────────────────────────────────────────────── */
+  .sdwt-stat { display: flex; flex-direction: column; gap: 0.4rem; border-radius: 1rem; border: 1px solid var(--color-mist); background: #fff; padding: 1.1rem 0.9rem; }
+  .sdwt-stat-num { font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; line-height: 1; color: var(--color-cyan); }
+  .sdwt-stat-label { font-size: 0.82rem; line-height: 1.35; color: var(--color-slate); }
+
+  .sdwt-mini-rail { position: relative; display: grid; gap: 1rem; padding-left: 1.25rem; border-left: 2px dashed rgba(0,152,199,0.45); }
+  .sdwt-mini-rail li { position: relative; display: flex; flex-direction: column; }
+  .sdwt-mini-rail li::before { content: ""; position: absolute; left: calc(-1.25rem - 6px); top: 0.35rem; width: 10px; height: 10px; border-radius: 999px; background: var(--color-cyan); }
+  .sdwt-mini-rail b { font-family: var(--font-display); color: var(--color-graphite); }
+  .sdwt-mini-rail span { font-size: 0.875rem; color: var(--color-slate); }
+
+  .sdwt-checklist { display: grid; gap: 0.6rem; }
+  .sdwt-checklist li { display: flex; align-items: center; gap: 0.8rem; color: rgba(255,255,255,0.9); }
+  .sdwt-checklist span { display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; flex-shrink: 0; border-radius: 999px; border: 1px solid rgba(255,138,0,0.6); color: var(--color-amber); font-weight: 700; font-size: 0.85rem; }
+
+  .faq-item > summary { list-style: none; }
+  .faq-item > summary::-webkit-details-marker { display: none; }
+  .faq-item[open] .faq-icon { transform: rotate(45deg); }
+</style>
+
+<style is:global>
+  /* Global, not scoped: src/scripts/scotland-dwt.ts rebuilds these cells at
+     runtime, and script-created nodes carry no Astro scope attribute. */
+  /* ── Deadline strip ────────────────────────────────────────────────── */
+  .dl-strip { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .dl-day {
+    display: flex; flex-direction: column; align-items: center; min-width: 4.4rem; flex: 1 1 4.4rem; max-width: 6rem;
+    border-radius: 0.8rem; border: 1px solid var(--color-mist); padding: 0.55rem 0.4rem; text-align: center;
+  }
+  .dl-dow { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-slate); }
+  .dl-num { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--color-graphite); line-height: 1.2; }
+  .dl-note { font-size: 0.68rem; line-height: 1.2; color: var(--color-slate); }
+  .dl-received { border-color: var(--color-amber); background: rgba(255,138,0,0.1); }
+  .dl-off { background: repeating-linear-gradient(-45deg, #fff, #fff 6px, var(--color-offwhite) 6px, var(--color-offwhite) 12px); }
+  .dl-off .dl-num { color: #6b7178; }
+  .dl-work { border-color: rgba(0,152,199,0.5); }
+  .dl-due { border-color: var(--color-cyan); background: var(--color-cyan); }
+  .dl-due .dl-dow, .dl-due .dl-num, .dl-due .dl-note { color: #fff; }
+  @media (prefers-reduced-motion: no-preference) {
+    .dl-strip.is-drawn .dl-day { animation: dayIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+    @keyframes dayIn { from { opacity: 0; transform: translateY(8px); } }
+  }
+
+</style>

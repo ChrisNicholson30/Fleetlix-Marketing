@@ -414,6 +414,25 @@ the position of leaning on a carrier to sign up, which poisons the relationship
 the product depends on. Nothing is ever clawed back, and Pro expiry drops you to
 Free rather than to nothing.
 
+## Scotland DWT landing page — `/scotland-dwt`
+
+Landing page for Scotland's Phase 1 (1 January 2027). One job: book a free 15-minute "1 January Readiness Check".
+
+- **Files:** `src/pages/scotland-dwt.astro`, `src/components/ReadinessForm.tsx` (island), `src/components/DefraListedBadge.astro`, `src/config/scotlandDwt.ts` (sources date, sources, call window, bank holidays, PAT exemptions, TRS reference, recordings), `src/config/readiness.ts` (questions and score, shared by the island and the Function), `src/scripts/scotland-dwt.ts` (countdown, deadline calculator, scene player), `functions/api/scotland-dwt-readiness.ts`.
+- **Copy rules:** the only status claim is "Listed on Defra's compatible software list". Never "approved", "certified", "endorsed" or "partner". Phase 2 dates are always "expected". The weighbridge-indicator bridge used at one customer is private and is not marketed. Before merging, run `grep -inE "approved|certified|partner|endorse" src/pages/scotland-dwt.astro`.
+- **Booking path:** browser → `/api/scotland-dwt-readiness` (same origin, so CSP is unchanged) → the app's `POST https://fleetlix.app/api/embed/v1/enquiry` with an embed key → a Lead with `source = scotland-dwt`, the answers and score in `meta.answers` and the UTM tags in `meta.utm`. The visitor then gets a Resend confirmation. If the app refuses the lead, the full booking is emailed to `INTEREST_TO_EMAIL` marked NOT IN LEADS. Only if that also fails does the visitor see an error.
+- **Secrets (Pages → Settings → Variables):** `FLEETLIX_ENQUIRY_KEY` (required: an embed key minted in the app under Admin > Booking Widget for the FLEETLIX LTD tenant, with `https://fleetlix.com` as its allowed origin), plus the existing `RESEND_API_KEY`, `INTEREST_TO_EMAIL` and `INTEREST_FROM_EMAIL`. Optional: `FLEETLIX_APP_ORIGIN` (default `https://fleetlix.app`) and `ENQUIRY_SITE_ORIGIN` (default `https://fleetlix.com`).
+- **Spam:** a honeypot field (`website`) and a 2.5 s minimum fill time. Both answer 200 and store nothing. The app endpoint also rate-limits. There's no Turnstile, because it would load a third-party script.
+- **No analytics.** Attribution rides on the Lead: UTM tags from the landing URL are kept in `sessionStorage` (`fleetlix:utm`) and sent with the booking, along with the referrer.
+- **Flags and placeholders:**
+  - `SHOW_TRS_REFERENCE` in `featureFlags.ts` (default false; the TRS wording is in `TRS_REFERENCE`).
+  - `PAT_EXEMPTIONS` (`null` hides the FAQ entry until confirmed; `[]` means confirmed none).
+  - `RECORDINGS`: set an MP4 path to replace an animated scene with a screen recording from `public/media/scotland-dwt/`.
+- **Keep fresh:**
+  - Bump `SOURCES_CHECKED` whenever the sources are re-checked.
+  - `CALL_WINDOW` ends 31 Dec 2026. After that the form says the pre-Christmas slots have gone, so extend it or change the copy.
+- **Test locally:** build, then run `wrangler pages dev dist --binding FLEETLIX_ENQUIRY_KEY=… --binding FLEETLIX_APP_ORIGIN=http://127.0.0.1:<mock>` and post to `/api/scotland-dwt-readiness`.
+
 ## Interest form pipeline
 
 `InterestForm` takes a **`variant` prop** (`"operator"` — the default, on the

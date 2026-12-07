@@ -51,3 +51,9 @@ export const SHOW_CONTACT = false
 // Turning it on does not remove the monthly cards or their checkout; that is
 // Open Decision 1 (retiring Stripe subscriptions).
 export const SHOW_TERM_CONTRACTS = true
+
+// While SHOW_TRS_REFERENCE is false, the customer-reference block on
+// /scotland-dwt is not rendered at all (not merely hidden). Turn it on only
+// once TRS has agreed to be named and has approved the wording in
+// TRS_REFERENCE (src/config/scotlandDwt.ts).
+export const SHOW_TRS_REFERENCE = false
