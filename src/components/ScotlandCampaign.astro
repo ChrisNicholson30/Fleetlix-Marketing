@@ -1,0 +1,123 @@
+---
+// The homepage's Scotland Phase 1 campaign, in two shapes:
+//   variant="ribbon": a slim bar at the very top of the homepage
+//   variant="card":   a callout inside the DWTS section
+//
+// It moves through its phases by date on its own (see campaignPhase in
+// src/config/scotlandDwt.ts): "countdown" before 1 January 2027, "live" for
+// the first weeks after, then hidden. Rendered for the phase at build time,
+// then re-checked in the browser by src/scripts/scotland-campaign.ts.
+//
+import {
+  campaignPhase,
+  daysToGoLive,
+  type CampaignPhase,
+} from "../config/scotlandDwt";
+
+interface Props {
+  variant?: "ribbon" | "card";
+}
+const { variant = "card" } = Astro.props;
+
+const now = Date.now();
+const phase = campaignPhase(now);
+const days = daysToGoLive(now);
+const dayText = `${days} ${days === 1 ? "day" : "days"}`;
+const shown = (p: CampaignPhase) => phase === p;
+---
+
+{variant === "ribbon" ? (
+  <aside
+    class="sc-ribbon relative overflow-hidden border-b border-white/10 bg-[color:var(--color-graphite)] text-white"
+    aria-label="Scotland digital waste tracking"
+    data-campaign
+    hidden={phase === "off"}
+  >
+    <div class="sc-ribbon-sheen" aria-hidden="true"></div>
+    <a
+      href="/scotland-dwt"
+      class="group relative mx-auto flex min-h-11 max-w-7xl items-center gap-3 px-6 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--color-amber)]"
+    >
+      <span class="sc-saltire shrink-0" aria-hidden="true"></span>
+      <span class="min-w-0 flex-1">
+        <span data-campaign-phase="countdown" hidden={!shown("countdown")}>
+          <strong class="font-semibold">Scotland&rsquo;s digital waste tracking starts 1 January.</strong>
+          <span class="hidden text-white/75 sm:inline"> Book a free 15-minute readiness check.</span>
+        </span>
+        <span data-campaign-phase="live" hidden={!shown("live")}>
+          <strong class="font-semibold">Digital waste tracking is now live in Scotland.</strong>
+          <span class="hidden text-white/75 sm:inline"> Not filing yet? We can get you going this week.</span>
+        </span>
+      </span>
+      <span
+        class="hidden shrink-0 rounded-full bg-[color:var(--color-amber)] px-2.5 py-0.5 text-xs font-bold text-[color:var(--color-graphite)] tabular-nums sm:inline-flex"
+        data-campaign-phase="countdown"
+        hidden={!shown("countdown")}
+      >
+        <span data-campaign-days>{dayText}</span>&nbsp;to go
+      </span>
+      <span class="inline-flex shrink-0 items-center gap-1 font-semibold text-[color:var(--color-amber)]">
+        <span class="hidden md:inline" data-campaign-phase="countdown" hidden={!shown("countdown")}>Get ready</span>
+        <span class="hidden md:inline" data-campaign-phase="live" hidden={!shown("live")}>Get started</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true"><path d="M5 12h14" /><path d="m13 5 7 7-7 7" /></svg>
+      </span>
+    </a>
+  </aside>
+) : (
+  <div
+    class="sc-card relative mt-7 overflow-hidden rounded-2xl border border-[color:var(--color-amber)]/35 bg-gradient-to-br from-[color:var(--color-amber)]/[0.12] to-[color:var(--color-cyan)]/[0.06] p-5 sm:p-6"
+    data-campaign
+    hidden={phase === "off"}
+  >
+    <div class="flex items-start gap-4">
+      <span class="sc-saltire sc-saltire--lg mt-1 shrink-0" aria-hidden="true"></span>
+      <div class="min-w-0">
+        <p class="text-xs font-semibold tracking-[0.16em] uppercase text-[color:var(--color-amber)]">
+          <span data-campaign-phase="countdown" hidden={!shown("countdown")}>Scotland · 1 January 2027 · <span data-campaign-days>{dayText}</span> to go</span>
+          <span data-campaign-phase="live" hidden={!shown("live")}>Scotland · Live since 1 January 2027</span>
+        </p>
+        <p class="mt-2 font-[family-name:var(--font-display)] text-xl font-bold text-white sm:text-2xl">
+          <span data-campaign-phase="countdown" hidden={!shown("countdown")}>Run a permitted site in Scotland? Get ready for 1 January.</span>
+          <span data-campaign-phase="live" hidden={!shown("live")}>Scotland is filing now. Is every load getting its Waste Tracking ID?</span>
+        </p>
+        <p class="mt-2 text-sm leading-relaxed text-white/75">
+          <span data-campaign-phase="countdown" hidden={!shown("countdown")}>Every load your site receives will need a digital record within two working days. A free 15-minute call tells you whether you&rsquo;re ready.</span>
+          <span data-campaign-phase="live" hidden={!shown("live")}>Each load needs a digital record within two working days. If you&rsquo;re still filing by hand, or not yet, we can get you set up this week.</span>
+        </p>
+        <a
+          href="/scotland-dwt"
+          class="btn-sheen mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[color:var(--color-amber)] px-5 text-sm font-semibold text-[color:var(--color-graphite)] hover:brightness-105 transition"
+        >
+          <span data-campaign-phase="countdown" hidden={!shown("countdown")}>Get ready for 1 January</span>
+          <span data-campaign-phase="live" hidden={!shown("live")}>Get filing this week</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14" /><path d="m13 5 7 7-7 7" /></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  import "../scripts/scotland-campaign";
+</script>
+
+<style>
+  .sc-saltire {
+    display: inline-block; width: 20px; height: 13px; border-radius: 2px; background-color: #005eb8;
+    background-image:
+      linear-gradient(33.7deg, transparent 44%, #fff 44%, #fff 56%, transparent 56%),
+      linear-gradient(-33.7deg, transparent 44%, #fff 44%, #fff 56%, transparent 56%);
+  }
+  .sc-saltire--lg { width: 30px; height: 20px; border-radius: 3px; }
+  [hidden] { display: none !important; }
+
+  .sc-ribbon-sheen {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 138, 0, 0.16), transparent);
+    transform: translateX(-100%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sc-ribbon-sheen { animation: scSheen 6s ease-in-out 1.2s infinite; }
+    @keyframes scSheen { 0% { transform: translateX(-100%); } 35%, 100% { transform: translateX(100%); } }
+  }
+</style>

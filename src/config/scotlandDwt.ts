@@ -89,3 +89,26 @@ export const RECORDINGS: Record<"filing" | "commandCentre" | "ewc" | "groups", s
   ewc: null,
   groups: null,
 };
+
+/**
+ * The homepage's Scotland campaign (ScotlandCampaign.astro). It changes by
+ * date on its own, at build time AND in the browser, so a stale build never
+ * shows "goes live" after go-live:
+ *   before SCOTLAND_GO_LIVE_ISO           → "countdown": get ready, days left
+ *   go-live up to SCOTLAND_LIVE_UNTIL_ISO → "live": it's in force, get filing
+ *   after that                            → hidden
+ * Move SCOTLAND_LIVE_UNTIL_ISO to keep the "live" message up for longer.
+ */
+export const SCOTLAND_LIVE_UNTIL_ISO = "2027-03-01T00:00:00Z";
+export type CampaignPhase = "countdown" | "live" | "off";
+
+export function campaignPhase(nowMs: number): CampaignPhase {
+  if (nowMs < Date.parse(SCOTLAND_GO_LIVE_ISO)) return "countdown";
+  if (nowMs < Date.parse(SCOTLAND_LIVE_UNTIL_ISO)) return "live";
+  return "off";
+}
+
+/** Whole days until go-live, rounded up, so the last day reads "1 day". */
+export function daysToGoLive(nowMs: number): number {
+  return Math.max(0, Math.ceil((Date.parse(SCOTLAND_GO_LIVE_ISO) - nowMs) / 86_400_000));
+}
