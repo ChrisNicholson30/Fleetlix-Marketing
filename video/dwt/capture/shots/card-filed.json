@@ -1,0 +1,25 @@
+{
+ "route": "/film-dwt.html?job=44444444-4444-4444-8444-000000024851",
+ "w": 560,
+ "h": 2600,
+ "scale": 2,
+ "theme": "dark",
+ "phase": "filed",
+ "firstWait": 8000,
+ "now": "2026-12-31T11:53:00Z",
+ "steps": [
+  {
+   "eval": "(() => { const t = [...document.querySelectorAll('h2,h3,p,span,div')].find(e => e.childElementCount === 0 && e.textContent.trim() === 'Waste Transfer Note'); let c = t; while (c && !(c.className || '').toString().match(/rounded-(xl|2xl|lg)/)) c = c.parentElement; c.setAttribute('data-film','wtn'); c.scrollIntoView(); return c.getBoundingClientRect().height })()"
+  },
+  {
+   "wait": 400
+  },
+  {
+   "eval": "JSON.stringify(Object.assign((() => {\n  const root = document.querySelector('[data-film=wtn]'); const r0 = root.getBoundingClientRect()\n  const rel = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left - r0.left, r.top - r0.top, r.width, r.height].map((v) => Math.round(v * 10) / 10) }\n  const byText = (s, sel = '*') => { const all = [...root.querySelectorAll(sel)].filter((e) => e.textContent.includes(s)); return all.sort((a, b) => a.textContent.length - b.textContent.length)[0] }\n  const q = (s) => root.querySelector(s)\n  return { w: r0.width, h: r0.height,\n    needs: rel(byText('Needs a DEFRA receipt', 'div')), own: rel(byText('Received at our own permitted site', 'label')),\n    ownBox: rel(q('label input[type=checkbox]')), site: rel(byText('Receiving site', 'div')),\n    items: rel(byText('DEFRA waste items', 'p')), search: rel(q(\"input[placeholder^='Search code']\")), list: rel(q('ul.absolute')),\n    pick: rel([...root.querySelectorAll('ul.absolute li')][2]), chip: rel(byText('170904', 'span')), desc: rel(q('textarea')),\n    weight: rel([...root.querySelectorAll('input')].find((i) => i.value === '7.36')), issues: rel(byText('required', 'ul')),\n    summary: rel(byText('issue to fix', 'div') || byText('Waste items valid', 'div')), itemRow: rel(byText('Mixed \u00b7 7.36', 'div')),\n    addItem: rel(byText('Add item', 'button')), fill: rel(byText('Fill from WTN', 'button')), sign: rel(byText('Sign off WTN (carrier)', 'button')),\n    signed: rel(byText('Carrier signed by', 'p')), sub: rel(byText('DEFRA submission', 'div')), tid: rel(byText('Tracking ID', 'p')),\n    badge: rel(byText('Submitted', 'span')), submit: rel(byText('Submit to DEFRA', 'button')) }\n})(), {shot: \"film/card-filed.png\"}))"
+  },
+  {
+   "shot": "film/card-filed.png",
+   "el": "[data-film=wtn]"
+  }
+ ]
+}
