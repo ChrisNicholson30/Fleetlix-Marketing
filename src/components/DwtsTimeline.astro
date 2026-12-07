@@ -10,6 +10,7 @@
 //
 // The geometry (vertical on phones, horizontal from lg up) lives in the
 // .dwts-* block in src/styles/global.css. This file only feeds it dates.
+import ScotlandCampaign from "./ScotlandCampaign.astro";
 import {
   DWTS_MILESTONES,
   STATUS_LABEL,
@@ -129,6 +130,8 @@ const tiles = [
           </div>
         </div>
 
+        {variant === "home" && <ScotlandCampaign variant="card" />}
+
         {variant === "home" && (
           <a
             href="/digital-waste-tracking"
@@ -242,6 +245,15 @@ const tiles = [
             <p class="mt-1 text-sm text-white/50 leading-snug">
               {milestone.nations}
             </p>
+            {milestone.id === "phase-1-scot-ni" && (
+              <a
+                href="/scotland-dwt"
+                class="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[color:var(--color-amber)] hover:text-white transition-colors"
+              >
+                Scotland: get ready
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14" /><path d="m13 5 7 7-7 7" /></svg>
+              </a>
+            )}
           </div>
         </li>
       ))}
