@@ -1,0 +1,36 @@
+---
+// "Listed on Defra's compatible software list", and nothing stronger.
+// Text only, in Fleetlix colours: no Defra or GOV.UK logo, crest or typeface,
+// because borrowing either would imply an endorsement the list does not give.
+// It links to the list itself so anyone can check the claim.
+import { DEFRA_LIST_URL } from "../config/scotlandDwt";
+
+interface Props {
+  tone?: "dark" | "light";
+  class?: string;
+}
+const { tone = "light", class: extra = "" } = Astro.props;
+const dark = tone === "dark";
+---
+
+<a
+  href={DEFRA_LIST_URL}
+  rel="noopener"
+  target="_blank"
+  class:list={[
+    "group inline-flex min-h-11 items-center gap-3 rounded-full border py-1.5 pl-1.5 pr-4 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-cyan)]",
+    dark
+      ? "border-white/20 bg-white/[0.06] text-white hover:border-[color:var(--color-cyan)]"
+      : "border-[color:var(--color-mist)] bg-white text-[color:var(--color-graphite)] hover:border-[color:var(--color-cyan)]",
+    extra,
+  ]}
+>
+  <span aria-hidden="true" class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--color-cyan)] text-white">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+  </span>
+  <span>
+    Listed on Defra&rsquo;s compatible software list
+    <span class="sr-only">(opens GOV.UK in a new tab)</span>
+  </span>
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100"><path d="M7 17 17 7M9 7h8v8" /></svg>
+</a>
