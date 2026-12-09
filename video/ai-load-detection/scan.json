@@ -1,0 +1,192 @@
+{
+  "photo": "assets/photo.jpg",
+  "focus": {
+    "9x16": [
+      0.46,
+      0.5
+    ],
+    "1x1": [
+      0.5,
+      0.395
+    ]
+  },
+  "job": {
+    "depot": "Main Depot",
+    "number": "JOB-004821",
+    "search": "4821",
+    "customer": "Harbour Build Ltd",
+    "reg": "FL24 LIX",
+    "container": "8yd skip",
+    "stream": "Mixed construction waste",
+    "site": "Main Depot",
+    "booked": "9 Dec, 09:30",
+    "weighed": "9 Dec, 10:12",
+    "ticket": "WB-001937",
+    "grossKg": 13640,
+    "tareKg": 11280,
+    "netKg": 2360
+  },
+  "answer": {
+    "visible": "most",
+    "quality": "good",
+    "summary": "Bathroom strip-out: broken tiles and sanitaryware, plasterboard, timber and boards, uPVC trim, with brick rubble, cardboard and bagged waste.",
+    "materials": [
+      {
+        "key": "tiles_ceramics",
+        "percent": 24,
+        "confidence": "high"
+      },
+      {
+        "key": "wood",
+        "percent": 22,
+        "confidence": "high"
+      },
+      {
+        "key": "plasterboard",
+        "percent": 14,
+        "confidence": "medium"
+      },
+      {
+        "key": "rubble",
+        "percent": 12,
+        "confidence": "high"
+      },
+      {
+        "key": "plastic_rigid",
+        "percent": 12,
+        "confidence": "medium"
+      },
+      {
+        "key": "cardboard_paper",
+        "percent": 7,
+        "confidence": "high"
+      },
+      {
+        "key": "plastic_film",
+        "percent": 4,
+        "confidence": "medium"
+      },
+      {
+        "key": "metal_ferrous",
+        "percent": 2,
+        "confidence": "medium"
+      },
+      {
+        "key": "insulation",
+        "percent": 2,
+        "confidence": "medium"
+      },
+      {
+        "key": "metal_nonferrous",
+        "percent": 1,
+        "confidence": "medium"
+      }
+    ],
+    "flags": []
+  },
+  "regions": [
+    {
+      "key": "cardboard_paper",
+      "box": [
+        0.245,
+        0.04,
+        0.155,
+        0.115
+      ],
+      "label": "in"
+    },
+    {
+      "key": "plastic_rigid",
+      "box": [
+        0.69,
+        0.07,
+        0.14,
+        0.21
+      ],
+      "label": "in"
+    },
+    {
+      "key": "plasterboard",
+      "box": [
+        0.4,
+        0.105,
+        0.24,
+        0.11
+      ],
+      "label": "in"
+    },
+    {
+      "key": "insulation",
+      "box": [
+        0.31,
+        0.225,
+        0.17,
+        0.095
+      ]
+    },
+    {
+      "key": "tiles_ceramics",
+      "box": [
+        0.52,
+        0.275,
+        0.19,
+        0.14
+      ]
+    },
+    {
+      "key": "plastic_film",
+      "box": [
+        0.235,
+        0.325,
+        0.17,
+        0.085
+      ],
+      "label": "left"
+    },
+    {
+      "key": "metal_nonferrous",
+      "box": [
+        0.4,
+        0.4,
+        0.21,
+        0.05
+      ],
+      "label": "right"
+    },
+    {
+      "key": "wood",
+      "box": [
+        0.215,
+        0.44,
+        0.255,
+        0.065
+      ],
+      "label": "in"
+    },
+    {
+      "key": "metal_ferrous",
+      "box": [
+        0.088,
+        0.462,
+        0.115,
+        0.085
+      ],
+      "label": "below"
+    },
+    {
+      "key": "rubble",
+      "box": [
+        0.13,
+        0.645,
+        0.27,
+        0.115
+      ]
+    }
+  ],
+  "copy": {
+    "badge": "New on the Network plan",
+    "title": "AI Load Detection",
+    "lixThanks": "Thanks for watching.",
+    "url": "fleetlix.com"
+  }
+}

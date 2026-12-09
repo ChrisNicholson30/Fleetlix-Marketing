@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Fleetlix · AI Load Detection (video timeline)</title>
+<!--
+  A scripted film, not a web page. Every frame is a pure function of time:
+  window.seek(t) lays the whole stage out for second t, and render.mjs steps
+  through it frame by frame. Open with ?f=9x16 or ?f=1x1 (and &t=12.5 to park
+  on a moment while editing).
+-->
+<style>
+@font-face { font-family: Inter; font-weight: 400; src: url(/public/fonts/inter/Inter-400.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 500; src: url(/public/fonts/inter/Inter-500.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 600; src: url(/public/fonts/inter/Inter-600.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 700; src: url(/public/fonts/inter/Inter-700.woff2) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 500; src: url(/public/fonts/space-grotesk/SpaceGrotesk-500.woff2) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 600; src: url(/public/fonts/space-grotesk/SpaceGrotesk-600.woff2) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 700; src: url(/public/fonts/space-grotesk/SpaceGrotesk-700.woff2) format('woff2'); }
+
+:root {
+  /* Fleetlix brand (Resources/Branding) and the app's light-theme tokens (app/src/index.css) */
+  --graphite: #1a1d21; --amber: #ff8a00; --cyan: #0098c7; --slate-on-dark: #a9aeb5;
+  --canvas: #f8f4ec; --raised: #fff; --mist: #e5e2db; --mist-2: #d8d4c9;
+  --ink: #1a1d21; --slate: #34393f; --slate-2: #5b5f65; --stage: #14171a;
+  --display: 'Space Grotesk', Inter, sans-serif; --sans: Inter, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: var(--stage); }
+#glow { position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 34% at 8% 78%, rgba(255,138,0,.20), transparent 70%),
+    radial-gradient(60% 34% at 96% 58%, rgba(0,152,199,.24), transparent 70%); }
+#grid { position: absolute; inset: 0; opacity: .5;
+  background-image: radial-gradient(rgba(255,255,255,.07) 1.5px, transparent 1.6px); background-size: 36px 36px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 18%, #000 45%, #000 80%, transparent); }
+#topmask { position: absolute; left: 0; right: 0; top: 0; height: 380px; pointer-events: none;
+  background: linear-gradient(to bottom, var(--stage) 0, var(--stage) 330px, rgba(20,23,26,0) 380px); }
+.f1x1 #topmask { display: none; }
+
+/* ── Phone ─────────────────────────────────────────────────────────────── */
+#phoneWrap { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; will-change: transform; }
+#bezel { position: absolute; inset: -13px; border-radius: 62px; background: #0b0c0e;
+  box-shadow: 0 0 0 1.5px #3a3f46, 0 0 0 3px #111316, 0 40px 80px -20px rgba(0,0,0,.75), 0 0 120px -30px rgba(0,152,199,.35); }
+#screen { position: absolute; inset: 0; border-radius: 50px; overflow: hidden; background: var(--canvas); color: var(--slate); }
+#island { position: absolute; left: 50%; top: 11px; width: 112px; height: 32px; margin-left: -56px; border-radius: 20px; background: #000; z-index: 60; }
+.statusbar { position: absolute; left: 0; right: 0; top: 0; height: 47px; z-index: 55; display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 30px 0 34px; font: 600 15px var(--sans); color: var(--ink); letter-spacing: -.01em; }
+.statusbar .r { display: flex; gap: 5px; align-items: center; }
+.statusbar svg { display: block; }
+.homebar { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--ink); opacity: .85; z-index: 58; }
+.layer { position: absolute; inset: 0; }
+
+/* App chrome */
+.appbar { position: absolute; left: 0; right: 0; top: 47px; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+  border-bottom: 1px solid var(--mist); background: var(--raised); }
+.appbar img { height: 13px; display: block; }
+.rolechip { font: 600 12px var(--sans); color: #1f6b3f; background: #e3f3e8; border-radius: 99px; padding: 4px 10px; }
+.page { position: absolute; left: 0; right: 0; top: 95px; bottom: 0; padding: 16px; }
+.eyebrow { font: 600 12px/16px var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--slate-2); }
+h1 { font: 600 24px/32px var(--display); color: var(--ink); margin-top: 4px; }
+h2 { font: 600 18px/28px var(--display); color: var(--ink); }
+h3 { font: 600 16px/24px var(--display); color: var(--ink); }
+.muted { font: 400 14px/20px var(--sans); color: var(--slate-2); }
+.field-label { font: 500 14px/20px var(--sans); color: var(--ink); margin: 14px 0 4px; }
+.input { height: 48px; border-radius: 8px; border: 1px solid var(--mist-2); background: var(--raised); display: flex; align-items: center; padding: 0 14px;
+  font: 400 16px var(--sans); color: var(--ink); position: relative; }
+.input .ph { color: #8c9096; white-space: nowrap; overflow: hidden; }
+.input .caret { width: 2px; height: 22px; background: var(--cyan); margin-left: 1px; }
+.input .ring { position: absolute; inset: -1px; border-radius: 8px; border: 2px solid var(--cyan); box-shadow: 0 0 0 3px rgba(0,152,199,.18); }
+.chips { display: flex; gap: 8px; margin-top: 14px; white-space: nowrap; overflow: hidden; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 18px; border-radius: 8px;
+  font: 600 16px var(--sans); white-space: nowrap; position: relative; }
+.btn.primary { background: var(--cyan); color: #fff; box-shadow: 0 1px 2px rgba(26,29,33,.12); }
+.btn.secondary { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--mist-2); }
+.btn.ghost { color: var(--slate); }
+.btn.disabled { background: var(--mist); color: var(--slate-2); box-shadow: none; }
+.btn.block { display: flex; width: 100%; }
+.btn.sm { height: 40px; padding: 0 14px; font-size: 14px; }
+.btn img { width: 22px; height: 22px; }
+.press { position: absolute; inset: 0; border-radius: inherit; background: rgba(0,0,0,.16); opacity: 0; }
+
+/* Load cards: the scheduler tile, filled with the job type's colour */
+.tile { border-radius: 8px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--jt-on) 22%, var(--jt)); background: var(--jt); color: var(--jt-on); margin-bottom: 12px; position: relative; }
+.tile .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.tile .row1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 700 12px var(--sans); text-transform: uppercase; white-space: nowrap; }
+.stamp { background: var(--jt-on); color: var(--jt); border-radius: 5px; padding: 3px 6px; font: 700 12px var(--sans); }
+.reg { border: 1px solid var(--mist); background: #fff; color: var(--ink); border-radius: 6px; padding: 6px 10px; font: 700 15px var(--mono); letter-spacing: .04em; }
+.tile .name { font: 600 18px/26px var(--sans); }
+.tile .det { font: 400 14px/20px var(--sans); }
+.tile .ref { font: 500 12px/16px var(--mono); }
+.tile .foot { background: #fff; border-top: 1px solid var(--mist); padding: 12px; color: var(--ink); }
+.tile .foot p { font: 500 14px/20px var(--sans); margin-bottom: 8px; }
+.tile .foot .row { display: flex; gap: 8px; }
+.tile .foot .btn { flex: 1; padding: 0 8px; font-size: 14px; height: 44px; }
+
+/* Sheets */
+.scrim { position: absolute; inset: 0; background: rgba(15,17,20,.5); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--raised); }
+.sheet .head { padding: 16px 16px 12px; border-bottom: 1px solid var(--mist); position: relative; background: var(--raised); z-index: 2; }
+.sheet .head .ttl { font: 600 20px/28px var(--display); color: var(--ink); }
+.sheet .head .x { position: absolute; right: 12px; top: 14px; width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; font: 400 24px/1 var(--sans); color: var(--slate-2); }
+.sheet .foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 30px; border-top: 1px solid var(--mist); background: var(--raised); z-index: 2; }
+dl.facts div { margin-bottom: 11px; }
+dl.facts dt { font: 600 12px/16px var(--sans); color: var(--slate-2); }
+dl.facts dd { font: 400 14px/20px var(--sans); color: var(--ink); }
+.card { border: 1px solid var(--mist); border-radius: 12px; padding: 12px; background: #fff; }
+.card .mono { font: 600 15px/22px var(--mono); color: var(--ink); }
+.kv { display: flex; justify-content: space-between; font: 400 16px/26px var(--sans); }
+.kv span:first-child { color: var(--slate-2); } .kv span:last-child { font-weight: 500; color: var(--ink); }
+.tag-measured { font: 600 11px var(--sans); color: #1f6b3f; background: #e3f3e8; padding: 2px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 2px; }
+
+/* Tip Report */
+.thumb { width: 128px; height: 96px; border-radius: 8px; object-fit: cover; display: block; }
+.offer { border-radius: 12px; padding: 10px; margin: 6px -10px 0; position: relative; }
+.offer .halo { position: absolute; inset: 0; border-radius: 12px; border: 2px solid var(--cyan); box-shadow: 0 0 0 5px rgba(0,152,199,.16), 0 0 28px rgba(0,152,199,.35); opacity: 0; }
+.bar { height: 16px; border-radius: 99px; border: 1px solid var(--mist); background: #f3f0e9; overflow: hidden; display: flex; position: relative; }
+.bar span { height: 100%; display: block; }
+.status { font: 400 15px/21px var(--sans); color: var(--slate); margin-top: 10px; min-height: 42px; }
+.byw { font: 400 12.5px/18px var(--sans); color: var(--slate-2); margin: 6px 0 8px; }
+.line { border: 1.5px solid var(--mist); border-radius: 11px; padding: 4px 11px 5px; margin-bottom: 4px; display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: baseline; }
+.line .nm { font: 600 15px/20px var(--sans); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.line .dot { display: inline-block; width: 11px; height: 11px; border-radius: 6px; margin-right: 8px; vertical-align: -1px; }
+.line .pc { font: 700 17px/20px var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+.line .vol { font: 400 12.5px/17px var(--sans); color: var(--slate-2); }
+.line .kg { font: 400 13px/17px var(--sans); color: var(--slate); font-variant-numeric: tabular-nums; text-align: right; }
+.netline { font: 500 12.5px/18px var(--sans); color: var(--slate-2); margin-top: 8px; }
+
+/* Camera */
+#cam { background: #000; color: #fff; }
+#vf { position: absolute; left: 0; top: 122px; width: 390px; height: 520px; overflow: hidden; background: #111; }
+#vf img { position: absolute; display: block; will-change: transform; }
+.cam-top { position: absolute; left: 0; right: 0; top: 62px; display: flex; justify-content: space-between; padding: 0 22px; font: 500 13px var(--sans); color: rgba(255,255,255,.9); }
+.cam-dot { width: 30px; height: 30px; border-radius: 15px; background: rgba(255,255,255,.14); display: grid; place-items: center; }
+.cam-modes { position: absolute; left: 0; right: 0; top: 660px; display: flex; justify-content: center; gap: 22px; font: 600 12px var(--sans); letter-spacing: .06em; color: rgba(255,255,255,.75); }
+.cam-modes b { color: var(--amber); font-weight: 600; }
+.shutter { position: absolute; left: 50%; top: 708px; width: 74px; height: 74px; margin-left: -37px; border-radius: 37px; border: 4px solid #fff; }
+.shutter i { position: absolute; inset: 4px; border-radius: 50%; background: #fff; display: block; }
+.cam-side { position: absolute; top: 723px; width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,.14); display: grid; place-items: center; }
+.zoomchips { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; }
+.zoomchips span { width: 30px; height: 30px; border-radius: 15px; background: rgba(0,0,0,.45); color: #fff; font: 600 11px/30px var(--sans); text-align: center; }
+.zoomchips span.on { color: var(--amber); width: 36px; height: 36px; line-height: 36px; margin-top: -3px; border-radius: 18px; }
+
+#finger { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; z-index: 80;
+  background: rgba(255,255,255,.38); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.08); }
+#ripple { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 2.5px solid var(--cyan); z-index: 79; opacity: 0; }
+
+/* ── Stage-level overlays (not scaled with the phone) ──────────────────── */
+#shade { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,.12), rgba(0,0,0,.5)); opacity: 0; }
+#sweep { position: absolute; left: 0; right: 0; height: 180px; opacity: 0;
+  background: linear-gradient(to bottom, transparent, rgba(0,152,199,.20) 80%, rgba(255,255,255,.0)); border-bottom: 3px solid; border-image: linear-gradient(90deg, var(--amber), #ffd21f 45%, #22d3ee 60%, var(--cyan)) 1;
+  filter: drop-shadow(0 0 14px rgba(34,211,238,.8)); }
+.region { position: absolute; opacity: 0; }
+.region .box { position: absolute; inset: 0; border-radius: 14px; border: 2px solid rgba(255,255,255,.55); background: rgba(255,255,255,.05); }
+.region .c { position: absolute; width: 26px; height: 26px; border: 5px solid var(--rc); }
+.region .c.tl { left: -3px; top: -3px; border-right: 0; border-bottom: 0; border-radius: 14px 0 0 0; }
+.region .c.tr { right: -3px; top: -3px; border-left: 0; border-bottom: 0; border-radius: 0 14px 0 0; }
+.region .c.bl { left: -3px; bottom: -3px; border-right: 0; border-top: 0; border-radius: 0 0 0 14px; }
+.region .c.br { right: -3px; bottom: -3px; border-left: 0; border-top: 0; border-radius: 0 0 14px 0; }
+.chip { position: absolute; white-space: nowrap; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 11px; border-radius: 99px;
+  background: rgba(20,23,26,.88); color: #fff; font: 600 var(--chip-fs, 25px)/1.15 var(--sans); box-shadow: 0 4px 14px rgba(0,0,0,.4), inset 0 0 0 1.5px rgba(255,255,255,.16); }
+.chip i { width: 15px; height: 15px; border-radius: 50%; background: var(--rc); display: block; flex: none; }
+#pill { position: absolute; left: 50%; display: flex; align-items: center; gap: 14px; padding: 14px 26px 14px 18px; border-radius: 99px; white-space: nowrap;
+  background: rgba(20,23,26,.9); color: #fff; font: 600 var(--pill-fs, 32px)/1 var(--sans); box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(255,255,255,.16); opacity: 0; }
+#pill img { width: 38px; height: 38px; display: block; }
+#pill .n { color: var(--slate-on-dark); font-weight: 500; }
+#brackets { position: absolute; width: 190px; height: 190px; margin: -95px 0 0 -95px; opacity: 0; }
+#brackets b { position: absolute; width: 34px; height: 34px; border: 3px solid #ffd21f; }
+#brackets b:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; } #brackets b:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+#brackets b:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; } #brackets b:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+
+/* Captions */
+.cap { position: absolute; opacity: 0; color: #fff; }
+.f9x16 .cap { left: 50px; right: 50px; top: 98px; text-align: center; }
+.f1x1 .cap { left: 56px; width: 356px; top: 50%; text-align: left; }
+.badge { display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px; border-radius: 99px; font: 600 var(--badge-fs) / 1 var(--sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+  color: #fff; background: linear-gradient(90deg, rgba(255,138,0,.22), rgba(0,152,199,.26)); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.22); }
+.badge i { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); display: block; }
+.cap .t { font: 700 var(--title-fs)/1.04 var(--display); letter-spacing: -.02em; margin-top: var(--gap); }
+.cap .s { font: 400 var(--sub-fs)/1.3 var(--sans); color: var(--slate-on-dark); margin-top: var(--gap); }
+.cap .step { font: 600 var(--badge-fs)/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+.cap .step b { color: #22b8e6; font-weight: 600; }
+.f9x16 { --title-fs: 76px; --sub-fs: 32px; --badge-fs: 23px; --gap: 16px; --chip-fs: 27px; --pill-fs: 33px; }
+.f1x1 { --title-fs: 62px; --sub-fs: 27px; --badge-fs: 16px; --gap: 18px; --chip-fs: 23px; --pill-fs: 28px; }
+.f9x16 .cap.step-cap .t { font-size: 66px; } .f1x1 .cap.step-cap .t { font-size: 52px; }
+
+/* Lix and the end card */
+#lix, #end { position: absolute; inset: 0; opacity: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#lixGlow { position: absolute; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(circle, rgba(255,138,0,.18), rgba(0,152,199,.16) 45%, transparent 70%); }
+#lixImg { position: relative; display: block; }
+#bubble { position: absolute; background: #fff; color: var(--ink); border-radius: 30px; padding: 22px 30px; font: 600 var(--bubble-fs)/1.2 var(--sans); white-space: nowrap; box-shadow: 0 16px 40px rgba(0,0,0,.4); transform-origin: 20% 100%; }
+#bubble:after { content: ''; position: absolute; left: 54px; bottom: -16px; width: 34px; height: 34px; background: #fff; transform: rotate(45deg); border-radius: 0 0 8px 0; }
+#lixName { margin-top: 26px; font: 600 var(--name-fs)/1 var(--sans); color: var(--slate-on-dark); letter-spacing: .02em; }
+#lixMark { margin-top: 34px; display: block; }
+#end .lock { display: block; }
+#end .feat { margin-top: 64px; font: 700 var(--feat-fs)/1 var(--display); color: #fff; letter-spacing: -.01em; }
+#end .badge { margin-top: 26px; }
+#end .url { margin-top: 44px; font: 500 var(--url-fs)/1 var(--sans); color: var(--slate-on-dark); letter-spacing: .02em; }
+.f9x16 { --bubble-fs: 46px; --name-fs: 30px; --feat-fs: 58px; --url-fs: 34px; }
+.f1x1 { --bubble-fs: 38px; --name-fs: 25px; --feat-fs: 48px; --url-fs: 28px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div><div id="grid"></div>
+  <div id="phoneWrap">
+    <div id="bezel"></div>
+    <div id="screen"></div>
+    <div id="ripple"></div><div id="finger"></div>
+  </div>
+  <div id="topmask"></div>
+  <div id="shade"></div><div id="sweep"></div><div id="regions"></div>
+  <div id="brackets"><b></b><b></b><b></b><b></b></div>
+  <div id="pill"><img src="assets/fleetlix-mark.svg" alt=""><span id="pillText"></span><span class="n" id="pillN"></span></div>
+  <div id="caps"></div>
+  <div id="lix"><div id="lixGlow"></div><div id="bubble"></div><img id="lixImg" src="assets/lix-portrait-clean.png" alt=""><div id="lixName">Lix, your Fleetlix assistant</div><img id="lixMark" src="assets/fleetlix-wordmark-colour-on-dark.svg" alt="Fleetlix"></div>
+  <div id="end"><img class="lock" src="assets/fleetlix-lockup-stacked-on-dark.svg" alt="Fleetlix"><div class="feat"></div><div class="badge"><i></i><span></span></div><div class="url"></div></div>
+  <div id="flash"></div>
+</div>
+
+<script type="module">
+const q = new URLSearchParams(location.search)
+const FMT = q.get('f') === '1x1' ? '1x1' : '9x16'
+const CW = 1080, CH = FMT === '1x1' ? 1080 : 1920
+document.documentElement.style.width = CW + 'px'; document.documentElement.style.height = CH + 'px'
+const stage = document.getElementById('stage'); stage.style.width = CW + 'px'; stage.style.height = CH + 'px'; stage.classList.add('f' + FMT)
+const $ = (id) => document.getElementById(id)
+
+const [scan, bd] = await Promise.all([fetch('scan.json').then(r => r.json()), fetch('breakdown.generated.json').then(r => r.json())])
+const J = scan.job, W = bd.words
+// The Waste Composition report's palette (app/src/features/reports/wasteComposition.ts), by rank.
+const PALETTE = ['#E8833A', '#7E6BC4', '#E5B84B', '#C4562A', '#6FBF5E', '#8C8C8C', '#3FA7D6', '#C2557A', '#5C8A72', '#A8A03D', '#7D6B5D', '#4C6EB1']
+const colourOf = Object.fromEntries(bd.lines.map((l, i) => [l.key, PALETTE[i % PALETTE.length]]))
+const nameOf = Object.fromEntries(bd.lines.map((l) => [l.key, l.name]))
+const kgFmt = (n) => n.toLocaleString('en-GB')
+
+/* ── Timeline (seconds) ─────────────────────────────────────────────────── */
+const T = {
+  tapSearch: 2.0, type0: 2.3, typeStep: 0.2, filter: 3.1, tapCard: 4.05, drawerIn: 4.15,
+  panFooter: 5.5, tapTip: 6.8, sheetIn: 6.95, tapTake: 8.55, camIn: 8.7,
+  zoomIn: 9.25, zoomInEnd: 10.85, focus: 11.05, shutter: 11.75, sweep: 12.05, sweepEnd: 14.55,
+  zoomOut: 16.1, zoomOutEnd: 17.5, camOut: 17.25, halo: 17.9, tapBreak: 20.7, read: 20.8, lines: 21.55, lineStep: 0.24,
+  phoneOut: 27.7, lixIn: 28.2, bubble: 28.95, lixOut: 32.0, endIn: 32.35, end: 36.0,
+}
+const DUR = T.end
+const VF = { x: 0, y: 122, w: 390, h: 520 }
+
+/* ── Build the phone's screens ──────────────────────────────────────────── */
+const sb = (dark) => `<div class="statusbar" style="${dark ? 'color:#fff' : ''}"><span>10:24</span><span class="r">
+  <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+  <svg width="26" height="13" viewBox="0 0 26 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="9" rx="2" fill="currentColor"/><rect x="24" y="4" width="2" height="5" rx="1" fill="currentColor" opacity=".4"/></svg></span></div>`
+const tile = (o) => `<div class="tile" id="${o.id}" style="--jt:${o.jt};--jt-on:#10141a">
+  <div class="body"><div class="row1"><span>Internal · ${o.type}</span><span class="stamp">${o.stamp}</span><span class="reg">${o.reg}</span></div>
+  <div class="name">${o.name}</div><div class="det">${o.det}</div><div class="ref">${o.ref}</div></div>
+  <div class="foot"><p>${o.state}</p><div class="row"><span class="btn secondary">Open ticket</span><span class="btn primary">${W.button}</span></div></div><div class="press"></div></div>`
+
+$('screen').innerHTML = `
+<div class="layer" id="sLoads">${sb()}
+  <div class="appbar"><img src="assets/fleetlix-wordmark-colour-on-light.svg" alt=""><span class="rolechip">Yard</span></div>
+  <div class="page">
+    <p class="eyebrow">${J.depot} · Yard</p><h1>Loads</h1>
+    <p class="muted" style="margin-top:2px">Newest weighed loads first, then due arrivals.</p>
+    <p class="field-label">Find a load</p>
+    <div class="input" id="search"><span class="ph" id="ph">Name, job number or last 4–6 digits…</span><span id="typed"></span><span class="caret" id="caret"></span><span class="ring" id="sring"></span></div>
+    <div class="chips"><span class="btn primary sm">All loads</span><span class="btn secondary sm">Internal</span><span class="btn secondary sm">Third-party</span><span class="btn secondary sm">Reported</span></div>
+    <p class="muted" id="count" style="margin:12px 0 8px"></p>
+    <h2 style="margin-bottom:6px">Active</h2>
+    <div id="others">
+      ${tile({ id: 'c1', jt: '#877ae0', type: 'Bulk', stamp: 'Weighed', reg: 'FL73 YRD', name: 'Kelvin Groundworks', det: 'Main Depot · Tipper · Soil and stones · 14.82 t', ref: 'JOB-004826 · Weighed 9 Dec, 10:19', state: 'Ready for load check' })}
+      ${tile({ id: 'c2', jt: '#d06a5c', type: 'Collection', stamp: 'Weighed', reg: 'FL25 TIP', name: 'Northfield Joinery', det: 'Main Depot · 12yd skip · Wood · 1.94 t', ref: 'JOB-004823 · Weighed 9 Dec, 10:15', state: 'Ready for load check' })}
+    </div>
+    ${tile({ id: 'c3', jt: '#d78c3c', type: 'Exchange', stamp: 'Weighed', reg: J.reg, name: J.customer, det: `${J.site} · ${J.container} · ${J.stream} · ${(J.netKg / 1000).toFixed(2)} t`, ref: `${J.number} · Weighed ${J.weighed}`, state: 'Ready for load check' })}
+  </div>
+</div>
+
+<div class="layer" id="sDrawer" style="background:var(--raised)">${sb()}
+  <div class="sheet" style="top:47px">
+    <div class="head"><p class="ttl">Load ${J.number}</p><p class="muted">Internal job</p><span class="x">×</span></div>
+    <div style="padding:14px 16px">
+      <dl class="facts">
+        <div><dt>Customer</dt><dd>${J.customer}</dd></div><div><dt>Vehicle</dt><dd>${J.reg}</dd></div>
+        <div><dt>Container</dt><dd>${J.container}</dd></div><div><dt>Material</dt><dd>${J.stream}</dd></div><div><dt>Site</dt><dd>${J.site}</dd></div>
+      </dl>
+      <h3 style="margin:14px 0 8px">Weighbridge Tickets</h3>
+      <div class="card"><p class="mono">${J.ticket}</p><p class="muted" style="margin-bottom:6px">Weighed · Inbound · ${J.site}</p>
+        <div class="kv"><span>Gross</span><span>${kgFmt(J.grossKg)} kg</span></div><div class="kv"><span>Tare</span><span>${kgFmt(J.tareKg)} kg</span></div>
+        <div class="kv"><span>Net</span><span>${kgFmt(J.netKg)} kg</span></div></div>
+      <h3 style="margin:14px 0 4px">Load Checks</h3><p class="muted">No photo check recorded yet.</p>
+    </div>
+    <div class="foot"><span class="btn secondary block" style="margin-bottom:8px">Open weighbridge ticket</span><span class="btn primary block" id="bTip">${W.button}<span class="press"></span></span></div>
+  </div><div class="homebar"></div>
+</div>
+
+<div class="layer" id="sTipWrap"><div class="scrim" id="tipScrim"></div>
+  <div class="sheet" id="sTip" style="top:60px;border-radius:22px 22px 0 0;overflow:hidden">
+    <div class="head"><p class="ttl">${W.title}</p><p class="muted">${J.number} · ${J.reg}</p><span class="x">×</span></div>
+    <div id="tipBody" style="position:absolute;left:0;right:0;top:73px;padding:16px">
+      <div id="tipEmpty">
+        <span class="btn primary block" id="bTake" style="margin-bottom:8px">${W.takePhoto}<span class="press"></span></span>
+        <span class="btn secondary block">${W.chooseFromGallery}</span>
+        <p style="font:400 16px/24px var(--sans);color:var(--slate);margin-top:12px">Photograph the tipped load: one to three photos. Then press ${W.materialBreakdown} if you want Lix to estimate what’s in it. It’s optional.</p>
+      </div>
+      <div id="tipPhoto">
+        <div id="photoBlock">
+          <img class="thumb" src="${scan.photo}" alt="" style="margin-bottom:8px">
+          <div style="display:flex;gap:8px"><span class="btn secondary" style="flex:1;padding:0 8px;font-size:15px">${W.addAngle}</span><span class="btn secondary" style="flex:1;padding:0 8px;font-size:15px">Gallery</span></div>
+        </div>
+        <div class="offer" id="offer"><div class="halo" id="halo"></div>
+          <span class="btn secondary block" id="bBreak"><img src="assets/fleetlix-icon.svg" alt="">${W.materialBreakdown}<span class="press"></span></span>
+          <p style="font:500 15px/21px var(--sans);color:var(--ink);margin-top:8px">Lix reads the photo and suggests what the load is made of.</p>
+          <p class="muted" style="font-size:13px;line-height:18px;margin-top:2px">Not needed? Choose Clean tip or Contamination found and submit.</p>
+        </div>
+        <div id="outcomes" style="display:flex;gap:8px;margin-top:12px"><span class="btn secondary" style="flex:1;padding:0 6px;font-size:15px">${W.outcomeClean}</span><span class="btn secondary" style="flex:1.35;padding:0 6px;font-size:15px">${W.outcomeContaminated}</span></div>
+        <div id="breakdown" style="position:absolute;left:16px;right:16px">
+          <div class="bar" id="bar">${bd.lines.map((l, i) => `<span data-i="${i}" style="background:${PALETTE[i % PALETTE.length]}"></span>`).join('')}</div>
+          <p class="status" id="status"></p>
+          <p class="byw" id="byw">${W.byWeight}</p>
+          <div id="lines">${bd.lines.map((l, i) => `<div class="line" data-i="${i}"><span class="nm"><i class="dot" style="background:${PALETTE[i % PALETTE.length]}"></i>${l.name}</span><span class="pc"></span><span class="vol">${l.tag} · ${l.volume ?? ''}</span><span class="kg">${l.kg != null ? `~${kgFmt(l.kg)} kg` : ''}</span></div>`).join('')}</div>
+          <p class="netline" id="netline">${bd.footer}</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot" id="tipFoot" style="display:flex;gap:8px"><span class="btn ghost" style="flex:.6">Cancel</span><span class="btn disabled" style="flex:1.4">${W.submit}</span></div>
+  </div><div class="homebar"></div>
+</div>
+
+<div class="layer" id="cam">${sb(true)}
+  <div class="cam-top"><span class="cam-dot">⚡</span><span style="padding-top:7px">${J.number}</span><span class="cam-dot">×</span></div>
+  <div id="vf"><img id="photo" src="${scan.photo}" alt=""><div class="zoomchips" id="zc"><span>.5</span><span class="on">1×</span><span>2</span></div></div>
+  <div class="cam-modes"><span>VIDEO</span><b>PHOTO</b><span>PORTRAIT</span></div>
+  <div class="cam-side" style="left:34px;border-radius:10px"></div><div class="shutter"><i id="shutterDot"></i></div><div class="cam-side" style="right:34px">⟲</div>
+  <div class="homebar" style="background:#fff"></div>
+</div>
+<div id="island"></div>`
+
+// Regions and captions live on the stage, sized in stage pixels.
+$('regions').innerHTML = scan.regions.map((r, i) => `<div class="region" data-i="${i}" style="--rc:${colourOf[r.key] ?? '#fff'}"><div class="box"></div><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><div class="chip"><i></i>${nameOf[r.key] ?? r.key}</div></div>`).join('')
+const CAPS = [
+  { id: 'cA', a: -1, b: 4.75, html: `<span class="badge"><i></i>${scan.copy.badge}</span><p class="t">${scan.copy.title}</p><p class="s">Photograph a tipped load. Lix tells you what it can see.</p>` },
+  { id: 'cB', a: 5.0, b: 7.2, step: 1, t: 'Open the job', s: 'Pick it from the yard list, or search for it.' },
+  { id: 'cC', a: 7.4, b: 9.35, step: 2, t: 'Take a photo', s: 'Point the camera at the load.' },
+  { id: 'cD', a: 17.55, b: 20.85, step: 3, t: 'Lix reads the photo', s: 'It suggests what the load is made of.' },
+  { id: 'cE', a: 21.1, b: 27.65, step: 4, t: 'Everything Lix could see', s: 'An estimate from the photo, for your yard to check.' },
+]
+$('caps').innerHTML = CAPS.map((c) => `<div class="cap ${c.step ? 'step-cap' : ''}" id="${c.id}">${c.html ?? `<p class="step">Step <b>${c.step}</b> of 4</p><p class="t">${c.t}</p><p class="s">${c.s}</p>`}</div>`).join('')
+document.querySelector('#end .feat').textContent = scan.copy.title
+document.querySelector('#end .badge span').textContent = scan.copy.badge
+document.querySelector('#end .url').textContent = scan.copy.url
+
+await document.fonts.ready
+await Promise.all([...document.images].map((im) => im.decode().catch(() => {})))
+
+/* ── Helpers ────────────────────────────────────────────────────────────── */
+const cl = (x) => Math.max(0, Math.min(1, x))
+const pr = (t, a, b) => cl((t - a) / (b - a))
+const lerp = (a, b, k) => a + (b - a) * k
+const io = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
+const out = (x) => 1 - Math.pow(1 - x, 3)
+const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2) }
+const band = (t, a, b, fi = .35, fo = .3) => Math.min(pr(t, a, a + fi), 1 - pr(t, b - fo, b))
+const css = (el, o) => { for (const k in o) el.style[k] = o[k] }
+// Position of an element inside the phone screen, in the screen's own pixels (layout only, transforms ignored).
+function at(el, fx = .5, fy = .5) {
+  let x = 0, y = 0, e = el
+  while (e && e.id !== 'screen') { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent }
+  return [x + el.offsetWidth * fx, y + el.offsetHeight * fy]
+}
+
+// Photo laid into the viewfinder as object-fit: cover.
+const photo = $('photo')
+const ps = Math.max(VF.w / photo.naturalWidth, VF.h / photo.naturalHeight)
+const PW = photo.naturalWidth * ps, PH = photo.naturalHeight * ps, PX = (VF.w - PW) / 2, PY = (VF.h - PH) / 2
+css(photo, { width: PW + 'px', height: PH + 'px', left: PX + 'px', top: PY + 'px' })
+
+/* ── Camera: which point of the phone sits where on the stage, at what scale ─ */
+const zoomS = Math.max(CW / VF.w, CH / VF.h)
+const fz = scan.focus[FMT] ?? [.5, .5]
+const zc = [
+  Math.max(VF.x + CW / 2 / zoomS, Math.min(VF.x + VF.w - CW / 2 / zoomS, VF.x + PX + fz[0] * PW)),
+  Math.max(VF.y + CH / 2 / zoomS, Math.min(VF.y + VF.h - CH / 2 / zoomS, VF.y + PY + fz[1] * PH)),
+]
+const ZOOM = { s: zoomS, cx: zc[0], cy: zc[1], ax: CW / 2, ay: CH / 2 }
+const K = FMT === '9x16'
+  ? (() => { const base = { s: 1.88, cx: 195, cy: 0, ax: 540, ay: 356 }
+      return [{ t: 0, ...base }, { t: 6.35, d: .85, s: 1.9, cx: 195, cy: 800, ax: 540, ay: 1440 }, { t: 7.75, d: .8, ...base },
+        { t: T.zoomInEnd, d: T.zoomInEnd - T.zoomIn, ...ZOOM }, { t: T.zoomOutEnd, d: T.zoomOutEnd - T.zoomOut, ...base },
+        { t: 21.9, d: 1.0, s: 1.84, cx: 195, cy: 148, ax: 540, ay: 352 }] })()
+  : (() => { const base = { s: 1.5, cx: 195, cy: 0, ax: 752, ay: 44 }
+      return [{ t: 0, ...base }, { t: 6.35, d: .85, s: 1.5, cx: 195, cy: 844, ax: 752, ay: 1040 }, { t: 7.75, d: .8, ...base },
+        { t: T.zoomInEnd, d: T.zoomInEnd - T.zoomIn, ...ZOOM }, { t: T.zoomOutEnd, d: T.zoomOutEnd - T.zoomOut, ...base },
+        { t: 21.9, d: 1.0, s: 1.5, cx: 195, cy: 140, ax: 752, ay: 22 }] })()
+function camAt(t) {
+  let c = K[0]
+  for (let i = 1; i < K.length; i++) {
+    const k = K[i], p = io(pr(t, k.t - k.d, k.t))
+    if (p <= 0) break
+    c = { s: Math.exp(lerp(Math.log(c.s), Math.log(k.s), p)), cx: lerp(c.cx, k.cx, p), cy: lerp(c.cy, k.cy, p), ax: lerp(c.ax, k.ax, p), ay: lerp(c.ay, k.ay, p) }
+  }
+  return { s: c.s, X: c.ax - c.s * c.cx, Y: c.ay - c.s * c.cy }
+}
+
+/* ── Finger ─────────────────────────────────────────────────────────────── */
+const P = { search: at($('search'), .42, .5), card: [0, 0], tip: at($('bTip')), take: [0, 0], brk: [0, 0] }
+const el = {}
+for (const id of ['sLoads', 'sDrawer', 'sTipWrap', 'sTip', 'tipScrim', 'tipBody', 'tipEmpty', 'tipPhoto', 'photoBlock', 'offer', 'halo', 'outcomes', 'breakdown', 'bar', 'status', 'byw', 'netline', 'tipFoot', 'cam', 'photo', 'zc', 'others', 'c3', 'typed', 'ph', 'caret', 'sring', 'count', 'finger', 'ripple', 'phoneWrap', 'topmask', 'shade', 'sweep', 'pill', 'pillText', 'pillN', 'brackets', 'flash', 'lix', 'lixImg', 'bubble', 'lixName', 'lixMark', 'lixGlow', 'end', 'glow', 'grid', 'shutterDot', 'bTip', 'bTake', 'bBreak']) el[id] = $(id)
+const othersH = el.others.offsetHeight
+// Tap targets that depend on later layout states are measured in that state.
+el.others.style.height = '0px'; P.card = at(el.c3, .5, .38); el.others.style.height = ''
+el.tipPhoto.style.display = 'none'; P.take = at(el.bTake); el.tipPhoto.style.display = ''
+el.tipEmpty.style.display = 'none'; P.brk = at(el.bBreak); const offerTop = el.offer.offsetTop; el.breakdown.style.top = offerTop + 4 + 'px'
+const scrollTo = offerTop + 4 - 16   // body scroll that brings the composition bar to the top of the sheet
+el.tipEmpty.style.display = ''
+const FK = [ // t, x, y, visible
+  [1.2, 310, 640, 0], [1.45, 300, 600, 1], [1.95, ...P.search, 1], [3.3, ...P.search, 1], [3.95, ...P.card, 1], [4.3, ...P.card, 1], [4.55, P.card[0] + 30, P.card[1] + 60, 0],
+  [5.9, 320, 640, 0], [6.15, 310, 660, 1], [6.72, ...P.tip, 1], [7.5, ...P.tip, 1], [8.45, ...P.take, 1], [8.75, ...P.take, 1], [8.95, P.take[0] + 20, P.take[1] + 50, 0],
+  [19.9, 320, 640, 0], [20.1, 310, 620, 1], [20.6, ...P.brk, 1], [20.95, ...P.brk, 1], [21.2, P.brk[0] + 30, P.brk[1] + 60, 0],
+]
+const TAPS = [T.tapSearch, T.tapCard, T.tapTip, T.tapTake, T.tapBreak]
+function fingerAt(t) {
+  let i = 0
+  while (i < FK.length - 1 && FK[i + 1][0] <= t) i++
+  const a = FK[i], b = FK[Math.min(i + 1, FK.length - 1)]
+  const k = a === b ? 0 : io(pr(t, a[0], b[0]))
+  return [lerp(a[1], b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k)]
+}
+
+/* ── Per-frame layout ───────────────────────────────────────────────────── */
+const regionEls = [...document.querySelectorAll('.region')]
+const lineEls = [...document.querySelectorAll('.line')], barEls = [...document.querySelectorAll('#bar span')]
+const typedFull = J.search
+const N = bd.lines.length
+const PILL_X = FMT === '9x16' ? 540 : 716, PILL_Y = FMT === '9x16' ? 1470 : CH - 104
+const capOffset = (c) => (FMT === '1x1' ? -$(c.id).offsetHeight / 2 : 0)
+const capH = Object.fromEntries(CAPS.map((c) => [c.id, capOffset(c)]))
+
+window.DURATION = DUR
+window.seek = function seek(t) {
+  /* stage */
+  // No fade from black: frame one is the app, so it works as the cover image too.
+  const phoneIn = out(pr(t, 0, .9)), phoneOut = io(pr(t, T.phoneOut, T.phoneOut + .55))
+  const cam = camAt(t)
+  const zoomK = Math.min(pr(t, T.zoomIn, T.zoomInEnd), 1 - pr(t, T.zoomOut, T.zoomOutEnd))
+  css(el.phoneWrap, {
+    transform: `translate(${cam.X}px, ${cam.Y + (1 - phoneIn) * 70 + phoneOut * 260}px) scale(${cam.s * (1 - phoneOut * .08)})`,
+    opacity: 1 - pr(t, T.phoneOut + .1, T.phoneOut + .5),
+  })
+  css(el.topmask, { opacity: 1 - pr(zoomK, 0, .25) })
+  css(el.grid, { opacity: .5 * (1 - pr(zoomK, 0, .3)) })
+
+  /* 1 · loads list */
+  const typedN = t < T.type0 ? 0 : Math.min(typedFull.length, 1 + Math.floor((t - T.type0) / T.typeStep))
+  el.typed.textContent = typedFull.slice(0, typedN)
+  css(el.ph, { display: typedN ? 'none' : '' })
+  const focused = t >= T.tapSearch && t < T.tapCard
+  css(el.sring, { opacity: focused ? 1 : 0 })
+  css(el.caret, { opacity: focused && Math.floor(t * 2) % 2 === 0 ? 1 : 0, display: typedN || focused ? '' : 'none' })
+  const fk = io(pr(t, T.filter, T.filter + .45))
+  css(el.others, { height: othersH * (1 - fk) + 'px', opacity: 1 - pr(fk, 0, .6), overflow: 'hidden' })
+  el.count.textContent = t < T.filter + .1 ? '4 of 4 loads · Active and recent work' : '1 of 1 loads · Search results'
+  el.c3.querySelector('.press').style.opacity = band(t, T.tapCard - .05, T.tapCard + .3, .05, .2) * .9
+  css(el.c3, { boxShadow: t > T.filter + .3 && t < T.tapCard + .4 ? '0 0 0 3px rgba(0,152,199,.0)' : 'none' })
+
+  /* 2 · load drawer */
+  const dk = out(pr(t, T.drawerIn, T.drawerIn + .45))
+  css(el.sDrawer, { transform: `translateX(${(1 - dk) * 390}px)`, display: dk > 0 ? '' : 'none', boxShadow: dk < 1 ? '-20px 0 40px rgba(0,0,0,.25)' : 'none' })
+  el.bTip.querySelector('.press').style.opacity = band(t, T.tapTip - .05, T.tapTip + .3, .05, .2)
+
+  /* 3 · tip report sheet */
+  const sk = out(pr(t, T.sheetIn, T.sheetIn + .45))
+  css(el.sTipWrap, { display: sk > 0 ? '' : 'none' })
+  css(el.tipScrim, { opacity: sk })
+  css(el.sTip, { transform: `translateY(${(1 - sk) * 800}px)` })
+  const hasPhoto = t >= T.camOut - .05
+  css(el.tipEmpty, { display: hasPhoto ? 'none' : '' })
+  css(el.tipPhoto, { display: hasPhoto ? '' : 'none' })
+  el.bTake.querySelector('.press').style.opacity = band(t, T.tapTake - .05, T.tapTake + .3, .05, .2)
+  css(el.halo, { opacity: band(t, T.halo, T.tapBreak + .1, .4, .25) * (.75 + .25 * Math.sin((t - T.halo) * 4.2)) })
+  el.bBreak.querySelector('.press').style.opacity = band(t, T.tapBreak - .05, T.tapBreak + .3, .05, .2)
+  // After the tap: the offer gives way to the breakdown and the sheet scrolls it to the top.
+  const bk = io(pr(t, T.read, T.read + .55))
+  css(el.offer, { opacity: 1 - pr(bk, 0, .5) }); css(el.outcomes, { opacity: 1 - pr(bk, 0, .5) })
+  css(el.breakdown, { opacity: pr(bk, .35, 1), display: t >= T.read ? '' : 'none' })
+  const scroll = io(pr(t, T.read + .1, T.read + 1.0)) * scrollTo
+  css(el.tipBody, { transform: `translateY(${-scroll}px)` })
+  css(el.photoBlock, { opacity: 1 - pr(scroll / scrollTo, .3, .9) })
+  css(el.tipFoot, { transform: `translateY(${io(pr(t, T.read + .1, T.read + .8)) * 110}px)` })
+  const reading = t < T.lines - .1
+  el.status.textContent = reading ? W.reading : bd.coverage
+  css(el.status, { opacity: reading ? .65 + .35 * Math.sin((t - T.read) * 9) : pr(t, T.lines - .1, T.lines + .25) })
+  css(el.byw, { opacity: pr(t, T.lines + .1, T.lines + .5) })
+  let acc = 0
+  for (let i = 0; i < N; i++) {
+    const a = T.lines + i * T.lineStep, k = out(pr(t, a, a + .42)), l = bd.lines[i]
+    css(lineEls[i], { opacity: k, transform: `translateY(${(1 - k) * 14}px)` })
+    lineEls[i].querySelector('.pc').textContent = l.percent < 1 ? (k > .5 ? '<1%' : '') : Math.round(l.percent * k) + '%'
+    // The bar shows true shares; a sliver that rounds to nothing still gets a hair so it is counted.
+    css(barEls[i], { width: Math.max(l.percent, .6) * k + '%' }); acc += l.percent
+  }
+  css(el.netline, { opacity: pr(t, T.lines + N * T.lineStep, T.lines + N * T.lineStep + .4) })
+
+  /* 4 · camera */
+  const ck = pr(t, T.camIn, T.camIn + .3), cout = io(pr(t, T.camOut, T.camOut + .4))
+  css(el.cam, { display: ck > 0 && cout < 1 ? '' : 'none', opacity: ck, transform: `translateY(${cout * 844}px)` })
+  const live = t < T.shutter ? 1 - io(pr(t, T.shutter - .7, T.shutter)) * .85 : 0   // hand-held drift, steadying before the shot
+  const dx = (Math.sin(t * 1.7) * 5 + Math.sin(t * 3.1 + 1) * 2.2) * live, dy = (Math.cos(t * 1.3) * 4 + Math.sin(t * 2.6) * 2) * live
+  css(el.photo, { transform: `translate(${dx}px, ${dy}px) scale(${1.035 + .012 * live})`, filter: `brightness(${1.04 - .1 * pr(t, T.shutter + .25, T.sweep + .2) * (1 - pr(t, T.zoomOut, T.zoomOut + .5))})` })
+  css(el.zc, { opacity: 1 - pr(zoomK, 0, .3) })
+  css(el.shutterDot, { transform: `scale(${1 - band(t, T.shutter - .12, T.shutter + .2, .1, .15) * .16})` })
+  css(el.flash, { opacity: t < T.shutter ? 0 : (1 - out(pr(t, T.shutter, T.shutter + .38))) * .95 })
+
+  // Stage-space rectangle of the photo right now, for everything drawn over it.
+  const PHx = cam.X + cam.s * (VF.x + PX - PW * .0175), PHy = cam.Y + cam.s * (VF.y + PY - PH * .0175), PHw = cam.s * PW * 1.035, PHh = cam.s * PH * 1.035
+  const fb = band(t, T.focus, T.shutter + .05, .18, .2)
+  css(el.brackets, { opacity: fb, left: CW / 2 + 'px', top: CH * (FMT === '9x16' ? .44 : .5) + 'px', transform: `scale(${1.25 - .25 * out(pr(t, T.focus, T.focus + .3))})` })
+  const detectOn = Math.min(pr(t, T.sweep - .15, T.sweep + .2), 1 - pr(t, T.zoomOut, T.zoomOut + .4))
+  css(el.shade, { opacity: detectOn * .85 })
+  const sw = pr(t, T.sweep, T.sweepEnd), sweepY = lerp(-40, CH + 60, sw)
+  css(el.sweep, { opacity: band(t, T.sweep, T.sweepEnd + .1, .15, .2), top: sweepY - 180 + 'px' })
+  let seen = 0
+  regionEls.forEach((r, i) => {
+    const [bx, by, bw, bh] = scan.regions[i].box, lab = scan.regions[i].label ?? 'above'
+    const x = PHx + bx * PHw, y = PHy + by * PHh, w = bw * PHw, h = bh * PHh
+    const hit = T.sweep + (T.sweepEnd - T.sweep) * cl((y + h * .5 + 40) / (CH + 100))
+    const k = back(pr(t, hit, hit + .4)), on = t >= hit ? 1 : 0
+    const visible = x + w * .5 > 0 && x + w * .5 < CW && y + h * .5 > 0 && y + h * .5 < CH
+    if (on && visible) seen++
+    css(r, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: on * pr(t, hit, hit + .15) * detectOn * (visible ? 1 : 0), transform: `scale(${.86 + .14 * k})` })
+    const chip = r.querySelector('.chip'), cw = chip.offsetWidth, chh = chip.offsetHeight
+    let lx = 6, ly = -chh - 10
+    if (lab === 'in') { ly = 10; lx = 10 } else if (lab === 'below') ly = h + 10
+    else if (lab === 'left') { lx = -cw - 12; ly = h / 2 - chh / 2 } else if (lab === 'right') { lx = w + 12; ly = h / 2 - chh / 2 }
+    const safeR = FMT === '9x16' ? 950 : CW - 24
+    lx = Math.max(24 - x, Math.min(safeR - cw - x, lx))
+    css(chip, { left: lx + 'px', top: ly + 'px' })
+  })
+  const scanning = t < T.sweepEnd + .25
+  el.pillText.textContent = scanning ? W.reading : `${N} materials seen`
+  el.pillN.textContent = scanning && seen ? `${seen} so far` : ''
+  css(el.pill, { opacity: detectOn, left: PILL_X + 'px', top: PILL_Y + 'px', transform: `translateX(-50%) translateY(${(1 - detectOn) * 20}px)` })
+  css(el.pill.querySelector('img'), { opacity: scanning ? .55 + .45 * Math.sin((t - T.sweep) * 8) : 1 })
+
+  /* finger */
+  const [fx, fy, fo] = fingerAt(t)
+  let press = 0, rip = -1
+  for (const tp of TAPS) { press = Math.max(press, band(t, tp - .09, tp + .16, .08, .12)); if (t >= tp && t < tp + .5) rip = (t - tp) / .5 }
+  css(el.finger, { transform: `translate(${fx}px, ${fy}px) scale(${1 - press * .2})`, opacity: fo * (1 - zoomK) })
+  css(el.ripple, { transform: `translate(${fx}px, ${fy}px) scale(${rip < 0 ? 1 : 1 + out(rip) * 1.3})`, opacity: rip < 0 ? 0 : (1 - rip) * .9 })
+
+  /* captions */
+  for (const c of CAPS) {
+    const e = $(c.id), a = pr(t, c.a, c.a + .45), b = pr(t, c.b - .3, c.b)
+    css(e, { opacity: Math.min(a, 1 - b), transform: `translateY(${capH[c.id] + (1 - out(a)) * 24 - b * 12}px)` })
+  }
+
+  /* Lix, then the logo */
+  const li = pr(t, T.lixIn, T.lixIn + .6), lo = pr(t, T.lixOut, T.lixOut + .4)
+  const LS = FMT === '9x16' ? 600 : 470
+  css(el.lix, { opacity: Math.min(pr(t, T.lixIn, T.lixIn + .3), 1 - lo), display: t >= T.lixIn && lo < 1 ? '' : 'none', transform: `scale(${1 + lo * .05})` })
+  css(el.lixImg, { width: LS + 'px', height: LS + 'px', transform: `scale(${.7 + .3 * back(li)}) rotate(${Math.sin((t - T.lixIn) * 1.6) * 1.4}deg) translateY(${Math.sin((t - T.lixIn) * 2.1) * 6}px)` })
+  css(el.lixGlow, { transform: `scale(${(FMT === '9x16' ? 1.25 : 1) * (.9 + .1 * Math.sin((t - T.lixIn) * 1.5))})` })
+  const said = scan.copy.lixThanks, bkp = pr(t, T.bubble, T.bubble + .35)
+  el.bubble.textContent = said.slice(0, Math.max(0, Math.ceil(said.length * pr(t, T.bubble + .15, T.bubble + .15 + said.length * .04))))
+  el.bubble.style.minWidth = '0'
+  css(el.bubble, { opacity: bkp, transform: `scale(${.6 + .4 * back(bkp)})`, left: CW / 2 - LS * .1 + 'px', top: CH / 2 - LS * (FMT === '9x16' ? .86 : .88) + 'px' })
+  css(el.lixName, { opacity: pr(t, T.lixIn + .5, T.lixIn + .9) })
+  css(el.lixMark, { opacity: pr(t, T.lixIn + .65, T.lixIn + 1.1), width: (FMT === '9x16' ? 330 : 270) + 'px' })
+  const ei = pr(t, T.endIn, T.endIn + .7)
+  css(el.end, { opacity: pr(t, T.endIn, T.endIn + .45), display: t >= T.endIn ? '' : 'none' })
+  css(el.end.querySelector('.lock'), { width: (FMT === '9x16' ? 560 : 460) + 'px', transform: `scale(${.92 + .08 * out(ei)})` })
+  css(el.end.querySelector('.feat'), { opacity: pr(t, T.endIn + .5, T.endIn + .95), transform: `translateY(${(1 - out(pr(t, T.endIn + .5, T.endIn + 1))) * 16}px)` })
+  css(el.end.querySelector('.badge'), { opacity: pr(t, T.endIn + .75, T.endIn + 1.2) })
+  css(el.end.querySelector('.url'), { opacity: pr(t, T.endIn + 1.0, T.endIn + 1.45) })
+  css(el.glow, { opacity: 1 - pr(zoomK, 0, .3) * 1 })
+}
+
+seek(Number(q.get('t') ?? 0))
+window.READY = true
+</script>
+</body>
+</html>

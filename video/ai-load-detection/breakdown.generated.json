@@ -1,0 +1,110 @@
+{
+  "words": {
+    "title": "Tip Report",
+    "takePhoto": "Take photo",
+    "chooseFromGallery": "Choose from gallery",
+    "addAngle": "Add another angle",
+    "materialBreakdown": "Material Breakdown",
+    "reading": "Lix is reading the load…",
+    "byWeight": "Shares are by weight, from what Lix saw by volume.",
+    "outcomeClean": "Clean tip",
+    "outcomeContaminated": "Contamination found",
+    "submit": "Submit tip report",
+    "button": "Tip report"
+  },
+  "coverage": "Lix could see most of the load. There’s no history yet, so this is only what’s visible.",
+  "footer": "Net 2,360 kg (measured) · estimated split, not weighed",
+  "flags": [],
+  "lines": [
+    {
+      "key": "tiles_ceramics",
+      "name": "Tiles and ceramics",
+      "percent": 41,
+      "kg": 965,
+      "tag": "Seen",
+      "volume": "Lix saw ~24% by volume",
+      "flag": null
+    },
+    {
+      "key": "rubble",
+      "name": "Rubble, concrete & bricks",
+      "percent": 29,
+      "kg": 676,
+      "tag": "Seen",
+      "volume": "Lix saw ~12% by volume",
+      "flag": null
+    },
+    {
+      "key": "plasterboard",
+      "name": "Plasterboard",
+      "percent": 14,
+      "kg": 338,
+      "tag": "Seen",
+      "volume": "Lix saw ~14% by volume",
+      "flag": null
+    },
+    {
+      "key": "wood",
+      "name": "Wood",
+      "percent": 11,
+      "kg": 266,
+      "tag": "Seen",
+      "volume": "Lix saw ~22% by volume",
+      "flag": null
+    },
+    {
+      "key": "metal_ferrous",
+      "name": "Metal, ferrous",
+      "percent": 2,
+      "kg": 40,
+      "tag": "Seen",
+      "volume": "Lix saw ~2% by volume",
+      "flag": null
+    },
+    {
+      "key": "plastic_rigid",
+      "name": "Plastic, rigid",
+      "percent": 1,
+      "kg": 29,
+      "tag": "Seen",
+      "volume": "Lix saw ~12% by volume",
+      "flag": null
+    },
+    {
+      "key": "cardboard_paper",
+      "name": "Cardboard and paper",
+      "percent": 1,
+      "kg": 23,
+      "tag": "Seen",
+      "volume": "Lix saw ~7% by volume",
+      "flag": null
+    },
+    {
+      "key": "metal_nonferrous",
+      "name": "Metal, non-ferrous & cable",
+      "percent": 1,
+      "kg": 16,
+      "tag": "Seen",
+      "volume": "Lix saw ~1% by volume",
+      "flag": null
+    },
+    {
+      "key": "plastic_film",
+      "name": "Plastic film and bags",
+      "percent": 0,
+      "kg": 5,
+      "tag": "Seen",
+      "volume": "Lix saw ~4% by volume",
+      "flag": null
+    },
+    {
+      "key": "insulation",
+      "name": "Insulation",
+      "percent": 0,
+      "kg": 2,
+      "tag": "Seen",
+      "volume": "Lix saw ~2% by volume",
+      "flag": null
+    }
+  ]
+}
