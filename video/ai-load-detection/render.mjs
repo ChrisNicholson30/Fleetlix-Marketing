@@ -2,6 +2,7 @@
 //   node render.mjs                  both cuts → out/
 //   node render.mjs 9x16             one cut
 //   node render.mjs still 9x16 12.5  one frame → out/still-9x16-12.50.png
+//   node render.mjs post             the 4:5 feed image → out/fleetlix-ai-load-detection-post.png
 import { createServer } from 'node:http'
 import { readFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -75,6 +76,15 @@ try {
       await page.screenshot({ path: file })
       console.log(file)
     }
+  } else if (a === 'post') {
+    // The feed image: 1080 × 1350 (4:5), rendered at 2x so it stays sharp when a platform rescales it.
+    const page = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 2 })
+    page.on('pageerror', (e) => { console.error('[post] page error:', e.message); process.exitCode = 1 })
+    await page.goto(`${base}/post.html`)
+    await page.waitForFunction('window.READY === true', null, { timeout: 30000 })
+    const file = path.join(here, 'out', 'fleetlix-ai-load-detection-post.png')
+    await page.screenshot({ path: file })
+    console.log(file)
   } else {
     await Promise.all((a ? [a] : Object.keys(SIZES)).map((fmt) => film(browser, fmt)))
   }

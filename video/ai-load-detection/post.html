@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Fleetlix · AI Load Detection (social image)</title>
+<!-- A still for feed posts, 1080 × 1350 (4:5). Same photo, boxes and engine output as the film: `node render.mjs post`. -->
+<style>
+@font-face { font-family: Inter; font-weight: 400; src: url(/public/fonts/inter/Inter-400.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 500; src: url(/public/fonts/inter/Inter-500.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 600; src: url(/public/fonts/inter/Inter-600.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 700; src: url(/public/fonts/inter/Inter-700.woff2) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 600; src: url(/public/fonts/space-grotesk/SpaceGrotesk-600.woff2) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 700; src: url(/public/fonts/space-grotesk/SpaceGrotesk-700.woff2) format('woff2'); }
+:root { --amber: #ff8a00; --cyan: #0098c7; --slate-on-dark: #a9aeb5; --ink: #1a1d21; --mist: #e5e2db; --slate-2: #5b5f65; --stage: #14171a;
+  --display: 'Space Grotesk', Inter, sans-serif; --sans: Inter, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--stage); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; inset: 0; overflow: hidden; color: #fff;
+  background:
+    radial-gradient(55% 32% at 0% 88%, rgba(255,138,0,.22), transparent 70%),
+    radial-gradient(60% 36% at 100% 30%, rgba(0,152,199,.26), transparent 70%), var(--stage); }
+#grid { position: absolute; inset: 0; opacity: .5; background-image: radial-gradient(rgba(255,255,255,.07) 1.5px, transparent 1.6px); background-size: 36px 36px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 30%, transparent 75%, #000); }
+.top { position: absolute; left: 60px; right: 60px; top: 58px; display: flex; align-items: center; justify-content: space-between; }
+.top img { width: 236px; display: block; }
+.badge { display: inline-flex; align-items: center; gap: 10px; padding: 11px 20px; border-radius: 99px; font: 600 18px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+  background: linear-gradient(90deg, rgba(255,138,0,.22), rgba(0,152,199,.26)); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.22); }
+.badge i { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); display: block; }
+h1 { position: absolute; left: 60px; top: 142px; font: 700 96px/1.0 var(--display); letter-spacing: -.025em; }
+h1 span { background: linear-gradient(90deg, var(--amber), #ffd21f 42%, #22d3ee 62%, #1ea7e8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { position: absolute; left: 62px; top: 352px; font: 400 31px/1.3 var(--sans); color: var(--slate-on-dark); }
+
+#photo { position: absolute; left: 60px; top: 432px; width: 510px; height: 680px; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 70px -20px rgba(0,0,0,.8), 0 0 0 1.5px rgba(255,255,255,.14); }
+#photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.9); }
+#photo .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.05) 55%, rgba(0,0,0,.6)); }
+.region { position: absolute; border-radius: 9px; border: 1.5px solid rgba(255,255,255,.6); background: rgba(255,255,255,.05); }
+.region i { position: absolute; width: 17px; height: 17px; border: 4px solid var(--rc); }
+.region i.tl { left: -2px; top: -2px; border-right: 0; border-bottom: 0; border-radius: 9px 0 0 0; }
+.region i.tr { right: -2px; top: -2px; border-left: 0; border-bottom: 0; border-radius: 0 9px 0 0; }
+.region i.bl { left: -2px; bottom: -2px; border-right: 0; border-top: 0; border-radius: 0 0 0 9px; }
+.region i.br { right: -2px; bottom: -2px; border-left: 0; border-top: 0; border-radius: 0 0 9px 0; }
+.region b { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--rc); color: #10141a; font: 700 16px/30px var(--sans); text-align: center;
+  box-shadow: 0 0 0 2.5px rgba(20,23,26,.85), 0 3px 8px rgba(0,0,0,.5); }
+.pill { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 11px; padding: 11px 20px 11px 14px; border-radius: 99px; white-space: nowrap;
+  background: rgba(20,23,26,.92); font: 600 23px/1 var(--sans); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18); }
+.pill img { position: static !important; width: 28px !important; height: 28px !important; filter: none !important; }
+
+#card { position: absolute; left: 598px; top: 432px; width: 422px; height: 680px; border-radius: 28px; background: #fff; color: var(--ink); padding: 24px 22px 0; box-shadow: 0 30px 70px -20px rgba(0,0,0,.8); }
+#card .ttl { font: 600 27px/1.1 var(--display); display: flex; align-items: center; gap: 10px; }
+#card .ttl img { width: 30px; height: 30px; }
+.bar { height: 14px; border-radius: 99px; overflow: hidden; display: flex; margin-top: 16px; background: #f3f0e9; }
+.bar span { height: 100%; display: block; }
+.cov { font: 400 15.5px/1.35 var(--sans); color: var(--slate-2); margin: 12px 0 8px; }
+.row { display: flex; align-items: center; gap: 11px; height: 46.5px; border-top: 1px solid var(--mist); }
+.row .n { width: 26px; height: 26px; border-radius: 50%; background: var(--rc); color: #10141a; font: 700 14px/26px var(--sans); text-align: center; flex: none; }
+.row .nm { font: 600 18.5px/1 var(--sans); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .pc { font: 700 20px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.foot { position: absolute; left: 22px; right: 22px; bottom: 15px; font: 500 13.5px/1.3 var(--sans); color: var(--slate-2); }
+
+.lix { position: absolute; left: 52px; top: 1150px; width: 156px; height: 156px; }
+.say { position: absolute; left: 228px; top: 1168px; width: 560px; }
+.say p:first-child { font: 600 31px/1.2 var(--display); letter-spacing: -.01em; }
+.say p:last-child { font: 400 23px/1.3 var(--sans); color: var(--slate-on-dark); margin-top: 8px; }
+.url { position: absolute; right: 60px; top: 1252px; font: 600 28px/1 var(--sans); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="grid"></div>
+  <div class="top"><img src="assets/fleetlix-wordmark-colour-on-dark.svg" alt="Fleetlix"><span class="badge"><i></i><span id="badge"></span></span></div>
+  <h1>One photo.<br><span id="count"></span></h1>
+  <p class="sub">Lix reads a tipped load and suggests what it’s made of.</p>
+  <div id="photo"></div>
+  <div id="card"></div>
+  <img class="lix" src="assets/lix-portrait-clean.png" alt="">
+  <div class="say"><p>An estimate from the photo.</p><p>Your yard checks it, changes it, and submits.</p></div>
+  <div class="url" id="url"></div>
+</div>
+<script type="module">
+const [scan, bd] = await Promise.all([fetch('scan.json').then(r => r.json()), fetch('breakdown.generated.json').then(r => r.json())])
+// The Waste Composition report's palette, by rank: the same colours the film and the app use.
+const PALETTE = ['#E8833A', '#7E6BC4', '#E5B84B', '#C4562A', '#6FBF5E', '#8C8C8C', '#3FA7D6', '#C2557A', '#5C8A72', '#A8A03D', '#7D6B5D', '#4C6EB1']
+const rank = Object.fromEntries(bd.lines.map((l, i) => [l.key, i]))
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve']
+const n = bd.lines.length
+document.getElementById('count').textContent = `${WORDS[n] ?? n} material${n === 1 ? '' : 's'}.`
+document.getElementById('badge').textContent = scan.copy.badge
+document.getElementById('url').textContent = scan.copy.url
+// The numbers on the photo are the row numbers in the list, so the two read as one.
+document.getElementById('photo').innerHTML = `<img src="${scan.photo}" alt=""><div class="shade"></div>` +
+  scan.regions.map((r) => { const [x, y, w, h] = r.box, i = rank[r.key]
+    return `<div class="region" style="--rc:${PALETTE[i % PALETTE.length]};left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><b>${i + 1}</b></div>` }).join('') +
+  `<div class="pill"><img src="assets/fleetlix-mark.svg" alt="">${n} materials seen</div>`
+document.getElementById('card').innerHTML = `<p class="ttl"><img src="assets/fleetlix-icon.svg" alt="">${bd.words.materialBreakdown}</p>
+  <div class="bar">${bd.lines.map((l, i) => `<span style="width:${Math.max(l.percent, .6)}%;background:${PALETTE[i % PALETTE.length]}"></span>`).join('')}</div>
+  <p class="cov">${bd.coverage}</p>
+  ${bd.lines.map((l, i) => `<div class="row" style="--rc:${PALETTE[i % PALETTE.length]}"><span class="n">${i + 1}</span><span class="nm">${l.name}</span><span class="pc">${l.percent < 1 ? '<1' : l.percent}%</span></div>`).join('')}
+  <p class="foot">Shares by weight · estimated split, not weighed</p>`
+await document.fonts.ready
+await Promise.all([...document.images].map((im) => im.decode().catch(() => {})))
+window.READY = true
+</script>
+</body>
+</html>
