@@ -51,7 +51,7 @@ const clips = [
           href={clip.video}
           data-demo
           aria-haspopup="dialog"
-          aria-label={`Play ${clip.label} demo`}
+          aria-label={`Enlarge ${clip.label} demo`}
           data-title={clip.label}
           data-description={clip.description}
         >
@@ -64,13 +64,9 @@ const clips = [
               quality={86}
             />
           </div>
-          <span class="demo-play" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M4 2 14 8 4 14Z" />
-            </svg>
-          </span>
           <video
             muted
+            loop
             playsinline
             preload="none"
             poster={clip.poster}
@@ -171,7 +167,6 @@ const clips = [
   .film:is(:hover, :focus-visible) .film-photo img {
     scale: 1.04;
   }
-  .demo-play,
   .demo-head button {
     border-radius: 50%;
     display: grid;
@@ -183,13 +178,6 @@ const clips = [
     cursor: pointer;
     transition: 0.3s;
   }
-  .demo-play {
-    position: absolute;
-    top: 5%;
-    right: 5%;
-    backdrop-filter: blur(10px);
-  }
-  .film:is(:hover, :focus-visible) .demo-play,
   .demo-head button:hover {
     background: var(--signal);
     color: var(--ink);
@@ -282,10 +270,6 @@ const clips = [
   @media (max-width: 1000px) and (min-width: 761px) {
     .demo-scenes {
       gap: 18px;
-    }
-    .demo-play {
-      height: 36px;
-      width: 36px;
     }
   }
   @media (max-width: 760px) {

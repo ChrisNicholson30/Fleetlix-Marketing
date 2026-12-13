@@ -1014,8 +1014,7 @@ html:has(.road dialog[open]) {
     border-left-color: var(--signal);
   }
   .road :is(.action, .watch).is-pressed,
-  .road .film.is-pressed .demo-play,
-  .road :is(.action, .watch, .btn-sheen:not(:disabled), .demo-play):active,
+  .road :is(.action, .watch, .btn-sheen:not(:disabled)):active,
   .road :active > .btn-sheen {
     scale: 0.95;
     transition-duration: 0.08s;

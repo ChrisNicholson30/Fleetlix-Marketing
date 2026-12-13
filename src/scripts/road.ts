@@ -1,4 +1,4 @@
-import { qs, qsa, prefersReducedMotion } from "./lib/env";
+import { qs, qsa } from "./lib/env";
 import { animateRoad } from "./road-scene";
 
 const gallery = qs<HTMLElement>(".demo-scenes");
@@ -15,41 +15,40 @@ if (gallery && dialog) {
     setZoom(!dialog.classList.contains("zoomed")),
   );
   const demos = qsa<HTMLAnchorElement>("[data-demo]", gallery);
-  // Run each muted preview once when it enters the viewport. Respect
-  // reduced motion and keep the manual player available on every device.
+  const visible = new Set<HTMLAnchorElement>();
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function syncPreviews() {
+    for (const link of demos) {
+      const clip = qs<HTMLVideoElement>("video", link)!;
+      if (!visible.has(link) || motion.matches || document.hidden || dialog!.open) {
+        clip.pause();
+        continue;
+      }
+      if (!clip.src) clip.src = link.href;
+      if (clip.paused) {
+        clip.muted = true;
+        clip.play().catch(() => {
+          /* The poster and manual player remain available. */
+        });
+      }
+    }
+  }
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         const link = entry.target as HTMLAnchorElement;
-        const clip = qs<HTMLVideoElement>("video", link)!;
-        if (
-          entry.intersectionRatio < 0.35 ||
-          prefersReducedMotion() ||
-          dialog.open
-        ) {
-          clip.pause();
-          continue;
-        }
-        if (!clip.src) clip.src = link.href;
-        if (!clip.ended) {
-          clip.playbackRate = 1.3;
-          clip.play().catch(() => {
-            /* The poster remains available if autoplay is blocked. */
-          });
-        }
+        if (entry.intersectionRatio >= 0.35) visible.add(link);
+        else visible.delete(link);
       }
+      syncPreviews();
     },
     { threshold: 0.35 },
   );
+  motion.addEventListener("change", syncPreviews);
+  document.addEventListener("visibilitychange", syncPreviews);
   for (const link of demos) {
     observer.observe(link);
-  }
-  const heroDemo = qs<HTMLAnchorElement>(".road .cinema .watch");
-  const triggers = heroDemo ? [...demos, heroDemo] : demos;
-  for (const trigger of triggers) {
-    const link = demos.find((demo) => demo.href === trigger.href);
-    if (!link) continue;
-    trigger.addEventListener("click", (event) => {
+    link.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         return;
       event.preventDefault();
@@ -70,6 +69,7 @@ if (gallery && dialog) {
     player.pause();
     player.removeAttribute("src");
     player.load();
+    syncPreviews();
   });
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
