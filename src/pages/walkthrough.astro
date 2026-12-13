@@ -1,4 +1,6 @@
 ---
+import Header from "../components/Header.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import Base from "../layouts/Base.astro";
 import { getImage } from "astro:assets";
 import cover from "../assets/road/walkthrough.jpg";
@@ -51,13 +53,8 @@ const jsonLd = {
   title="Fleetlix | Five-minute walkthrough"
   description={description}
 >
+  <Header action={{ href: "/#product", label: "Back to platform" }} />
   <main class="concept road tour">
-    <header>
-      <a href="/" aria-label="Fleetlix home">
-        <img src="/fleetlix-logo-reversed.svg" width="160" height="18" alt="Fleetlix" />
-      </a>
-      <a href="/#product">Back to platform</a>
-    </header>
     <h1>Full <em>walkthrough.</em></h1>
     <div class="theatre">
       <div class="feature">
@@ -88,6 +85,7 @@ const jsonLd = {
       </nav>
     </div>
   </main>
+  <SiteFooter />
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 </Base>
 
@@ -124,19 +122,18 @@ const jsonLd = {
 <style>
   .tour {
     min-height: 100svh;
-    padding: 0 var(--pad) 5rem;
+    padding: 1px var(--pad) 5rem;
   }
   .tour :is(h1, h2) { color: inherit; }
-  header, .credits, h2 {
+  .credits, h2 {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
   }
-  header, button, h2 {
+  button, h2 {
     border-bottom: 1px solid #ffffff29;
   }
-  header { height: 88px; }
   a { display: flex; align-items: center; min-height: 44px; font-size: 14px; }
   a:hover, button:is(:hover, :focus-visible, [aria-current]) { color: var(--signal); }
   .tour h1 {
@@ -176,9 +173,6 @@ const jsonLd = {
   }
   @media (max-width: 960px) {
     .theatre { grid-template-columns: 100%; }
-    header { height: 68px; }
-    header img { width: 124px; }
-    header a { font-size: 13px; }
     .credits { font-size: 12px; margin-top: 0; }
   }
 </style>

@@ -1,4 +1,6 @@
 ---
+import Header from "../components/Header.astro";
+import ScotlandCampaign from "../components/ScotlandCampaign.astro";
 import Base from "../layouts/Base.astro";
 import PricingSection from "../components/PricingSection.astro";
 import Faq from "../components/Faq.astro";
@@ -15,8 +17,6 @@ import "../styles/road.css";
 import { faqItems } from "../config/faq";
 import { TIERS, ENTRY_MONTHLY, TOP_MONTHLY } from "../config/pricing";
 
-const cta = SHOW_PRICING ? "#pricing" : "#register-interest";
-const label = SHOW_PRICING ? "View plans" : "Register interest";
 const roles = [
   {
     name: "Dispatch",
@@ -127,48 +127,10 @@ const homepageJsonLd = {
   title="Waste & Haulage Software for UK Fleet Operators | Fleetlix"
   description="UK-built operations software for waste, skip-hire & haulage firms. One PWA for DVSA checks, live dispatch & automated Waste Transfer Notes. From £99/mo +VAT."
 >
+  <ScotlandCampaign variant="ribbon" />
   <main class="concept road" id="top">
     <div class="opening">
-      <header>
-        <a href="#top" aria-label="Fleetlix home">
-          <img
-            width="160"
-            height="18"
-            src="/fleetlix-logo-reversed.svg"
-            alt="Fleetlix"
-          />
-        </a>
-        <nav id="links">
-          <a href="#product">Platform</a>
-          <a href="#compliance">Waste tracking</a>
-          {SHOW_PRICING && <a href="#pricing">Pricing</a>}
-          <a href="/support">Support</a>
-        </nav>
-        <a class="action" href={cta}>
-          {label}
-          <svg
-            width="17"
-            height="17"
-            viewBox="0 0 20 20"
-            stroke="currentColor"
-            stroke-width="2"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path d="M4 16 16 4M4 4H16V16" />
-          </svg>
-        </a>
-        <button
-          class="menu"
-          aria-label="Toggle navigation"
-          aria-expanded="false"
-          aria-controls="links"
-        >
-          <svg width="24" height="18" stroke="currentColor" stroke-width="2">
-            <path d="M0 4H24M0 14H24" />
-          </svg>
-        </button>
-      </header>
+      <Header />
       <section class="cinema">
         <div class="landscape">
           <Image

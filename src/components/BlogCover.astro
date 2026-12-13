@@ -1,0 +1,64 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import landscape from "../assets/road/highlands.png";
+import scenes from "../assets/road/working-day.png";
+
+interface Props {
+  cover: CollectionEntry<"blog">["data"]["cover"];
+  eager?: boolean;
+}
+const { cover, eager = false } = Astro.props;
+---
+
+<div class:list={["cover", cover]}>
+  <Image
+    src={cover === "road" ? landscape : scenes}
+    alt=""
+    format="webp"
+    quality={85}
+    width={cover === "road" ? 1400 : 880}
+    loading={eager ? "eager" : "lazy"}
+  />
+</div>
+
+<style>
+  .cover {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1.5;
+    background: var(--night);
+  }
+  /* The same three stacked frames as the demos on the homepage. */
+  img {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 300%;
+    object-fit: cover;
+  }
+  .driver img {
+    top: -100%;
+  }
+  .office img {
+    top: -200%;
+  }
+  .road img {
+    height: 100%;
+    object-position: 80% center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    img {
+      transition: scale 0.8s cubic-bezier(0.2, 0.75, 0.2, 1);
+    }
+    .yard img {
+      transform-origin: 50% 16.67%;
+    }
+    .office img {
+      transform-origin: 50% 83.33%;
+    }
+    :global(a:is(:hover, :focus-visible)) img {
+      scale: 1.04;
+    }
+  }
+</style>

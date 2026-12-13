@@ -1,136 +1,213 @@
 ---
 import { SHOW_CONTACT, SHOW_PRICING } from "../config/featureFlags";
 
-interface NavItem {
-  href: string;
-  label: string;
-  /**
-   * Desktop-nav only: hold this item back until md. The inline nav is already
-   * near its width budget at exactly 640px, so a sixth link would make the
-   * anchors wrap. The mobile menu lists everything regardless.
-   */
-  mdOnly?: boolean;
+interface Props {
+  action?: { href: string; label: string };
 }
-
-const nav: NavItem[] = [
-  { href: "/#product", label: "Product" },
+const path = Astro.url.pathname.replace(/\/$/, "");
+const home = !path;
+// Keep any checkout promo in the current URL when jumping within the homepage.
+const root = home ? "" : "/";
+const links = [
+  { href: root + "#product", label: "Platform" },
   { href: "/walkthrough", label: "Walkthrough" },
-  { href: "/digital-waste-tracking", label: "Waste tracking", mdOnly: true },
-  { href: "/#faq", label: "FAQ" },
-  SHOW_PRICING ? { href: "/#pricing", label: "Pricing" } : null,
-  SHOW_CONTACT ? { href: "/#register-interest", label: "Contact" } : null,
-].filter((item): item is NavItem => item !== null);
-
-// The amber call to action. With pricing on it is "View plans", which
-// slides down to the plans (global.css sets scroll-behavior: smooth). On the
-// homepage it is a bare fragment so a ?promo= in the URL survives the jump:
-// checkout.ts reads it. No other page has a #pricing, so they link to the
-// homepage's. With pricing off it falls back to the interest form.
-const onHome = Astro.url.pathname === "/";
-const cta = SHOW_PRICING
-  ? { href: onHome ? "#pricing" : "/#pricing", label: "View plans" }
-  : { href: onHome ? "#register-interest" : "/#register-interest", label: "Register interest" };
+  { href: home ? "#compliance" : "/digital-waste-tracking", label: "Waste tracking" },
+  ...(SHOW_PRICING ? [{ href: root + "#pricing", label: "Pricing" }] : []),
+  { href: "/blog", label: "Blog" },
+  { href: "/support", label: "Support" },
+  ...(SHOW_CONTACT ? [{ href: root + "#register-interest", label: "Contact" }] : []),
+];
+const action =
+  Astro.props.action ??
+  (SHOW_PRICING
+    ? { href: root + "#pricing", label: "View plans" }
+    : { href: root + "#register-interest", label: "Register interest" });
 ---
 
-<header class="sticky top-0 z-40 backdrop-blur-md bg-[color:var(--color-offwhite)]/80 border-b border-[color:var(--color-mist)]">
-  <!-- Reading progress on pages with a scroll tracker. -->
-  <div aria-hidden="true" class="scroll-progress pointer-events-none absolute inset-x-0 bottom-0 h-0.5" data-scroll-progress></div>
-  <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between gap-4">
-    <a href="/" class="inline-flex items-center" aria-label="Fleetlix home">
-      <img src="/fleetlix-logo-primary.svg" alt="Fleetlix" width="3707" height="400" class="h-5 w-auto lg:h-6" />
+<header class:list={["site-head", { home }]}>
+  <div class="bar">
+    <a href={home ? "#top" : "/"} aria-label="Fleetlix home">
+      <img width="160" height="18" src="/fleetlix-logo-reversed.svg" alt="Fleetlix" />
     </a>
-
-    <!-- Desktop nav: sm and up -->
-    <nav class="hidden sm:flex items-center gap-6 md:gap-8 text-sm font-medium text-[color:var(--color-slate)]">
-      {nav.map((item) => (
+    <nav id="links" aria-label="Main">
+      {links.map(({ href, label }) => (
         <a
-          href={item.href}
-          data-nav-link
-          class:list={["nav-link hover:text-[color:var(--color-graphite)] transition-colors", item.mdOnly && "hidden md:inline"]}
+          href={href}
+          aria-current={href === path ? "page" : path.startsWith(href + "/") ? "location" : undefined}
         >
-          {item.label}
+          {label}
         </a>
       ))}
     </nav>
-
-    <div class="flex items-center gap-3">
-      {SHOW_CONTACT && (
-        <a
-          href="/#register-interest"
-          class="inline-flex items-center rounded-lg bg-[color:var(--color-cyan)] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:brightness-110 transition"
-        >
-          Book a demo
-        </a>
-      )}
-
-      {!SHOW_CONTACT && (
-        <a
-          href={cta.href}
-          class="hidden sm:inline-flex items-center rounded-lg bg-[color:var(--color-amber)] px-4 py-2 text-sm font-semibold text-[color:var(--color-graphite)] shadow-sm hover:brightness-110 transition"
-        >
-          {cta.label}
-        </a>
-      )}
-
-      <!--
-        Mobile nav: <details>/<summary> for a CSP-clean, JS-free disclosure.
-        Hidden at sm and up because the inline nav is visible there.
-      -->
-      <details class="mobile-menu relative sm:hidden">
-        <summary
-          aria-label="Open menu"
-          class="list-none cursor-pointer p-3 -mr-3 rounded-lg text-[color:var(--color-graphite)] hover:bg-[color:var(--color-mist)]/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[color:var(--color-graphite)]/30 transition"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="mobile-menu-icon-open h-6 w-6" aria-hidden="true">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
-          </svg>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="mobile-menu-icon-close h-6 w-6" aria-hidden="true">
-            <line x1="6" y1="6" x2="18" y2="18" />
-            <line x1="6" y1="18" x2="18" y2="6" />
-          </svg>
-        </summary>
-        <div
-          class="absolute right-0 top-full mt-2 w-56 rounded-xl border border-[color:var(--color-mist)] bg-[color:var(--color-offwhite)] shadow-lg shadow-black/5 p-1.5"
-        >
-          {nav.map((item) => (
-            <a
-              href={item.href}
-              class="block rounded-lg px-3 py-2.5 text-sm font-medium text-[color:var(--color-slate)] hover:bg-[color:var(--color-mist)]/60 hover:text-[color:var(--color-graphite)] transition-colors"
-            >
-              {item.label}
-            </a>
-          ))}
-          {!SHOW_CONTACT && (
-            <a
-              href={cta.href}
-              class="mt-1 block rounded-lg bg-[color:var(--color-amber)] px-3 py-2.5 text-sm font-semibold text-[color:var(--color-graphite)] text-center hover:brightness-105 transition"
-            >
-              {cta.label}
-            </a>
-          )}
-        </div>
-      </details>
-    </div>
+    <a class="head-action btn-sheen" href={action.href}>
+      {action.label}
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 20 20"
+        stroke="currentColor"
+        stroke-width="2"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path d="M4 16 16 4M4 4H16V16" />
+      </svg>
+    </a>
+    <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="links">
+      <svg width="24" height="18" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M0 4H24M0 14H24" />
+      </svg>
+    </button>
   </div>
+  {!home && (
+    <div
+      aria-hidden="true"
+      class="scroll-progress pointer-events-none absolute inset-x-0 bottom-0 h-0.5"
+      data-scroll-progress
+    ></div>
+  )}
 </header>
 
 <style>
-  /* Hide the default details disclosure marker across browsers. */
-  .mobile-menu > summary { list-style: none; }
-  .mobile-menu > summary::-webkit-details-marker { display: none; }
-  .mobile-menu > summary::marker { content: ""; }
-
-  /* Swap hamburger / close glyph based on open state. */
-  .mobile-menu .mobile-menu-icon-close { display: none; }
-  .mobile-menu[open] .mobile-menu-icon-open { display: none; }
-  .mobile-menu[open] .mobile-menu-icon-close { display: block; }
+  .site-head {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    color: white;
+    background: var(--night);
+    border-bottom: 1px solid #ffffff28;
+  }
+  .home {
+    position: relative;
+    z-index: 4;
+    background: transparent;
+  }
+  .bar,
+  nav,
+  a,
+  button {
+    display: flex;
+    align-items: center;
+  }
+  .bar {
+    width: var(--page-width);
+    margin: auto;
+    justify-content: space-between;
+    height: 80px;
+  }
+  .home .bar {
+    width: 100%;
+    height: 97px;
+  }
+  a,
+  button {
+    min-height: 44px;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 550;
+  }
+  nav {
+    gap: clamp(16px, 2.25vw, 44px);
+  }
+  nav a {
+    position: relative;
+  }
+  nav a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 4px;
+    height: 2px;
+    background: var(--signal);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  nav a:is(:hover, :focus-visible, [aria-current])::after {
+    transform: scaleX(1);
+  }
+  .head-action {
+    height: 46px;
+    padding: 0 21px;
+    gap: 15px;
+    font-weight: 650;
+    background: var(--signal);
+    color: var(--ink);
+    border-radius: 99px;
+  }
+  .menu {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    nav a::after,
+    .head-action,
+    .head-action svg {
+      transition: transform 0.28s;
+    }
+    .head-action:is(:hover, :focus-visible) {
+      transform: translateY(-2px);
+    }
+    .head-action:is(:hover, :focus-visible) svg {
+      transform: translate(2px, -2px);
+    }
+  }
+  @media (max-width: 1100px) {
+    .bar,
+    .home .bar {
+      height: 77px;
+      position: relative;
+    }
+    img {
+      width: 130px;
+    }
+    .menu {
+      display: flex;
+      width: 44px;
+      margin: 0 -8px 0 8px;
+    }
+    .head-action {
+      margin-left: auto;
+    }
+    nav {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      padding: 14px 20px;
+      background: var(--night);
+      max-height: calc(100svh - 9rem);
+      overflow-y: auto;
+      box-shadow: 0 16px 30px #0003;
+    }
+    nav.open {
+      display: grid;
+      gap: 3px;
+      justify-items: start;
+    }
+    nav a {
+      width: 100%;
+      justify-content: start;
+    }
+  }
+  @media (max-width: 760px) {
+    img {
+      width: 109px;
+    }
+    .head-action {
+      font-size: 13px;
+      gap: 8px;
+      padding: 0 14px;
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 370px) {
+    img {
+      width: 94px;
+    }
+    .head-action svg {
+      display: none;
+    }
+  }
 </style>
 
 <script>
-  // Imports a shared module so Astro emits this as an external /_astro/*.js
-  // file (script-src 'self'), not an inline hashed <script>. See
-  // src/scripts/header-menu.ts and src/scripts/lib/env.ts.
-  import "../scripts/header-menu.ts";
+  import "../scripts/header-menu";
 </script>

@@ -2,8 +2,8 @@
 
 @theme {
   /* Brand */
-  --color-graphite: #1A1D21;
-  --color-amber: #FF8A00;
+  --color-graphite: #121419;
+  --color-amber: #ff982e;
   --color-cyan: #0098C7;
 
   /* Neutrals */
@@ -38,7 +38,7 @@
    *
    * Layout decisions to remember:
    *   - The interest form switches from stacked to side-by-side at `lg:`.
-   *   - The header nav switches from hamburger to inline anchors at `sm:`.
+   *   - The header nav switches from hamburger to inline anchors above 1100px.
    *   - Hero typography steps up at `sm:` and again at `lg:`.
    *   - Test every new section at 375px (iPhone SE) before merge.
    * ---------------------------------------------------------------- */
@@ -392,7 +392,7 @@
 }
 
 /* ---- Button sheen ---- a single slow pass of light on hover. */
-.btn-sheen { position: relative; overflow: hidden; isolation: isolate; }
+.btn-sheen { position: relative; overflow: hidden; isolation: isolate; border-radius: 99px; }
 .btn-sheen::after {
   content: "";
   position: absolute;
@@ -803,7 +803,7 @@
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--color-slate) 60%, transparent);
+    color: var(--color-slate);
   }
   .policy-table-wrap {
     overflow-x: visible;
@@ -930,4 +930,62 @@
   .dwts-animate.is-visible .dwts-seg-fill {
     transform: scaleX(var(--seg, 0));
   }
+}
+
+@font-face {
+  font-family: "Newsreader Variable";
+  src: url("/fonts/newsreader/newsreader-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader Variable";
+  src: url("/fonts/newsreader/newsreader-latin-wght-italic.woff2")
+    format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Road typography and spacing, shared by the marketing and document pages. */
+:root {
+  --ink: #111518;
+  --night: var(--color-graphite);
+  --signal: var(--color-amber);
+  --serif: "Newsreader Variable", Georgia, serif;
+  --page-width: min(88%, 1480px);
+}
+@media (max-width: 760px) {
+  :root { --page-width: 90%; }
+}
+.page-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 600 12px/1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .11em;
+}
+.page-label::before {
+  content: "";
+  width: 34px;
+  height: 2px;
+  flex: none;
+  background: var(--signal);
+}
+.page-title {
+  margin-top: 1.4rem;
+  font: 600 clamp(2.6rem, 4.75vw, 5rem)/1.04 var(--font-display);
+  letter-spacing: -.06em;
+  text-wrap: balance;
+}
+.page-title em {
+  font: italic 450 1.05em/1 var(--serif);
+  letter-spacing: -.05em;
+}
+.page-title.text-white em { color: var(--signal); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn-sheen:not(:disabled):is(:hover,:focus-visible) { translate: 0 -2px; }
 }

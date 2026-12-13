@@ -1,0 +1,155 @@
+---
+import Base from "../../layouts/Base.astro";
+import Header from "../../components/Header.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import BlogCover from "../../components/BlogCover.astro";
+import BlogMeta from "../../components/BlogMeta.astro";
+import { publishedPosts } from "../../config/blog";
+
+const posts = await publishedPosts();
+---
+
+<Base
+  title="Fleetlix Blog | Product updates and operator guides"
+  description="Fleetlix updates and practical guides for dispatchers, drivers and UK waste operators."
+>
+  <Header />
+  <main>
+    <div class="mast">
+      <div class="wrap heading">
+        <h1 class="page-title text-white">
+          Fleetlix <em>blog.</em>
+        </h1>
+        <p>Product updates, operator guides and news from the UK waste sector.</p>
+      </div>
+    </div>
+    <div class="wrap stories">
+      {posts.map((post, index) => (
+        <article>
+          <a href={`/blog/${post.id}`}>
+            <BlogCover cover={post.data.cover} eager={index === 0} />
+            <div class="copy">
+              <BlogMeta post={post} />
+              <h2>{post.data.title}</h2>
+              <p>{post.data.summary}</p>
+              <span class="read">
+                Read article <span aria-hidden="true">↗</span>
+              </span>
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .wrap {
+    width: var(--page-width);
+    max-width: 1280px;
+    margin-inline: auto;
+  }
+  .mast {
+    color: white;
+    background: var(--night);
+  }
+  .heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.2rem;
+    padding-block: clamp(44px, 6vw, 92px);
+  }
+  h1.page-title {
+    margin: 0;
+    font-size: clamp(3.5rem, 7.5vw, 7.5rem);
+  }
+  .heading p {
+    max-width: 33ch;
+    line-height: 1.55;
+    font-size: clamp(16px, 1.45vw, 20px);
+    color: #fffc;
+  }
+  .stories {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(40px, 5vw, 76px);
+    padding-block: clamp(38px, 5vw, 76px) 7rem;
+  }
+  article:first-child {
+    grid-column: 1/-1;
+    padding-bottom: clamp(40px, 5vw, 76px);
+    border-bottom: 1px solid var(--color-mist);
+  }
+  a {
+    display: grid;
+    gap: 1.75rem;
+    color: var(--ink);
+  }
+  article:first-child a {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: 6%;
+  }
+  h2 {
+    margin-block: 1.25rem 1rem;
+    font: 600 clamp(1.85rem, 2.7vw, 2.8rem)/1.08 var(--font-display);
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  article:first-child h2 {
+    font-size: clamp(2.2rem, 3.65vw, 3.8rem);
+  }
+  .copy p {
+    font-size: clamp(1rem, 1.28vw, 1.18rem);
+    line-height: 1.65;
+    color: var(--color-slate);
+    max-width: 55ch;
+  }
+  .read {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 1.45rem;
+    padding: 0 20px;
+    min-height: 46px;
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--signal);
+    border-radius: 100px;
+  }
+  .read span {
+    font-size: 18px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .read,
+    .read span {
+      transition: transform 0.3s;
+    }
+    a:is(:hover, :focus-visible) .read {
+      transform: translateY(-3px);
+    }
+    a:is(:hover, :focus-visible) .read span {
+      transform: translate(2px, -2px);
+    }
+  }
+  @media (max-width: 900px) {
+    .heading {
+      display: block;
+    }
+    .heading p {
+      margin-top: 16px;
+      max-width: 48ch;
+    }
+    article:first-child a {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+  }
+  @media (max-width: 680px) {
+    .stories {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

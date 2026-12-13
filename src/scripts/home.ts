@@ -1,20 +1,5 @@
-import { qs, qsa, prefersReducedMotion } from "./lib/env";
-const menu = qs("button.menu")!;
-const links = qs("#links")!;
-function openMenu(open: boolean) {
-  menu.setAttribute("aria-expanded", String(open));
-  links.classList.toggle("open", open);
-}
-menu.addEventListener("click", () =>
-  openMenu(!links.classList.contains("open")),
-);
-links.addEventListener("click", () => openMenu(false));
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && links.classList.contains("open")) {
-    openMenu(false);
-    (menu as HTMLElement).focus();
-  }
-});
+import { qsa, prefersReducedMotion } from "./lib/env";
+
 const reveal = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
     if (!isIntersecting) continue;

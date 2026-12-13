@@ -21,20 +21,17 @@ const links = [
   <Header />
   <main class="bg-[color:var(--color-offwhite)]">
     <section class="mx-auto flex min-h-[calc(100vh-220px)] max-w-3xl flex-col items-center justify-center px-6 py-24 text-center">
-      <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--color-cyan)]">
+      <p class="page-label text-graphite">
         Error 404
       </p>
-      <h1 class="mt-4 font-[family-name:var(--font-display)] text-5xl font-extrabold tracking-tight text-[color:var(--color-graphite)] md:text-7xl">
-        Page not found
-      </h1>
+      <h1 class="page-title text-graphite">Page <em>not found</em></h1>
       <p class="mt-5 max-w-lg text-lg leading-relaxed text-[color:var(--color-slate)]">
-        The page you're after has moved or never existed. The road's still here, though —
-        pick up where you left off.
+        The page may have moved. Try the homepage or one of the links below.
       </p>
 
       <a
         href="/"
-        class="mt-9 inline-flex items-center justify-center gap-2 rounded-xl bg-[color:var(--color-amber)] px-7 py-3.5 text-base font-semibold text-[color:var(--color-graphite)] shadow-lg shadow-black/10 transition hover:brightness-105"
+        class="btn-sheen mt-9 inline-flex items-center justify-center gap-2 rounded-xl bg-[color:var(--color-amber)] px-7 py-3.5 text-base font-semibold text-[color:var(--color-graphite)] shadow-lg shadow-black/10 transition hover:brightness-105"
       >
         Back to home
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">

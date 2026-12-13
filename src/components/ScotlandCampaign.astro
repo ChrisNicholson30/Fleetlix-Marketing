@@ -36,28 +36,26 @@ const shown = (p: CampaignPhase) => phase === p;
     <div class="sc-ribbon-sheen" aria-hidden="true"></div>
     <a
       href="/scotland-dwt"
-      class="group relative mx-auto flex min-h-11 max-w-7xl items-center gap-3 px-6 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--color-amber)]"
+      class="group relative mx-auto flex min-h-11 w-[var(--page-width)] items-center gap-3 py-2 text-[13px] sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--color-amber)]"
     >
       <span class="sc-saltire shrink-0" aria-hidden="true"></span>
       <span class="min-w-0 flex-1">
         <span data-campaign-phase="countdown" hidden={!shown("countdown")}>
-          <strong class="font-semibold">Scotland&rsquo;s digital waste tracking starts 1 January.</strong>
-          <span class="hidden text-white/75 sm:inline"> Book a free 15-minute readiness check.</span>
+          <strong class="font-semibold">Scottish <span class="hidden sm:inline">digital waste tracking (DWT)</span><span class="sm:hidden">DWT</span> starts 1&nbsp;January&nbsp;2027 for permitted receiving sites.</strong>
         </span>
         <span data-campaign-phase="live" hidden={!shown("live")}>
-          <strong class="font-semibold">Digital waste tracking is now live in Scotland.</strong>
-          <span class="hidden text-white/75 sm:inline"> Not filing yet? We can get you going this week.</span>
+          <strong class="font-semibold">Scottish <span class="hidden sm:inline">digital waste tracking (DWT)</span><span class="sm:hidden">DWT</span> is now live for permitted receiving sites.</strong>
         </span>
       </span>
       <span
-        class="hidden shrink-0 rounded-full bg-[color:var(--color-amber)] px-2.5 py-0.5 text-xs font-bold text-[color:var(--color-graphite)] tabular-nums sm:inline-flex"
+        class="hidden shrink-0 rounded-full bg-[color:var(--color-amber)] px-2.5 py-0.5 text-xs font-bold text-[color:var(--color-graphite)] tabular-nums lg:inline-flex"
         data-campaign-phase="countdown"
         hidden={!shown("countdown")}
       >
         <span data-campaign-days>{dayText}</span>&nbsp;to go
       </span>
       <span class="inline-flex shrink-0 items-center gap-1 font-semibold text-[color:var(--color-amber)]">
-        <span class="hidden md:inline" data-campaign-phase="countdown" hidden={!shown("countdown")}>Get ready</span>
+        <span class="hidden md:inline" data-campaign-phase="countdown" hidden={!shown("countdown")}>Check your readiness</span>
         <span class="hidden md:inline" data-campaign-phase="live" hidden={!shown("live")}>Get started</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true"><path d="M5 12h14" /><path d="m13 5 7 7-7 7" /></svg>
       </span>

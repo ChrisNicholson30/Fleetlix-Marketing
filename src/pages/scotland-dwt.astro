@@ -1,4 +1,5 @@
 ---
+import Header from "../components/Header.astro";
 // /scotland-dwt: the Scotland Phase 1 landing page. Its single job is to turn a
 // Scottish permitted-site operator into a booked "1 January Readiness Check".
 //
@@ -117,18 +118,7 @@ const videoAttrs = { autoplay: true, muted: true, loop: true, playsinline: true,
 ---
 
 <Base title={title} description={description}>
-  <!-- Slim landing header: logo and the one action. -->
-  <header class="sticky top-0 z-40 border-b border-white/10 bg-[color:var(--color-graphite)]/90 backdrop-blur-md">
-    <div aria-hidden="true" class="scroll-progress pointer-events-none absolute inset-x-0 bottom-0 h-0.5" data-scroll-progress></div>
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
-      <a href="/" class="inline-flex min-h-11 items-center" aria-label="Fleetlix home">
-        <img src="/fleetlix-logo-reversed.svg" alt="Fleetlix" width="3707" height="400" class="h-5 w-auto lg:h-6" />
-      </a>
-      <a href="#book" class="inline-flex min-h-11 items-center rounded-lg bg-[color:var(--color-amber)] px-4 text-sm font-semibold text-[color:var(--color-graphite)] hover:brightness-105 transition">
-        Book a readiness check
-      </a>
-    </div>
-  </header>
+  <Header action={{ href: "#book", label: "Readiness check" }} />
 
   <main>
     <!-- 1 · Hero -->
@@ -143,9 +133,7 @@ const videoAttrs = { autoplay: true, muted: true, loop: true, playsinline: true,
             <span class="sdwt-saltire" aria-hidden="true"></span>
             Scotland · Phase 1 · From 1 January 2027
           </p>
-          <h1 class="hero-rise mt-6 font-[family-name:var(--font-display)] text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl" style="--stagger:80ms">
-            Scotland&rsquo;s digital waste tracking starts 1&nbsp;January. <span class="text-[color:var(--color-amber)]">Fleetlix is ready.</span>
-          </h1>
+          <h1 class="page-title hero-rise text-white" style="--stagger:80ms">Scotland&rsquo;s digital waste tracking starts 1&nbsp;January. <em>Fleetlix is ready.</em></h1>
           <p class="hero-rise mt-6 max-w-xl text-lg text-white/85 sm:text-xl" style="--stagger:160ms">
             Weighbridge to receipt to Defra, with no retyping, built for Scottish sites.
           </p>
@@ -155,7 +143,7 @@ const videoAttrs = { autoplay: true, muted: true, loop: true, playsinline: true,
               Book a readiness check
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14" /><path d="m13 5 7 7-7 7" /></svg>
             </a>
-            <a href="#changes" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-6 text-base font-semibold text-white hover:border-white/40 transition">
+            <a href="#changes" class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/20 px-6 text-base font-semibold text-white hover:border-white/40 transition">
               What changes on 1 January
             </a>
           </div>
