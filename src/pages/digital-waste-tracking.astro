@@ -14,6 +14,7 @@
 //      says exactly that — which is worth more than a badge nobody verifies.
 //   4. Update `lastUpdated` whenever the substance changes.
 import Base from "../layouts/Base.astro";
+import { shareImage } from "../config/share";
 import Header from "../components/Header.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import DwtsTimeline from "../components/DwtsTimeline.astro";
@@ -200,7 +201,7 @@ const guideJsonLd = {
       author: { "@id": "https://fleetlix.com/#organization" },
       publisher: { "@id": "https://fleetlix.com/#organization" },
       mainEntityOfPage: pageUrl,
-      image: "https://fleetlix.com/og-image.png",
+      image: shareImage,
     },
     {
       "@type": "FAQPage",

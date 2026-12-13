@@ -24,3 +24,6 @@
 /designs/road/walkthrough/  /walkthrough   301
 /designs                    /              301
 /designs/*                  /              301
+
+# Older shares may still reference the original preview image.
+/og-image.png    /fleetlix-run-it-all.jpg    301
