@@ -1,12 +1,12 @@
 ---
 import { Image } from "astro:assets";
-import scenes from "../../assets/road/working-day.png";
-import schedule from "../../assets/road/schedule.mp4?url";
-import schedulePoster from "../../assets/road/schedule.webp?url";
-import driver from "../../assets/road/driver.mp4?url";
-import driverPoster from "../../assets/road/driver.webp?url";
-import transfer from "../../assets/road/transfer.mp4?url";
-import transferPoster from "../../assets/road/transfer.webp?url";
+import scenes from "../assets/road/working-day.png";
+import schedule from "../assets/road/schedule.mp4?url";
+import schedulePoster from "../assets/road/schedule.webp?url";
+import driver from "../assets/road/driver.mp4?url";
+import driverPoster from "../assets/road/driver.webp?url";
+import transfer from "../assets/road/transfer.mp4?url";
+import transferPoster from "../assets/road/transfer.webp?url";
 
 interface Props {
   roles: { name: string; title: string; text: string }[];
@@ -279,5 +279,5 @@ const clips = [
   }
 </style>
 <script>
-  import "../../scripts/road";
+  import "../scripts/road";
 </script>

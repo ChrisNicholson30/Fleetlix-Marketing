@@ -10,14 +10,14 @@
 #      an external module, so the page adds this one hash and no more.
 #   6) /walkthrough JSON-LD @graph — VideoObject + BreadcrumbList. NOTE: the
 #      VideoObject's thumbnailUrl is the build-hashed /_astro path of the poster
-#      image, so REPLACING src/assets/walkthrough-poster.jpg changes this hash
+#      image, so REPLACING src/assets/road/walkthrough.jpg changes this hash
 #      even though no markup moved. Same class of trap as dwtsFaqItems below.
 #   7) /install JSON-LD @graph — BreadcrumbList only.
 #   8) /security JSON-LD @graph — BreadcrumbList only. The contents rail's
 #      scroll-spy is an external module (src/scripts/security.ts) and the PDF
 #      download is a plain <a download>, so the page adds this one hash and no
 #      more.
-# The player facade (src/scripts/walkthrough.ts) and the install-guide platform
+# The chapter controls (src/pages/walkthrough.astro) and the install-guide platform
 # detector (src/scripts/install.ts) both import src/scripts/lib/env.ts, so they
 # are emitted as external /_astro/*.js like the rest — neither adds a hash.
 # The mobile-menu handler and the cinematic bundle are NO LONGER inline: they
@@ -36,23 +36,7 @@
 #   - src/pages/walkthrough.astro, src/pages/install.astro or
 #     src/pages/security.astro (their @graphs)
 #
-# media-src allows the walkthrough's cross-origin media file, and it exists for a
-# single file: the walkthrough MP4 in Supabase Storage, played by a native
-# <video> on /walkthrough. Three things keep it honest and all three must stay
-# true —
-#   1) It is CLICK-TO-LOAD. No <video> element exists until the visitor presses
-#      play (src/scripts/walkthrough.ts). That affirmative action is what makes
-#      it lawful under PECR without a consent banner — Supabase's CDN sets a
-#      __cf_bm cookie on supabase.co when the file is fetched. Preloading,
-#      prefetching or hover-triggering would break that and make /cookies wrong.
-#   2) media-src ONLY, and NO script-src entry — this is a direct file played by
-#      a native element, not an embedded player, so no third-party JavaScript
-#      ever runs on the page. If anyone swaps this for an embed SDK, the whole
-#      privacy argument in /cookies §4 has to be rewritten first.
-#   3) The origin is pinned exactly, and mirrors VIDEO_URL in
-#      src/config/walkthrough.ts — change one and you must change the other or
-#      playback silently dies. Any other media host is blocked outright: that is
-#      intended, not a bug. Disclose in /cookies before you widen it.
+# Videos, captions and posters are all served from this site.
 # frame-src allows only Whereby for the explicitly requested /training room.
 # The iframe has no src until the visitor presses Enter training room after
 # reading the local privacy/cookie notice. No SDK or preconnect is used.
@@ -79,7 +63,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self "https://whereby.com"), microphone=(self "https://whereby.com"), display-capture=(self "https://whereby.com"), fullscreen=(self "https://whereby.com"), autoplay=(self "https://whereby.com"), speaker-selection=(self "https://whereby.com"), compute-pressure=(self "https://whereby.com"), geolocation=(), payment=(), usb=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ZLLrZkbz5LFJDdGZ8xszg9i8iXWbnxlTYMl589PFEpk=' 'sha256-Q2BPg90ZMplYY+FSdApNErhpWafg2hcRRbndmvxuL/Q=' 'sha256-SaCkFfPruIdTXT8/97JArQmGxiJAL2o4bBDvSgJ5y3Q=' 'sha256-V6RqIaXcQX+/TzKqpHxsXUvnMWqiqZOyjQigMLwIuFg=' 'sha256-nnoaPpJkpAlvOma34DpNVZAKVWgOYA6+YfgrsCakEiI=' 'sha256-Uu5xv7Msgj+1kzRR4wJW0Jnli16ZeUqr90fnMSQi0o0=' 'sha256-v4nQQJRfqX3e3M6p2FrZ6wQxs+OBE0Tn2TtJjwu+iRI=' 'sha256-qZGS7FnS5xbz+l+3MHmGDFU8to+x+B9rla3AM38PUeg='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self' https://loguyonztvejrfjcaxxb.supabase.co; frame-src 'self' https://whereby.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ZLLrZkbz5LFJDdGZ8xszg9i8iXWbnxlTYMl589PFEpk=' 'sha256-Q2BPg90ZMplYY+FSdApNErhpWafg2hcRRbndmvxuL/Q=' 'sha256-SaCkFfPruIdTXT8/97JArQmGxiJAL2o4bBDvSgJ5y3Q=' 'sha256-V6RqIaXcQX+/TzKqpHxsXUvnMWqiqZOyjQigMLwIuFg=' 'sha256-nnoaPpJkpAlvOma34DpNVZAKVWgOYA6+YfgrsCakEiI=' 'sha256-4OXJiiLI0FIvF0xcDWmGdrnWgeO/JM2x3H5q28EFaMc=' 'sha256-v4nQQJRfqX3e3M6p2FrZ6wQxs+OBE0Tn2TtJjwu+iRI=' 'sha256-qZGS7FnS5xbz+l+3MHmGDFU8to+x+B9rla3AM38PUeg='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; frame-src 'self' https://whereby.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'
 
 /fleetlix.vcf
   Content-Type: text/vcard; charset=utf-8

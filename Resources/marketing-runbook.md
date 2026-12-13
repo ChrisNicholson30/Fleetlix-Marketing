@@ -81,10 +81,10 @@ fleetlix-marketing/
 │   ├── config/dwts.ts          # DWTS milestones, Fleetlix build stages, facts, FAQ
 │   ├── config/onboarding.ts    # post-payment welcome screen: app handoff, next steps
 │   ├── scripts/lib/motion.ts   # shared reveal/scroll/count-up/spotlight initialisers
-│   ├── scripts/cinematic.ts    # homepage bundle — composes the motion initialisers
+│   ├── scripts/home.ts         # Road navigation and scroll reveals
 │   ├── scripts/dwts-timeline.ts # recomputes the DWTS timeline against the reader's clock
 │   ├── styles/global.css       # colour tokens, Tailwind base, html/body overflow-clip
-│   └── assets/hero/            # source PNGs; Astro <Picture> emits avif/webp
+│   └── assets/road/            # Road hero, video previews and poster
 ├── functions/api/
 │   ├── register-interest.ts    # Cloudflare Pages Function — POST → Resend
 │   ├── checkout.ts             # POST → Stripe Checkout Session (open plans + promo-gated)
@@ -101,9 +101,9 @@ fleetlix-marketing/
 
 | Route        | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`          | Homepage: Hero → BuiltForRoad → ProductShowcase → StatBand → FrontReveal → MotionProduct → FeatureGrid → WhyPwa → WhoFor → DwtsTimeline → (PricingSection when SHOW_PRICING) → (BrokerNetwork when SHOW_BROKERS) → Faq → InterestForm → (CtaFooter when SHOW_CONTACT) → SiteFooter. `ProductShowcase` (`#product-tour`) is a hand-built CSS/SVG mock of the app (no screenshots); `StatBand` shows count-up market figures. `InterestForm` always renders; on the homepage it is a plain contact form (still `#register-interest`, which a dozen links across the site point at). |
+| `/` | Road homepage with animated hero, product demos, waste tracking, pricing, brokers, Marshal, FAQ and the enquiry form. The Scotland campaign card remains in the waste tracking section. |
 | `/digital-waste-tracking` | The DWTS pillar page — a full operator's guide to the Digital Waste Tracking Service, and the site's main organic-search asset. Renders `DwtsTimeline` with `variant="guide"`, then scope, the record contents, the two-working-day rule, fees, penalties, sector specifics, Fleetlix's own status, a DWTS-specific FAQ and the GOV.UK sources. Every date and figure comes from `src/config/dwts.ts`. Update its `lastUpdated` const when the substance changes. |
-| `/walkthrough` | The 10:39 product recording, behind a **click-to-load facade**. The page ships zero video weight — the 54 MB MP4 in Supabase Storage is not requested until the visitor presses play, and a native `<video>` plays it, so no third-party script runs. The 16 chapters in `src/config/walkthrough.ts` are both the visible copy and the seek targets. See _Walkthrough video_ below before changing anything here. |
+| `/walkthrough` | Five-minute walkthrough with British narration, nine chapters and optional English captions. |
 | `/install`   | PWA install guide for iPhone, iPad, Android, Windows and Mac, from `src/config/install.ts`. Platform tabs are **CSS-only** (radios + `:has()`), so all five platforms are in the DOM and crawlable and the page works with JS off; `src/scripts/install.ts` only pre-selects the tab matching the visitor's device. Device-support lists sit in `<details>`. Content describes **fleetlix.app** (the app repo) — its Settings paths can go stale without anything here failing, so re-check before a rollout. |
 | `/rwm2026`   | The physical-channel landing page — what the printed card QR, an NFC chip or a Wallet pass resolves to. Presents the `letsrecycle` promo (14-day trial vs the 7-day base, links into `/?promo=…#pricing`) and hands over our contact details as a **QR that encodes a vCard inline**, so the scan resolves on the other person's phone with no download. `noindex`, and excluded from the sitemap in `astro.config.mjs`. Renamed from `/card` on 12 Aug 2026; `public/_redirects` 301s the old path permanently because cards encoding it are already printed. Print asset: `public/fleetlix-rwm2026-qr.svg`. **While `SALES_PAUSED` is on** the promo block is replaced by a "Sign-up paused" block with no code and no trial button (see _Sales pause_). |
 | `/brokers`   | **Broker Network** — the second price ladder, for intermediaries. Two rungs from `src/config/brokers.ts`: **Broker Free** (£0, no card, 5 carriers / 2 users / 150 jobs a month) and **Broker Pro** (Unlimited, £249/mo + VAT bought outright, or *earned* by introducing carriers). Carries the referral mechanics, the margin-visibility table and the eligibility rule; `BrokerNetwork.astro` on the homepage is the teaser that links here. Ends with `<InterestForm variant="broker" />`, now a "questions first?" enquiry rather than a launch waitlist. **Signup is open:** Broker Free CTAs link to `fleetlix.app/broker/sign-up`, and Broker Pro CTAs start a £249/month checkout, found by lookup key and never via `STRIPE_PRICE_MAP`. **While `BROKER_PRO_EARN_ONLY` is on, Broker Pro is earn-only:** its card reads "Earned", and its CTAs link to `#earn-pro` instead (see _Sales pause_). See _Broker Network_ below. Source: `Resources/Fleetlix-Broker-Offer.pdf`, whose "review draft / not yet published" markings are deliberately **not** carried across. |
@@ -117,8 +117,8 @@ fleetlix-marketing/
 
 ### Conversion path
 
-- **Header.** Desktop nav at `sm:` and up. On mobile (`<sm`), a `<details>`/`<summary>` hamburger opens a drop-down panel (no JS for the disclosure itself; a small inline script closes it on link tap or outside click). When `SHOW_CONTACT` is off, the header's right-side amber CTA (and the matching button at the foot of the mobile menu) is **"View plans"** → `#pricing`, a smooth scroll down to the plans. On the homepage it is the bare fragment, so a `?promo=` in the URL survives the jump (`checkout.ts` reads it). Every other page links to `/#pricing`, because none of them has a `#pricing` of its own. With `SHOW_PRICING` off it falls back to "Register interest" → `#register-interest`.
-- **Hero.** Primary amber "Register your interest" CTA → `#register-interest` is the load-bearing above-the-fold action. "See how it works" → `#product-tour` (the ProductShowcase mock) sits beside it as a tertiary outline button; the centred scroll-cue still points at `#built`.
+- **Header** links to the platform, waste tracking, pricing and support. The mobile navigation opens below 1001px.
+- **Hero** links to the product demonstrations at `#product` and the full film at `/walkthrough`. The header links to `#pricing` when plans are available.
 - **Contact form** (`InterestForm`, `#register-interest`). Always rendered inline (no modal, no trigger click). Below `lg:` the copy stacks above the form card; at `lg:` and up the copy sits to the left of the form. The submit button is the only action.
 
 ## Responsive breakpoints
@@ -164,56 +164,9 @@ The limit that still matters: **approval covers Phase 1 only.** Defra has not pu
 
 ## Walkthrough video
 
-The `/walkthrough` video is one of two optional external services, alongside
-the Whereby training room below. Two things make its existing approach
-acceptable, and both are load-bearing:
+The Road homepage uses three muted previews from `src/assets/road`. They loop while visible, pause off screen and respect reduced motion. Selecting one opens a larger player. The hero links to the full five-minute film at `/walkthrough`. Retired design links redirect through `public/_redirects`.
 
-- **It is click-to-load.** No `<video>` element exists until the visitor presses
-  play, so pressing play _is_ the consent. That is what keeps it lawful under
-  PECR without a consent banner, and what `/cookies` §4 and §6 say in writing.
-- **It is a plain file, not an embed.** The MP4 lives in Supabase Storage and is
-  played by a native `<video>`. **No third-party JavaScript runs on the page at
-  all** — the only thing that crosses an origin is the media itself.
-
-**Three rules:**
-
-1. **Never preload, prefetch, `<link rel=preconnect>` or hover-trigger the
-   video.** Any of those makes the request happen without consent and turns the
-   cookie policy into a false statement. Supabase's CDN sets a `__cf_bm` cookie
-   on `supabase.co` when the file is fetched; the click is what authorises it.
-2. **`media-src` only — never add a player SDK.** Swapping this for an embedded
-   player (Stream, YouTube, Vimeo) would put third-party script on the page and
-   invalidate the whole argument in `/cookies` §4. Rewrite that first.
-3. **The origin is pinned exactly**, and mirrors `VIDEO_URL` in
-   `src/config/walkthrough.ts`. Change one and you must change the other, or
-   playback silently dies. Any other media host is blocked outright — intended.
-
-### If the video is replaced
-
-`VIDEO_URL` in `src/config/walkthrough.ts` is hardcoded, not an env var, because
-the CSP pins its origin — a value that could vary at deploy time would just be a
-way to break playback without touching the header that has to change with it.
-
-A new cut means updating, in one pass: `VIDEO_URL`, `DURATION_SECONDS`,
-`RUNTIME_LABEL`, `RUNTIME_ISO`, `UPLOADED_ISO`, the 16 `chapters`, and the poster
-at `src/assets/walkthrough-poster.jpg`. The current chapter times are **measured
-against the delivered cut** (30fps, checked against the file's own CHAPTERS, all
-inside the 639.06s ffprobe reports) — a chapter button that seeks to the wrong
-moment is worse than no chapter list.
-
-Seeking depends on the host answering **HTTP range requests**. Supabase Storage
-does (verified: `accept-ranges: bytes`, 206 on a ranged GET). A host that
-doesn't would break every chapter button while normal playback still worked.
-
-The Digital Waste Tracking chapter interpolates its dates from
-`src/config/dwts.ts` rather than stating them, so the walkthrough can't drift
-from the timeline the rest of the site publishes. Northern Ireland's date is an
-active source conflict; correcting `dwts.ts` corrects this page too.
-
-**The page has no captions track.** The MP4 ships without one, so nothing on the
-page claims captions — the chapter descriptions are the text alternative. Adding
-a `.vtt` would be a real accessibility win and needs a `<track>` element plus,
-if it is hosted off-origin, a CSP entry.
+The native player uses `preload="none"`. The MP4 and English WebVTT captions live in `public/media/road/`. Keep the web cut below the Cloudflare Pages file size limit. When replacing it, update the nine chapter times, duration, publication date and structured data in `src/pages/walkthrough.astro`, the captions and the poster in `src/assets/road/`. Verify the VideoObject hash in `public/_headers` and check that a ranged GET of the MP4 returns HTTP 206 before testing chapter seeks on mobile and desktop.
 
 ## Live training room
 
@@ -721,17 +674,16 @@ Both JSON-LD scripts (the sitewide Organization and the homepage `@graph`) contr
 3. Astro's `astro-island` custom-element registration
 4. Homepage JSON-LD `@graph` — WebSite + SoftwareApplication + FAQPage (from `src/pages/index.astro`)
 5. `/digital-waste-tracking` JSON-LD `@graph` — Article + FAQPage + BreadcrumbList. It is built from `src/config/dwts.ts`, so **editing `dwtsFaqItems` changes this hash** even though no markup moved.
-6. `/walkthrough` JSON-LD `@graph` — VideoObject + BreadcrumbList. Its `thumbnailUrl` is the build-hashed `/_astro` path of the poster, so **replacing `src/assets/walkthrough-poster.jpg` changes this hash** even though no markup moved.
+6. `/walkthrough` JSON-LD `@graph` — VideoObject + BreadcrumbList. Its `thumbnailUrl` is the build-hashed `/_astro` path of the poster, so **replacing `src/assets/road/walkthrough.jpg` changes this hash** even though no markup moved.
 7. `/install` JSON-LD `@graph` — BreadcrumbList only
 8. `/security` JSON-LD `@graph` — BreadcrumbList only
 
-**`media-src 'self' https://loguyonztvejrfjcaxxb.supabase.co`** permits the
-click-to-load walkthrough video. **`frame-src 'self' https://whereby.com`**
+**`media-src 'self'`** covers all homepage previews, the walkthrough and captions. **`frame-src 'self' https://whereby.com`**
 permits the click-to-load training room. Device permissions are delegated only
 to Whereby's exact origin. Read _Walkthrough video_ and _Live training room_
 before changing these allowances.
 
-The mobile-menu handler (`src/scripts/header-menu.ts`), the homepage `cinematic.ts` bundle, `dwts-timeline.ts`, `walkthrough.ts` and `install.ts` are **no longer inline**: each imports a shared module (`src/scripts/lib/env.ts`, or `lib/motion.ts` which imports it), which Rollup code-splits into a shared chunk, so Astro emits them as **external `/_astro/*.js` files covered by `script-src 'self'`** — no hash. This is deliberate. **New client scripts must follow the same pattern** — import from `lib/env.ts` even if you only need one helper. On 13 Jul 2026 a Cloudflare build-image change altered how esbuild minified those two inline scripts, so their hashes drifted from `_headers` and both were CSP-blocked in prod (blank homepage). External `'self'` scripts can't drift. **Don't reinline them** (keep the shared `env.ts` import) and don't hardcode `/_astro` filenames anywhere.
+The mobile-menu handler (`src/scripts/header-menu.ts`), the homepage `home.ts` and `road.ts` modules, `dwts-timeline.ts`, the chapter controls in `walkthrough.astro` and `install.ts` are **no longer inline**: each imports a shared module (`src/scripts/lib/env.ts`, or `lib/motion.ts` which imports it), which Rollup code-splits into a shared chunk, so Astro emits them as **external `/_astro/*.js` files covered by `script-src 'self'`** — no hash. This is deliberate. **New client scripts must follow the same pattern** — import from `lib/env.ts` even if you only need one helper. On 13 Jul 2026 a Cloudflare build-image change altered how esbuild minified those two inline scripts, so their hashes drifted from `_headers` and both were CSP-blocked in prod (blank homepage). External `'self'` scripts can't drift. **Don't reinline them** (keep the shared `env.ts` import) and don't hardcode `/_astro` filenames anywhere.
 
 The FAQ accordion (`Faq.astro`) is native `<details>` with no JS, so adding/editing FAQs does **not** touch the hash list — but editing the FAQ _schema_ in `index.astro`'s `@graph` does.
 
@@ -745,15 +697,7 @@ The FAQ accordion (`Faq.astro`) is native `<details>` with no JS, so adding/edit
 
 Hard rule: **no analytics, no marketing tags, no advertising pixels or behavioural tracking installed by Fleetlix, and no third-party widgets that load automatically.** That's what `/cookies` promises in writing.
 
-**Two documented exceptions:** the `/walkthrough` video, fetched from Supabase
-Storage **only when the visitor presses play**. Signed off on 10 Aug 2026 on that
-basis, disclosed in `/cookies` §4, and allowed in the CSP via `media-src`. It is
-a plain file played by a native `<video>` — no third-party script, no embed SDK.
-It is not a precedent for anything that loads on its own: the click *is* the
-consent, and that is the entire justification. The second is the explicitly
-requested `/training` room, added on 1 October 2026 and blocked behind a local
-entry notice. It runs Whereby's external service and cookies within an iframe.
-See _Walkthrough video_ and _Live training room_ above.
+The walkthrough and previews are first-party files played by the browser. The optional `/training` room loads Whereby only after a visitor reads the notice and chooses to enter. See _Walkthrough video_ and _Live training room_ above.
 
 If you add **any** third-party script — GA, Plausible, a chat widget, a YouTube embed, anything that sets a cookie or makes a third-party network request — you must:
 
