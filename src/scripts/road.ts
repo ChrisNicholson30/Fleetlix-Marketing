@@ -71,3 +71,17 @@ if (gallery && dialog) {
 }
 const landscape = qs<HTMLElement>(".landscape");
 if (landscape) animateRoad(landscape);
+
+// Touch browsers may defer :active until a tap is recognised. Show the
+// press immediately without intercepting scrolling or link navigation.
+for (const link of qsa<HTMLElement>(
+  ".road .action, .road .watch, .road .film",
+)) {
+  link.addEventListener("pointerdown", (event) => {
+    if (event.isPrimary && event.pointerType === "touch")
+      link.classList.add("is-pressed");
+  });
+  for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
+    link.addEventListener(type, () => link.classList.remove("is-pressed"));
+  }
+}
