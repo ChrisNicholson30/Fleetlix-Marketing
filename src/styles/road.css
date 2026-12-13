@@ -106,9 +106,9 @@ html:has(.road dialog[open]) {
 .concept [hidden] {
   display: none;
 }
-.cinema em {
-  color: var(--btn);
-  font: italic 420 1.08em/0.95 var(--serif);
+.cinema h1 em {
+  color: var(--signal);
+  font-style: normal;
   letter-spacing: -0.06em;
 }
 .cinema p {
