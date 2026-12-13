@@ -749,3 +749,9 @@ When a task calls for these changes, follow the user's instruction and explain
 the impact in the result. For unsolicited changes, obtain the owner's decision
 before adding a third-party request, changing the CSP or privacy commitments,
 changing the build pipeline, or rewriting published `main` history.
+
+## Blog
+
+Add a Markdown file under `src/content/blog/`. The file name becomes its public URL under `/blog/`, so keep it stable after publication. Copy the front matter from an existing post and set `title`, `topic`, `summary`, `published` (ISO date or UTC timestamp) and `cover` (`yard`, `driver`, `road` or `office`). Start the body with a paragraph and use level-two headings for sections. The page supplies the title.
+
+Use `draft: true` to exclude a post from the build, including its direct page and sitemap. Remove the flag to publish. The date controls ordering, not scheduling. The newest published entry leads the blog. Check the index and article with `pnpm dev` and run `pnpm build` before release.

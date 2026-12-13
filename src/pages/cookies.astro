@@ -15,10 +15,8 @@ const lastUpdated = "13 December 2026";
   <Header />
   <main class="bg-[color:var(--color-offwhite)]">
     <article class="mx-auto max-w-3xl px-6 py-16 md:py-24">
-      <p class="text-xs font-semibold tracking-[0.18em] uppercase text-[color:var(--color-amber)]">Legal</p>
-      <h1 class="mt-3 font-[family-name:var(--font-display)] font-extrabold text-4xl md:text-5xl tracking-tight text-[color:var(--color-graphite)]">
-        Cookies Policy
-      </h1>
+      <p class="page-label text-graphite">Legal</p>
+      <h1 class="page-title text-graphite">Cookies <em>Policy</em></h1>
       <p class="mt-3 text-sm text-[color:var(--color-slate)]">Last updated: {lastUpdated}</p>
 
       <div class="mt-10 space-y-8 text-[color:var(--color-slate)] leading-relaxed">
@@ -47,34 +45,34 @@ const lastUpdated = "13 December 2026";
           <p class="mt-3">
             Our hosting provider, Cloudflare, may set a small number of <em>strictly necessary</em> cookies for site security and bot management when their protection services are active:
           </p>
-          <div class="mt-4 overflow-x-auto">
-            <table class="w-full text-sm border border-[color:var(--color-mist)] rounded-lg overflow-hidden">
+          <div class="mt-4 policy-table-wrap">
+            <table class="policy-table">
               <thead class="bg-[color:var(--color-mist)]/40 text-left text-[color:var(--color-graphite)]">
                 <tr>
-                  <th class="px-4 py-3 font-semibold">Cookie</th>
-                  <th class="px-4 py-3 font-semibold">Set by</th>
-                  <th class="px-4 py-3 font-semibold">Purpose</th>
-                  <th class="px-4 py-3 font-semibold">Lifetime</th>
+                  <th scope="col">Cookie</th>
+                  <th scope="col">Set by</th>
+                  <th scope="col">Purpose</th>
+                  <th scope="col">Lifetime</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[color:var(--color-mist)]">
                 <tr>
-                  <td class="px-4 py-3 align-top"><code>__cf_bm</code></td>
-                  <td class="px-4 py-3 align-top">Cloudflare</td>
-                  <td class="px-4 py-3 align-top">Distinguishes humans from bots to protect the site against malicious automated traffic. Strictly necessary; not used for tracking or advertising.</td>
-                  <td class="px-4 py-3 align-top">30 minutes</td>
+                  <th scope="row"><code>__cf_bm</code></th>
+                  <td data-label="Set by">Cloudflare</td>
+                  <td data-label="Purpose">Distinguishes humans from bots to protect the site against malicious automated traffic. Strictly necessary; not used for tracking or advertising.</td>
+                  <td data-label="Lifetime">30 minutes</td>
                 </tr>
                 <tr>
-                  <td class="px-4 py-3 align-top"><code>cf_clearance</code></td>
-                  <td class="px-4 py-3 align-top">Cloudflare</td>
-                  <td class="px-4 py-3 align-top">Records that a visitor has successfully passed a Cloudflare security challenge, so they aren't repeatedly challenged. Strictly necessary.</td>
-                  <td class="px-4 py-3 align-top">Up to 1 year</td>
+                  <th scope="row"><code>cf_clearance</code></th>
+                  <td data-label="Set by">Cloudflare</td>
+                  <td data-label="Purpose">Records that a visitor has successfully passed a Cloudflare security challenge, so they aren't repeatedly challenged. Strictly necessary.</td>
+                  <td data-label="Lifetime">Up to 1 year</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p class="mt-3 text-sm">
-            Cloudflare's full list of cookies and their privacy practices is documented at <a href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/" class="underline hover:text-[color:var(--color-graphite)]" rel="noopener" target="_blank">developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies</a>.
+            Cloudflare's full list of cookies and their privacy practices is documented at <a href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/" class="wrap-anywhere underline hover:text-[color:var(--color-graphite)]" rel="noopener" target="_blank">developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies</a>.
           </p>
         </section>
 

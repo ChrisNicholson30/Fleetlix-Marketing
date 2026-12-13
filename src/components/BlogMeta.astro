@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+const {
+  data: { topic, published },
+} = Astro.props.post;
+---
+
+<div class="meta">
+  <span class="page-label">{topic}</span>
+  <time datetime={published.toISOString()}>
+    {published.toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}
+  </time>
+</div>
+<style>
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 8px 18px;
+    flex-wrap: wrap;
+  }
+  time {
+    font-size: 13px;
+    opacity: 0.8;
+  }
+  @media (max-width: 520px) {
+    .page-label {
+      font-size: 11px;
+      gap: 8px;
+    }
+    .page-label::before {
+      width: 18px;
+    }
+  }
+</style>

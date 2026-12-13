@@ -1,0 +1,162 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Header from "../../components/Header.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import BlogCover from "../../components/BlogCover.astro";
+import BlogMeta from "../../components/BlogMeta.astro";
+import { publishedPosts } from "../../config/blog";
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    props: { post, next: posts.length > 1 ? posts[(index + 1) % posts.length] : undefined },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  next?: CollectionEntry<"blog">;
+}
+const { post, next } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Base
+  title={post.data.title + " | Fleetlix Blog"}
+  description={post.data.summary}
+  articlePublished={post.data.published}
+>
+  <Header />
+  <main>
+    <article>
+      <header class="lead">
+        <div class="intro">
+          <div>
+            <a class="back" href="/blog">
+              <span aria-hidden="true">←</span> Fleetlix blog
+            </a>
+            <BlogMeta post={post} />
+            <h1 class="page-title text-white">{post.data.title}</h1>
+          </div>
+          <BlogCover cover={post.data.cover} eager />
+        </div>
+      </header>
+      <div class="body-copy">
+        <Content />
+        {next && (
+          <aside>
+            <span class="page-label">Read next</span>
+            <a href={`/blog/${next.id}`}>
+              {next.data.title} <span aria-hidden="true">↗</span>
+            </a>
+          </aside>
+        )}
+      </div>
+    </article>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .lead {
+    background: var(--night);
+    color: white;
+  }
+  .intro {
+    width: var(--page-width);
+    max-width: 1280px;
+    margin-inline: auto;
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1.22fr 1fr;
+    gap: 6%;
+    padding-block: clamp(38px, 5vw, 78px);
+  }
+  .back {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 10px;
+    color: var(--signal);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 1.6rem;
+  }
+  .back:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  h1.page-title {
+    font-size: clamp(2.3rem, 4vw, 4rem);
+  }
+  .body-copy {
+    max-width: 40em;
+    width: var(--page-width);
+    margin: clamp(42px, 5vw, 80px) auto 7rem;
+    font-size: clamp(17px, 1.3vw, 19px);
+    line-height: 1.75;
+    color: var(--ink);
+  }
+  .body-copy :global(p:first-child) {
+    font-size: 1.18em;
+    line-height: 1.55;
+    letter-spacing: -0.02em;
+  }
+  .body-copy :global(h2),
+  aside a {
+    font: 600 clamp(1.7rem, 2.3vw, 2.3rem)/1.16 var(--font-display);
+    margin: 1.5em 0 0.55em;
+    letter-spacing: -0.04em;
+  }
+  .body-copy :global(p),
+  .body-copy :global(li) {
+    margin-bottom: 1em;
+  }
+  .body-copy :global(ol) {
+    list-style: decimal;
+    padding-left: 1.4em;
+  }
+  .body-copy :global(ul) {
+    list-style: disc;
+    padding-left: 1.4em;
+  }
+  .body-copy :global(blockquote) {
+    border-left: 3px solid var(--signal);
+    padding-left: 1em;
+    font: italic 500 1.2em/1.4 var(--serif);
+  }
+  .body-copy :global(a) {
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 2px;
+  }
+  .body-copy :global(a:hover) {
+    text-decoration-color: currentColor;
+  }
+  aside {
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--color-mist);
+  }
+  .body-copy aside a {
+    margin-top: 0.65em;
+    display: block;
+    text-decoration: none;
+  }
+  aside a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 850px) {
+    .intro {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      padding-top: 20px;
+    }
+    .back {
+      margin-bottom: 16px;
+    }
+  }
+</style>

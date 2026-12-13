@@ -1,46 +1,149 @@
 ---
-import { SHOW_BROKERS, SHOW_CONTACT } from "../config/featureFlags";
+import { SHOW_BROKERS, SHOW_CONTACT, SHOW_PRICING } from "../config/featureFlags";
 
-const year = new Date().getFullYear();
+const groups = [
+  {
+    heading: "Platform",
+    links: [
+      ["Walkthrough", "/walkthrough"],
+      ...(SHOW_PRICING ? [["Pricing", "/#pricing"]] : []),
+      ...(SHOW_BROKERS ? [["Broker Network", "/brokers"]] : []),
+      ["Marshal", "/marshal"],
+      ["Digital Waste Tracking", "/digital-waste-tracking"],
+      ["Scotland DWT", "/scotland-dwt"],
+    ],
+  },
+  {
+    heading: "Resources",
+    links: [
+      ["Support", "/support"],
+      ["Blog", "/blog"],
+      ["Training", "/training"],
+      ["Install guide", "/install"],
+      ["FAQs", "/#faq"],
+      ...(SHOW_CONTACT ? [["contact@fleetlix.com", "mailto:contact@fleetlix.com"]] : []),
+    ],
+  },
+  {
+    heading: "Trust & legal",
+    links: [
+      ["Security", "/security"],
+      ["Terms", "/terms-of-service"],
+      ["Privacy", "/privacy"],
+      ["Cookies", "/cookies"],
+    ],
+  },
+];
 ---
 
-<footer class="border-t border-[color:var(--color-mist)] bg-[color:var(--color-offwhite)]">
-  <div class="mx-auto max-w-7xl px-6 py-10 text-sm text-[color:var(--color-slate)]">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <img src="/favicon.svg" alt="" width="24" height="24" class="h-6 w-6" />
-        <span>&copy; {year} FLEETLIX LTD</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <!-- Walkthrough and Install live here rather than in the header: the
-             desktop nav is already at its width budget (a sixth anchor wraps at
-             640px — see Header.astro), and both are pages someone seeks out
-             rather than browses to. They're also linked in context from the
-             hero, ProductShowcase and WhyPwa.
-             Support leads the row for the same reason plus one more: it is the
-             URL given to Stripe as the account's support site, so it is printed
-             on every receipt and has to stay reachable from every page. -->
-        <a href="/support" class="hover:text-[color:var(--color-graphite)]">Support</a>
-        {SHOW_BROKERS && (
-          <a href="/brokers" class="hover:text-[color:var(--color-graphite)]">Broker Network</a>
-        )}
-        <a href="/marshal" class="hover:text-[color:var(--color-graphite)]">Marshal</a>
-        <a href="/walkthrough" class="hover:text-[color:var(--color-graphite)]">Walkthrough</a>
-        <a href="/training" class="inline-flex min-h-11 items-center hover:text-[color:var(--color-graphite)]">Training</a>
-        <a href="/install" class="hover:text-[color:var(--color-graphite)]">Install guide</a>
-        <a href="/digital-waste-tracking" class="hover:text-[color:var(--color-graphite)]">Digital Waste Tracking</a>
-        <a href="/scotland-dwt" class="hover:text-[color:var(--color-graphite)]">Scotland DWT</a>
-        <a href="/security" class="hover:text-[color:var(--color-graphite)]">Security</a>
-        <a href="/terms-of-service" class="hover:text-[color:var(--color-graphite)]">Terms</a>
-        <a href="/privacy" class="hover:text-[color:var(--color-graphite)]">Privacy</a>
-        <a href="/cookies" class="hover:text-[color:var(--color-graphite)]">Cookies</a>
-        {SHOW_CONTACT && (
-          <a href="mailto:contact@fleetlix.com" class="hover:text-[color:var(--color-graphite)]">contact@fleetlix.com</a>
-        )}
-      </div>
+<footer>
+  <div class="footer-inner">
+    <nav aria-label="Footer">
+      <a href="/" aria-label="Fleetlix home">
+        <img width="160" height="18" src="/fleetlix-logo-reversed.svg" alt="Fleetlix" />
+      </a>
+      {groups.map(({ heading, links }) => (
+        <div>
+          <h2>{heading}</h2>
+          {links.map(([label, href]) => (
+            <a href={href}>{label}</a>
+          ))}
+        </div>
+      ))}
+    </nav>
+    <div class="registration">
+      <span>&copy; {new Date().getFullYear()} FLEETLIX LTD</span>
+      <p>
+        Registered in England and Wales, company no. 17331348 · Registered office: 66 Paul Street,
+        London EC2A 4NA · Registered with the Information Commissioner&rsquo;s Office, reference{" "}
+        <a
+          href="https://ico.org.uk/ESDWebPages/Entry/ZC207602"
+          class="underline underline-offset-2"
+          rel="noopener"
+          target="_blank"
+        >
+          ZC207602
+        </a>
+      </p>
     </div>
-    <p class="mt-6 text-xs leading-relaxed opacity-60">
-      Registered in England and Wales, company no. 17331348 · Registered office: 66 Paul Street, London EC2A 4NA · Registered with the Information Commissioner&rsquo;s Office, reference <a href="https://ico.org.uk/ESDWebPages/Entry/ZC207602" class="underline underline-offset-2 hover:text-[color:var(--color-graphite)]" rel="noopener" target="_blank">ZC207602</a>
-    </p>
   </div>
 </footer>
+
+<style>
+  footer {
+    background: var(--night);
+    color: white;
+    border-top: 1px solid #ffffff26;
+  }
+  .footer-inner {
+    width: var(--page-width);
+    margin: auto;
+  }
+  nav,
+  .registration {
+    display: grid;
+    grid-template-columns: 1.5fr 1.25fr 1fr 1fr;
+    align-items: start;
+    gap: 24px;
+  }
+  nav {
+    padding: clamp(36px, 5vw, 80px) 0;
+    font-size: 14px;
+  }
+  nav a {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    min-height: 44px;
+  }
+  h2 {
+    color: var(--signal);
+    font: 600 12px/44px var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    margin-bottom: 6px;
+  }
+  a:hover,
+  a:focus-visible {
+    color: var(--signal);
+  }
+  .registration {
+    padding: 24px 0 40px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #ffffffb8;
+    border-top: 1px solid #ffffff26;
+  }
+  p {
+    grid-column: 2 / -1;
+  }
+  @media (max-width: 900px) {
+    nav {
+      grid-template-columns: 1.3fr 1fr 1fr;
+    }
+    nav > a {
+      grid-column: 1 / -1;
+    }
+    .registration {
+      display: block;
+    }
+    p {
+      margin-top: 12px;
+    }
+  }
+  @media (max-width: 600px) {
+    nav {
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 12px;
+    }
+    nav div:last-child {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 16px;
+    }
+    nav div:last-child h2 {
+      width: 100%;
+    }
+  }
+</style>

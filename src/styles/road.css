@@ -1,35 +1,14 @@
-@font-face {
-  font-family: "Newsreader Variable";
-  src: url("/fonts/newsreader/newsreader-latin-wght-normal.woff2")
-    format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Newsreader Variable";
-  src: url("/fonts/newsreader/newsreader-latin-wght-italic.woff2")
-    format("woff2");
-  font-weight: 200 800;
-  font-style: italic;
-  font-display: swap;
-}
-
-/* The homepage and film headers scroll with the page. */
-html:has(.concept) {
+/* The homepage header scrolls with the hero. */
+html:has(.opening) {
   scroll-padding-top: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  html:has(.concept) {
+  html:has(.opening) {
     scroll-behavior: auto;
   }
 }
 .concept {
-  --ink: #111518;
-  --night: #121419;
-  --signal: #ff982e;
   --pad: max(6%, (100% - 1480px)/2);
-  --serif: "Newsreader Variable", Georgia, serif;
   --bg: var(--night);
   --fg: white;
   --btn: var(--signal);
@@ -44,23 +23,11 @@ html:has(.concept) {
   position: relative;
   overflow: clip;
 }
-.opening header,
-.opening nav,
 .buttons {
   display: flex;
   align-items: center;
 }
-.opening header {
-  height: 98px;
-  position: relative;
-  z-index: 4;
-  justify-content: space-between;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-}
-.opening nav {
-  gap: clamp(18px, 3vw, 54px);
-}
-.opening :is(a, button),
+.cinema :is(a, button),
 .story a {
   display: inline-flex;
   min-height: 44px;
@@ -71,13 +38,6 @@ html:has(.concept) {
   font-weight: 550;
   transition: 0.28s;
 }
-.opening nav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 6px;
-}
-.opening button.menu {
-  display: none;
-}
 .concept .action {
   background: var(--btn);
   color: var(--btnText);
@@ -86,11 +46,6 @@ html:has(.concept) {
   border-radius: var(--radius);
   height: 54px;
   font-weight: 650;
-}
-.opening header .action {
-  height: 46px;
-  padding: 0 21px;
-  gap: 15px;
 }
 .action:hover {
   transform: translateY(-3px);
@@ -136,11 +91,12 @@ html:has(.concept) {
   gap: 28px;
   margin-top: 36px;
 }
-.road {
-  --color-graphite: var(--night);
-}
 html:has(.road dialog[open]) {
   overflow-y: hidden;
+}
+/* Keep the motion control in the first desktop viewport while the banner is up. */
+.sc-ribbon:not([hidden]) + .road {
+  --ribbon-height: 45px;
 }
 .road .opening {
   isolation: isolate;
@@ -160,7 +116,7 @@ html:has(.road dialog[open]) {
 .cinema {
   display: grid;
   align-items: center;
-  min-height: max(545px, calc(100svh - 98px));
+  min-height: max(545px, calc(100svh - 98px - var(--ribbon-height, 0px)));
   padding: 4.5vw 0 7vw;
 }
 .landscape,
@@ -206,9 +162,9 @@ html:has(.road dialog[open]) {
 .motion-toggle.paused .pause {
   display: none;
 }
-@media (min-width: 761px) and (max-width: 1000px) {
+@media (min-width: 761px) and (max-width: 1100px) {
   .cinema {
-    min-height: max(555px, calc(100svh - 78px));
+    min-height: max(555px, calc(100svh - 78px - var(--ribbon-height, 0px)));
   }
   .cinema .buttons {
     gap: 12px;
@@ -284,48 +240,9 @@ html:has(.road dialog[open]) {
     transform: translateY(25px);
   }
 }
-@media (max-width: 1000px) {
-  .opening header {
-    height: 78px;
-  }
-  .opening header > a:first-child img {
-    width: 130px;
-  }
-  .opening button.menu {
-    display: flex;
-    width: 44px;
-    margin-right: -8px;
-    margin-left: 10px;
-  }
-  .opening header .action {
-    margin-left: auto;
-  }
-  .opening nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    padding: 18px;
-    background: var(--bg);
-    box-shadow: 0 14px 30px #0002;
-  }
-  .opening nav.open {
-    display: grid;
-    gap: 3px;
-  }
-}
 @media (max-width: 760px) {
   .concept {
     --pad: 5%;
-  }
-  .opening header > a:first-child img {
-    width: 109px;
-  }
-  .opening header .action {
-    font-size: 13px;
-    gap: 9px;
-    padding: 0 14px;
   }
   .opening h1 {
     font-size: 14vw;
@@ -336,7 +253,7 @@ html:has(.road dialog[open]) {
   }
   .cinema {
     padding: 36px 0 0;
-    min-height: calc(100svh - 78px);
+    min-height: calc(100svh - 78px - var(--ribbon-height, 0px));
     display: flex;
     flex-direction: column;
     align-items: start;
@@ -469,7 +386,11 @@ html:has(.road dialog[open]) {
       animation-timing-function: linear;
       animation-fill-mode: both;
     }
-    .road .opening {
+    /* Keep the motion control in the first desktop viewport while the banner is up. */
+.sc-ribbon:not([hidden]) + .road {
+  --ribbon-height: 45px;
+}
+.road .opening {
       view-timeline: --road-opening block;
     }
     .road .opening:not(:has(.motion-toggle.paused)) .landscape {
