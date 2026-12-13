@@ -1,3 +1,36 @@
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/anton/anton-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader Variable";
+  src: url("/fonts/newsreader/newsreader-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader Variable";
+  src: url("/fonts/newsreader/newsreader-latin-wght-italic.woff2")
+    format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* The concept headers scroll with the page. */
+html:has(.concept) {
+  scroll-padding-top: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.concept) {
+    scroll-behavior: auto;
+  }
+}
 .concept {
   --pad: max(6%, (100% - 1480px)/2);
   --serif: "Newsreader Variable", Georgia, serif;
@@ -86,7 +119,7 @@
   z-index: 1;
 }
 .kicker,
-.concept small,
+:is(.opening, .story) small,
 .strap {
   font: 600 12px/1.5 var(--font-mono);
   text-transform: uppercase;
@@ -122,6 +155,9 @@
   gap: 28px;
   margin-top: 36px;
 }
+.road {
+  --color-graphite: var(--night);
+}
 .road .opening {
   isolation: isolate;
 }
@@ -155,12 +191,12 @@
 .concept [hidden] {
   display: none;
 }
-.road em {
+.cinema em {
   color: var(--btn);
   font: italic 420 1.08em/0.95 var(--serif);
   letter-spacing: -0.06em;
 }
-.road p {
+.cinema p {
   color: #ffffffd9;
 }
 .watch:before {
@@ -246,6 +282,9 @@
   text-transform: capitalize;
 }
 .dispatch {
+  --color-graphite: var(--forest);
+  --color-offwhite: var(--mint);
+  --color-mist: var(--land);
   --fg: var(--forest);
   --bg: var(--mint);
   --btn: var(--forest);
@@ -263,7 +302,7 @@
 .dispatch h1 {
   font-size: clamp(64px, 6.7vw, 120px);
 }
-.dispatch em {
+.dispatchHero em {
   color: var(--cobalt);
   font-style: normal;
 }
@@ -312,31 +351,23 @@
   background: white;
   box-shadow: 0 2px 6px #0001;
 }
-.dispatch .story {
-  background: white;
-  color: var(--forest);
-}
-.dispatch .chapters article,
 .journal .chapters article {
   display: flex;
   gap: 7%;
   align-items: center;
 }
-.dispatch .chapters,
 .journal .chapters {
   grid-template-columns: 1fr;
 }
-.dispatch .chapters img,
 .journal .chapters img {
   width: 44%;
-  border-radius: 20px;
   margin: 0;
 }
-.dispatch .chapters article:nth-child(even),
 .journal .chapters article:nth-child(odd) {
   flex-direction: row-reverse;
 }
 .works {
+  --color-graphite: var(--ink);
   --bg: var(--orange);
   --fg: var(--ink);
   --btn: var(--ink);
@@ -352,14 +383,14 @@
   justify-content: space-between;
   margin: 26px 0 18px;
 }
-.works :is(h1, h2, h3) {
+.works :is(h1, h2, .chapters h3) {
   font-family: Anton, sans-serif;
   font-weight: 400;
   letter-spacing: -0.035em;
   text-transform: uppercase;
 }
 .works h1 {
-  font-size: 17.1vw;
+  font-size: 18.1vw;
   line-height: 1.08;
   margin: 0 0 2vw;
   white-space: nowrap;
@@ -408,19 +439,21 @@
 }
 .works .chapters img {
   filter: grayscale(1);
-  transition: 0.6s;
 }
 .works .chapters article:hover img {
   filter: none;
 }
 .journal {
+  --color-graphite: var(--wine);
+  --color-offwhite: var(--paper);
+  --color-mist: color-mix(in srgb, var(--wine) 17%, var(--paper));
   --bg: var(--paper);
   --fg: var(--wine);
   --btn: var(--wine);
   --btnText: white;
   --radius: 3px;
 }
-.journal :is(h1, h2, h3) {
+.journal :is(h1, h2, .chapters h3) {
   font-family: var(--serif);
   font-weight: 390;
   letter-spacing: -0.055em;
@@ -479,9 +512,6 @@
   color: var(--paper);
   --btn: var(--paper);
   --btnText: var(--wine);
-}
-.journal .chapters img {
-  border-radius: 0;
 }
 .journal .chapters h3 {
   font-size: 4vw;
@@ -610,7 +640,7 @@
   .cinema article > img {
     left: 0;
     top: auto;
-    height: 56%;
+    height: min(54%, calc(100% - 360px));
     object-position: 60% center;
     mask-image: linear-gradient(transparent, black 32%);
     transform-origin: center bottom;
@@ -628,7 +658,7 @@
     font-size: 13.2vw;
   }
   .kicker,
-  .concept small,
+  :is(.opening, .story) small,
   .strap {
     font-size: 10px;
     letter-spacing: 0.06em;
@@ -708,7 +738,7 @@
     margin: 0 3% 4%;
   }
   .works h1 {
-    font-size: 16.7vw;
+    font-size: 17.7vw;
   }
   .strap {
     font-size: 9px;
@@ -750,17 +780,99 @@
 .story :is(h2, h3) {
   color: inherit;
 }
-.concept :is(#pricing, #faq) {
+
+/* Retain the existing plan, compliance and enquiry components, inheriting
+   each page's palette only within the concept routes. */
+.concept :is(#pricing, #brokers, #faq, #marshal) {
+  background: var(--color-offwhite);
   color: var(--color-slate);
 }
-.works h1 {
-  font-size: 18.1vw;
+.concept :is(#pricing, #brokers, #faq) p.text-xs,
+.concept #faq .faq-icon {
+  color: var(--color-graphite);
 }
-@media (max-width: 760px) {
-  .works h1 {
-    font-size: 17.7vw;
+.dispatch :is(#pricing, #brokers, #faq) p.text-xs,
+.dispatch #faq .faq-icon {
+  color: var(--cobalt);
+}
+.concept :is(#compliance, #product-tour) .aurora {
+  display: none;
+}
+.concept #compliance .text-gradient {
+  color: var(--color-amber);
+  -webkit-text-fill-color: currentColor;
+  background: none;
+  animation: none;
+}
+.works
+  :is(#pricing, #brokers, #faq)
+  :is(article, fieldset div, label, a, .faq-icon) {
+  border-radius: 0;
+}
+.journal :is(#pricing, #brokers, #faq, #compliance, #register-interest) h2 {
+  font-size: clamp(2.4rem, 4vw, 4rem);
+  line-height: 1.03;
+}
+@media (min-width: 761px) {
+  .works .chapters {
+    display: block;
   }
-  .cinema article > img {
-    height: min(54%, calc(100% - 360px));
+  .works .chapters article {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 4vw;
+    align-items: center;
+    padding-block: 2.5vw;
+    border-top: 1px solid #fff4;
+  }
+  .works .chapters article > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 3vw;
+    align-items: center;
+  }
+  .works .chapters small {
+    color: var(--orange);
+    grid-column: 1 / -1;
+  }
+  .works .chapters h3 {
+    font-size: 4.1vw;
+    line-height: 1.1;
+  }
+  .works .chapters img {
+    aspect-ratio: 2.2;
+    margin: 0;
+  }
+  .journal .chapters {
+    gap: 6vw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .controls button[aria-pressed="true"] {
+    position: relative;
+  }
+  .controls button[aria-pressed="true"]::before {
+    content: "";
+    position: absolute;
+    inset: -2px 0 auto;
+    height: 2px;
+    background: var(--btn);
+    animation: uncover 0.65s ease-out;
+  }
+  .controls button[aria-pressed="true"]:not(:hover) {
+    border-color: #fff5;
+  }
+  .story .chapters img {
+    transition:
+      filter 0.6s,
+      clip-path 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @media (scripting: enabled) {
+    .story .chapters article:not(.is-visible) img {
+      clip-path: inset(0 0 14%);
+    }
+    .story .chapters article.is-visible img {
+      clip-path: inset(0);
+    }
   }
 }

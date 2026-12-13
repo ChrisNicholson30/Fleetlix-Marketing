@@ -5,15 +5,16 @@ import Faq from "../../components/Faq.astro";
 import InterestForm from "../../components/InterestForm";
 import SiteFooter from "../../components/SiteFooter.astro";
 import Dispatch from "../../components/designs/Dispatch.astro";
-import { SHOW_PRICING } from "../../config/featureFlags";
+import ProductShowcase from "../../components/ProductShowcase.astro";
+import DwtsTimeline from "../../components/DwtsTimeline.astro";
+import BrokerNetwork from "../../components/BrokerNetwork.astro";
+import MarshalCallout from "../../components/MarshalCallout.astro";
+import { SHOW_BROKERS, SHOW_PRICING } from "../../config/featureFlags";
 import { Image } from "astro:assets";
 import front from "../../assets/hero/front.png";
 import road from "../../assets/hero/road.png";
 import wheel from "../../assets/hero/wheel.png";
 import aerial from "../../assets/hero/aerial.png";
-import "@fontsource/anton/latin-400.css";
-import "@fontsource-variable/newsreader/wght.css";
-import "@fontsource-variable/newsreader/wght-italic.css";
 import "../../styles/designs.css";
 
 export function getStaticPaths() {
@@ -22,17 +23,23 @@ export function getStaticPaths() {
   }));
 }
 const { design } = Astro.params;
+const storyTitle =
+  design === "road"
+    ? "One job. Three teams."
+    : design === "works"
+      ? "On the tools."
+      : "The people behind each run.";
 const dark = design === "road";
 const cta = SHOW_PRICING ? "#pricing" : "#register-interest";
 const label = SHOW_PRICING ? "View plans" : "Register interest";
 const scenes = [
   {
-    name: "Haulage",
+    name: "Fleet",
     pic: front,
     alt: "Lorry crossing the Highlands at dusk",
     title: "Your fleet.",
     accent: "In motion.",
-    body: "Run dispatch, driver checks and waste paperwork in one app built for UK haulage, skip hire and waste teams.",
+    body: "Plan runs, log driver checks and generate Waste Transfer Notes in one app for UK skip hire and waste teams.",
   },
   {
     name: "Skip hire",
@@ -56,18 +63,21 @@ const roles = [
     name: "Dispatch",
     title: "Plan the runs",
     image: "/Hero.avif",
+    alt: "A skip lorry in the yard at dawn",
     text: "Assign jobs to vehicles and send the day’s runs to drivers. When a collection changes, update the job once and the driver sees the new plan.",
   },
   {
     name: "Drivers",
     title: "Check the vehicle",
     image: "/Other1.avif",
+    alt: "A driver checking a phone in the yard",
     text: "Record walk-around checks and photograph defects before leaving the yard. Work offline when signal drops and sync when it returns.",
   },
   {
     name: "Office",
     title: "Close the job",
     image: "/Other2.avif",
+    alt: "A phone and a job sheet on a desk",
     text: "Collect a signature at the drop, then create the Waste Transfer Note from the job record. The office can find it without chasing the driver.",
   },
 ];
@@ -87,7 +97,7 @@ const roles = [
         </a>
         <nav id="links">
           <a href="#product">Platform</a>
-          <a href="/digital-waste-tracking">Waste tracking</a>
+          <a href="#compliance">Waste tracking</a>
           {SHOW_PRICING && <a href="#pricing">Pricing</a>}
           <a href="/support">Support</a>
         </nav>
@@ -117,7 +127,7 @@ const roles = [
         </button>
       </header>
       {dark && (
-        <section class="cinema" data-deck aria-label="Industries">
+        <section class="cinema" data-deck data-swipe aria-label="Industries">
           <div aria-live="polite">
             {scenes.map((item, i) => (
               <article hidden={i !== 0}>
@@ -126,8 +136,8 @@ const roles = [
                   alt={item.alt}
                   widths={[800, 1280, 1920]}
                   sizes="100vw"
-                  loading={i ? "lazy" : "eager"}
-                  fetchpriority={i ? "auto" : "high"}
+                  loading="eager"
+                  fetchpriority={i ? "low" : "high"}
                 />
                 <div class="intro">
                   <div class="kicker">UK fleet operations software</div>
@@ -177,8 +187,8 @@ const roles = [
               every <em>job.</em>
             </h1>
             <p>
-              Plan the runs, send jobs to drivers and follow each load from
-              collection to signed Waste Transfer Note.
+              Plan skip collections, send jobs to drivers and follow each load
+              from the yard to the signed Waste Transfer Note.
             </p>
             <div class="buttons">
               <a href="/walkthrough" class="action">
@@ -205,7 +215,7 @@ const roles = [
         <section class="poster">
           <div class="strap">
             <span>UK fleet software</span>
-            <span>Skip hire / Waste / Haulage</span>
+            <span>Skip hire / Waste / Transport</span>
           </div>
           <h1>
             Run the yard<span>.</span>
@@ -237,9 +247,9 @@ const roles = [
         </section>
       )}
       {design === "journal" && (
-        <section class="spread" data-deck>
+        <section class="spread" data-deck data-swipe>
           <div class="intro">
-            <div class="kicker">Software for UK waste & haulage</div>
+            <div class="kicker">UK waste & skip hire software</div>
             <h1>
               A day in
               <br />
@@ -270,7 +280,7 @@ const roles = [
                 <article hidden={i !== 0}>
                   <img
                     src={r.image}
-                    alt={r.title}
+                    alt={r.alt}
                     loading={i ? "lazy" : "eager"}
                   />
                   <div>
@@ -291,48 +301,48 @@ const roles = [
         </section>
       )}
     </div>
-    <section class="story" id="product">
-      <div class="kicker">The platform</div>
-      <h2>
-        {
-          {
-            road: "One job. Three teams.",
-            dispatch: "From booking to sign-off",
-            works: "On the tools.",
-            journal: "The people behind each run.",
-          }[design!]
-        }
-      </h2>
-      <div class="chapters">
-        {roles.map((r, i) => (
-          <article>
-            <img loading="lazy" src={r.image} alt="" />
-            <div>
-              <small>
-                0{i + 1} / {r.name}
-              </small>
-              <h3>{r.title}</h3>
-              <p>{r.text}</p>
-            </div>
-          </article>
-        ))}
+    {design === "dispatch" ? (
+      <div id="product">
+        <ProductShowcase />
       </div>
-      <a class="action" href="/digital-waste-tracking">
-        Explore Digital Waste Tracking{" "}
-        <svg
-          width="17"
-          height="17"
-          viewBox="0 0 20 20"
-          stroke="currentColor"
-          stroke-width="2"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M4 16 16 4M4 4H16V16" />
-        </svg>
-      </a>
-    </section>
+    ) : (
+      <section class="story" id="product">
+        <div class="kicker">The platform</div>
+        <h2>{storyTitle}</h2>
+        <div class="chapters">
+          {roles.map((r, i) => (
+            <article>
+              <img loading="lazy" src={r.image} alt="" />
+              <div>
+                <small>
+                  0{i + 1} / {r.name}
+                </small>
+                <h3>{r.title}</h3>
+                <p>{r.text}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <a class="action" href="/digital-waste-tracking">
+          Explore Digital Waste Tracking{" "}
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M4 16 16 4M4 4H16V16" />
+          </svg>
+        </a>
+      </section>
+    )}
+    <DwtsTimeline />
     {SHOW_PRICING && <PricingSection />}
+    {SHOW_BROKERS && <BrokerNetwork />}
+    <MarshalCallout />
     <Faq />
     <InterestForm client:visible />
     <nav class="compare" aria-label="Compare homepage designs">
