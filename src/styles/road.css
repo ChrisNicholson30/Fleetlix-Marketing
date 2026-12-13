@@ -27,7 +27,7 @@ html:has(.opening) {
   display: flex;
   align-items: center;
 }
-.cinema :is(a, button),
+.cinema a,
 .story a {
   display: inline-flex;
   min-height: 44px;
@@ -94,7 +94,7 @@ html:has(.opening) {
 html:has(.road dialog[open]) {
   overflow-y: hidden;
 }
-/* Keep the motion control in the first desktop viewport while the banner is up. */
+/* Allow room for the campaign banner above the hero. */
 .sc-ribbon:not([hidden]) + .road {
   --ribbon-height: 45px;
 }
@@ -144,23 +144,6 @@ html:has(.road dialog[open]) {
 }
 .cinema .intro {
   width: fit-content;
-}
-.cinema .motion-toggle {
-  position: absolute;
-  right: var(--pad);
-  bottom: 4%;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid #ffffff57;
-  background: #080e1766;
-}
-.cinema .motion-toggle:hover {
-  background: #080e17bb;
-}
-.motion-toggle:not(.paused) .play,
-.motion-toggle.paused .pause {
-  display: none;
 }
 @media (min-width: 761px) and (max-width: 1100px) {
   .cinema {
@@ -287,9 +270,6 @@ html:has(.road dialog[open]) {
       #070c16b3
     );
   }
-  .cinema .motion-toggle {
-    bottom: 16px;
-  }
   .cinema .buttons .action {
     padding: 0 13px;
     gap: 6px;
@@ -386,14 +366,10 @@ html:has(.road dialog[open]) {
       animation-timing-function: linear;
       animation-fill-mode: both;
     }
-    /* Keep the motion control in the first desktop viewport while the banner is up. */
-.sc-ribbon:not([hidden]) + .road {
-  --ribbon-height: 45px;
-}
-.road .opening {
+    .road .opening {
       view-timeline: --road-opening block;
     }
-    .road .opening:not(:has(.motion-toggle.paused)) .landscape {
+    .road .opening .landscape {
       animation-name: road-recede;
       animation-timeline: --road-opening;
       animation-range: exit 0% exit 100%;

@@ -4,13 +4,11 @@
 export function animateRoad(scene: HTMLElement) {
   const canvas = scene.querySelector("canvas")!;
   const context = canvas.getContext("2d");
-  const toggle = document.querySelector<HTMLButtonElement>(".motion-toggle")!;
   const picture = scene.querySelector("img")!;
   if (!context) return;
   const ctx = context;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  let paused = false,
-    visible = false,
+  let visible = false,
     frame = 0,
     clock = 0,
     last = 0;
@@ -117,19 +115,12 @@ export function animateRoad(scene: HTMLElement) {
   }
   function sync() {
     cancelAnimationFrame(frame);
-    toggle.hidden = reduce.matches;
     if (reduce.matches) ctx.clearRect(0, 0, 900, 450);
-    if (visible && !paused && !reduce.matches && !document.hidden) {
+    if (visible && !reduce.matches && !document.hidden) {
       last = performance.now();
       frame = requestAnimationFrame(draw);
     }
   }
-  toggle.addEventListener("click", () => {
-    paused = !paused;
-    toggle.classList.toggle("paused", paused);
-    toggle.setAttribute("aria-label", paused ? "Play scene" : "Pause scene");
-    sync();
-  });
   new ResizeObserver(resize).observe(scene);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
