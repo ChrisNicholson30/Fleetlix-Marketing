@@ -18,3 +18,9 @@
 # so it resolves rather than 404s.
 /marshall           /marshal             301
 /marshall/          /marshal             301
+
+# Retired homepage studies and their shared preview links.
+/designs/road/walkthrough   /walkthrough   301
+/designs/road/walkthrough/  /walkthrough   301
+/designs                    /              301
+/designs/*                  /              301

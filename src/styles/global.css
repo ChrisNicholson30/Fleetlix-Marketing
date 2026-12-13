@@ -931,19 +931,3 @@
     transform: scaleX(var(--seg, 0));
   }
 }
-
-/* Colour palettes for the four homepage studies. */
-.concept {
-  --ink: #111518;
-  --signal: #ff982e;
-  --night: #121419;
-  --forest: #073e35;
-  --mint: #edf8f1;
-  --land: #d7e9df;
-  --water: #92cef6;
-  --maptext: #527568;
-  --cobalt: #244df5;
-  --orange: #ff561c;
-  --paper: #f5efe2;
-  --wine: #702e24;
-}

@@ -1,11 +1,4 @@
 @font-face {
-  font-family: "Anton";
-  src: url("/fonts/anton/anton-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Newsreader Variable";
   src: url("/fonts/newsreader/newsreader-latin-wght-normal.woff2")
     format("woff2");
@@ -22,7 +15,7 @@
   font-display: swap;
 }
 
-/* The concept headers scroll with the page. */
+/* The homepage and film headers scroll with the page. */
 html:has(.concept) {
   scroll-padding-top: 0;
 }
@@ -32,6 +25,9 @@ html:has(.concept) {
   }
 }
 .concept {
+  --ink: #111518;
+  --night: #121419;
+  --signal: #ff982e;
   --pad: max(6%, (100% - 1480px)/2);
   --serif: "Newsreader Variable", Georgia, serif;
   --bg: var(--night);
@@ -50,13 +46,7 @@ html:has(.concept) {
 }
 .opening header,
 .opening nav,
-.buttons,
-.arrows,
-.compare,
-.strap,
-.boardTitle,
-.switches,
-.stack + div {
+.buttons {
   display: flex;
   align-items: center;
 }
@@ -71,7 +61,6 @@ html:has(.concept) {
   gap: clamp(18px, 3vw, 54px);
 }
 .opening :is(a, button),
-.compare a,
 .story a {
   display: inline-flex;
   min-height: 44px;
@@ -82,9 +71,7 @@ html:has(.concept) {
   font-weight: 550;
   transition: 0.28s;
 }
-.opening nav a:hover,
-.compare a:hover,
-.compare [aria-current] {
+.opening nav a:hover {
   text-decoration: underline;
   text-underline-offset: 6px;
 }
@@ -105,10 +92,6 @@ html:has(.concept) {
   padding: 0 21px;
   gap: 15px;
 }
-.action span,
-.arrows button {
-  font: 22px Arial;
-}
 .action:hover {
   transform: translateY(-3px);
   box-shadow: 0 7px 20px #0002;
@@ -118,8 +101,7 @@ html:has(.concept) {
   z-index: 1;
 }
 .kicker,
-:is(.opening, .story) small,
-.strap {
+:is(.opening, .story) small {
   font: 600 12px/1.5 var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.11em;
@@ -254,21 +236,6 @@ html:has(.road dialog[open]) {
   border-left: 9px solid;
   margin-right: 6px;
 }
-.arrows {
-  margin-left: auto;
-  gap: 10px;
-}
-.arrows button {
-  border: 1px solid;
-  border-radius: 50%;
-  width: 48px;
-  height: 48px;
-  font-size: 23px;
-}
-.arrows button:hover {
-  background: var(--fg);
-  color: var(--bg);
-}
 .story {
   padding-block: 110px;
   background: var(--color-offwhite);
@@ -299,248 +266,6 @@ html:has(.road dialog[open]) {
 .chapters p {
   font-size: 17px;
 }
-.compare {
-  justify-content: center;
-  gap: 3vw;
-  flex-wrap: wrap;
-  padding: 30px 0;
-  text-transform: capitalize;
-}
-.dispatch {
-  --color-graphite: var(--forest);
-  --color-offwhite: var(--mint);
-  --color-mist: var(--land);
-  --fg: var(--forest);
-  --bg: var(--mint);
-  --btn: var(--forest);
-  --btnText: white;
-  --radius: 10px;
-}
-.dispatchHero,
-.spread {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5%;
-  align-items: center;
-  padding: clamp(80px, 8vw, 155px) 0;
-}
-.dispatch h1 {
-  font-size: clamp(64px, 6.7vw, 120px);
-}
-.dispatchHero em {
-  color: var(--cobalt);
-  font-style: normal;
-}
-.board {
-  background: white;
-  border: 1px solid var(--land);
-  border-radius: 24px;
-  box-shadow: 0 26px 65px -25px #174e4040;
-  overflow: hidden;
-  animation: rise 0.9s both;
-}
-.boardTitle,
-.stop {
-  padding: 20px 6%;
-  justify-content: space-between;
-  font-size: 18px;
-}
-.board svg {
-  width: 100%;
-  color: var(--cobalt);
-}
-.route {
-  stroke-dasharray: 1;
-  animation: draw 2.2s ease both;
-}
-.van {
-  offset-rotate: 0deg;
-  offset-distance: 65%;
-  animation: deliver 2.2s ease both;
-}
-.stop small {
-  margin-right: 12px;
-  color: var(--cobalt);
-}
-.switches {
-  margin: 0 5% 5%;
-  padding: 4px;
-  background: var(--mint);
-  border-radius: 10px;
-}
-.switches button {
-  flex: 1;
-  border-radius: 8px;
-}
-.switches [aria-pressed="true"] {
-  background: white;
-  box-shadow: 0 2px 6px #0001;
-}
-.journal .chapters article {
-  display: flex;
-  gap: 7%;
-  align-items: center;
-}
-.journal .chapters {
-  grid-template-columns: 1fr;
-}
-.journal .chapters img {
-  width: 44%;
-  margin: 0;
-}
-.journal .chapters article:nth-child(odd) {
-  flex-direction: row-reverse;
-}
-.works {
-  --color-graphite: var(--ink);
-  --bg: var(--orange);
-  --fg: var(--ink);
-  --btn: var(--ink);
-  --btnText: white;
-  --radius: 0px;
-  --pad: 4%;
-}
-.works header,
-.strap {
-  border-color: currentColor;
-}
-.strap {
-  justify-content: space-between;
-  margin: 26px 0 18px;
-}
-.works :is(h1, h2, .chapters h3) {
-  font-family: Anton, sans-serif;
-  font-weight: 400;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-}
-.works h1 {
-  font-size: 18.1vw;
-  line-height: 1.08;
-  margin: 0 0 2vw;
-  white-space: nowrap;
-  animation: stamp 0.75s both;
-}
-.works h1 span {
-  color: white;
-}
-.wide {
-  display: grid;
-  grid-template-columns: 1.8fr 1fr;
-  background: var(--ink);
-  color: white;
-  margin-bottom: 4vw;
-}
-.wide img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-  filter: grayscale(1);
-  animation: uncover 1s both;
-}
-.wide > div {
-  padding: 4vw;
-  align-self: center;
-}
-.wide h2 {
-  font-size: 4vw;
-  line-height: 1.05;
-}
-.wide p {
-  margin: 26px 0;
-}
-.wide .action,
-.works .story .action {
-  background: var(--orange);
-  color: var(--ink);
-}
-.works .story {
-  background: var(--ink);
-  color: white;
-}
-.works .story h2 {
-  font-size: 9vw;
-}
-.works .chapters img {
-  filter: grayscale(1);
-}
-.works .chapters article:hover img {
-  filter: none;
-}
-.journal {
-  --color-graphite: var(--wine);
-  --color-offwhite: var(--paper);
-  --color-mist: color-mix(in srgb, var(--wine) 17%, var(--paper));
-  --bg: var(--paper);
-  --fg: var(--wine);
-  --btn: var(--wine);
-  --btnText: white;
-  --radius: 3px;
-}
-.journal :is(h1, h2, .chapters h3) {
-  font-family: var(--serif);
-  font-weight: 390;
-  letter-spacing: -0.055em;
-}
-.journal h1 {
-  font-size: clamp(80px, 9vw, 165px);
-  line-height: 0.92;
-  margin: 44px 0 24px;
-}
-.journal .intro .action {
-  margin-top: 32px;
-}
-.spread {
-  padding-inline: 3%;
-  padding-block: 7vw;
-}
-.stack {
-  position: relative;
-  isolation: isolate;
-}
-.stack:before,
-.stack:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: white;
-  transform: rotate(6deg);
-  box-shadow: 0 6px 24px #41240b1c;
-  z-index: -1;
-}
-.stack:after {
-  transform: rotate(-5deg);
-  background: var(--wine);
-}
-.stack article {
-  background: white;
-  padding: 4%;
-  transform: rotate(1deg);
-  animation: turn 0.8s both;
-}
-.stack img {
-  aspect-ratio: 1.12;
-  width: 100%;
-  object-fit: cover;
-}
-.stack article div {
-  font: italic 21px var(--serif);
-  padding-top: 5%;
-}
-.stack + div {
-  justify-content: center;
-  margin-top: 10%;
-}
-.journal .story {
-  background: var(--wine);
-  color: var(--paper);
-  --btn: var(--paper);
-  --btnText: var(--wine);
-}
-.journal .chapters h3 {
-  font-size: 4vw;
-}
 .intro > * {
   animation: rise 0.85s cubic-bezier(0.22, 0.75, 0.22, 1) both;
 }
@@ -557,39 +282,6 @@ html:has(.road dialog[open]) {
   from {
     opacity: 0;
     transform: translateY(25px);
-  }
-}
-@keyframes turn {
-  from {
-    opacity: 0;
-    transform: rotate(12deg) translate(12%, -6%);
-  }
-}
-@keyframes stamp {
-  from {
-    transform: scaleY(0.35);
-    opacity: 0;
-  }
-}
-@keyframes uncover {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes deliver {
-  from {
-    offset-distance: 0%;
   }
 }
 @media (max-width: 1000px) {
@@ -622,19 +314,6 @@ html:has(.road dialog[open]) {
     display: grid;
     gap: 3px;
   }
-  .dispatchHero .buttons {
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-  .dispatch h1 {
-    font-size: 6.8vw;
-  }
-  .switches button {
-    font-size: 12px;
-  }
-  .wide {
-    grid-template-columns: 1.3fr 1fr;
-  }
 }
 @media (max-width: 760px) {
   .concept {
@@ -648,9 +327,7 @@ html:has(.road dialog[open]) {
     gap: 9px;
     padding: 0 14px;
   }
-  .opening h1,
-  .journal h1,
-  .dispatch h1 {
+  .opening h1 {
     font-size: 14vw;
     margin: 22px 0;
   }
@@ -702,8 +379,7 @@ html:has(.road dialog[open]) {
   }
 
   .kicker,
-  :is(.opening, .story) small,
-  .strap {
+  :is(.opening, .story) small {
     font-size: 10px;
     letter-spacing: 0.06em;
   }
@@ -723,20 +399,13 @@ html:has(.road dialog[open]) {
     gap: 9px;
     height: 48px;
   }
-  .arrows button {
-    width: 44px;
-    height: 44px;
-  }
   .story {
     padding-block: 65px;
   }
   .story h2 {
     margin-bottom: 30px;
   }
-  .chapters,
-  .spread,
-  .dispatchHero,
-  .wide {
+  .chapters {
     grid-template-columns: 1fr;
     gap: 42px;
   }
@@ -749,45 +418,6 @@ html:has(.road dialog[open]) {
   .concept .chapters img {
     width: 100%;
     margin-bottom: 18px;
-  }
-  .journal .chapters h3 {
-    font-size: 34px;
-  }
-  .dispatchHero,
-  .spread {
-    padding: 55px 0;
-  }
-  .boardTitle,
-  .stop {
-    font-size: 14px;
-    padding: 15px;
-  }
-  .switches {
-    margin: 0 3% 4%;
-  }
-  .works h1 {
-    font-size: 17.7vw;
-  }
-  .strap {
-    font-size: 9px;
-  }
-  .wide {
-    gap: 0;
-    margin-bottom: 22px;
-  }
-  .wide > div {
-    padding: 28px;
-  }
-  .wide h2,
-  .works .story h2 {
-    font-size: 10vw;
-  }
-  .spread > div:last-child {
-    width: 89%;
-    margin: 10px auto;
-  }
-  .compare a {
-    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -809,8 +439,6 @@ html:has(.road dialog[open]) {
   color: inherit;
 }
 
-/* Retain the existing plan, compliance and enquiry components, inheriting
-   each page's palette only within the concept routes. */
 .concept :is(#pricing, #brokers, #faq, #marshal) {
   background: var(--color-offwhite);
   color: var(--color-slate);
@@ -819,11 +447,7 @@ html:has(.road dialog[open]) {
 .concept #faq .faq-icon {
   color: var(--color-graphite);
 }
-.dispatch :is(#pricing, #brokers, #faq) p.text-xs,
-.dispatch #faq .faq-icon {
-  color: var(--cobalt);
-}
-.concept :is(#compliance, #product-tour) .aurora {
+.concept #compliance .aurora {
   display: none;
 }
 .concept #compliance .text-gradient {
@@ -832,65 +456,6 @@ html:has(.road dialog[open]) {
   background: none;
   animation: none;
 }
-.works
-  :is(#pricing, #brokers, #faq)
-  :is(article, fieldset div, label, a, .faq-icon) {
-  border-radius: 0;
-}
-.journal :is(#pricing, #brokers, #faq, #compliance, #register-interest) h2 {
-  font-size: clamp(2.4rem, 4vw, 4rem);
-  line-height: 1.03;
-}
-@media (min-width: 761px) {
-  .works .chapters {
-    display: block;
-  }
-  .works .chapters article {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 4vw;
-    align-items: center;
-    padding-block: 2.5vw;
-    border-top: 1px solid #fff4;
-  }
-  .works .chapters article > div {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 3vw;
-    align-items: center;
-  }
-  .works .chapters small {
-    color: var(--orange);
-    grid-column: 1 / -1;
-  }
-  .works .chapters h3 {
-    font-size: 4.1vw;
-    line-height: 1.1;
-  }
-  .works .chapters img {
-    aspect-ratio: 2.2;
-    margin: 0;
-  }
-  .journal .chapters {
-    gap: 6vw;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .story .chapters:not(.demo-scenes) img {
-    transition:
-      filter 0.6s,
-      clip-path 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  @media (scripting: enabled) {
-    .story .chapters:not(.demo-scenes) article:not(.is-visible) img {
-      clip-path: inset(0 0 14%);
-    }
-    .story .chapters:not(.demo-scenes) article.is-visible img {
-      clip-path: inset(0);
-    }
-  }
-}
-
 /* Road keeps the photograph and its canvas on one moving plane.
    Browsers without view timelines still get the existing section reveals. */
 @media (prefers-reduced-motion: no-preference) {

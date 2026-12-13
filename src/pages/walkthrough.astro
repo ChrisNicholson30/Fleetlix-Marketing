@@ -1,56 +1,24 @@
 ---
-// /walkthrough — the full product recording, behind a click-to-load facade.
-//
-// The video is a plain MP4 in Supabase Storage played by a native <video>, NOT
-// an embedded player. That choice is the whole privacy story: no third-party
-// script runs on this page, so the only cross-origin thing that ever happens is
-// the media request itself — and src/scripts/walkthrough.ts doesn't make it
-// until the visitor presses play. Pressing play IS the consent, which is why
-// there is no cookie banner and what /cookies §4 says in writing.
-//
-// Two rules that keep that true:
-//   1. Never preload, prefetch or <link rel=preconnect> the video, and never
-//      start it on scroll or hover. The click is the consent; take it away and
-//      the cookie policy becomes false.
-//   2. The CSP allows exactly one media origin (see VIDEO_ORIGIN below, mirrored
-//      in public/_headers under media-src). Another host is blocked outright —
-//      intended, not a bug. Disclose in /cookies before widening it.
-//
-// The poster is a still lifted from the video's own opening title card, so the
-// facade is the frame the film-maker designed as its cover rather than an
-// abstract stand-in. Astro emits avif/webp variants of it.
-
 import Base from "../layouts/Base.astro";
-import Header from "../components/Header.astro";
-import SiteFooter from "../components/SiteFooter.astro";
-import { Image, getImage } from "astro:assets";
-import posterSource from "../assets/walkthrough-poster.jpg";
-import {
-  chapters,
-  fmtTime,
-  RUNTIME_ISO,
-  RUNTIME_LABEL,
-  UPLOADED_ISO,
-  VIDEO_URL,
-} from "../config/walkthrough";
+import { getImage } from "astro:assets";
+import cover from "../assets/road/walkthrough.jpg";
+import "../styles/road.css";
 
-// One fixed-width variant, used for the <video poster> the script sets on the
-// element it creates. The facade below uses responsive <Image> instead; this
-// only has to cover the second or two of buffering after the click, where the
-// alternative is a black box.
-const posterForVideo = await getImage({
-  src: posterSource,
-  width: 1280,
-  format: "webp",
-});
-
-// VideoObject is safe to publish now that the file is real, reachable and
-// measured — it was deliberately withheld while the recording was pending,
-// because claiming a video that isn't there is a manual-action risk.
-// `thumbnailUrl` must be an absolute URL Google can fetch, hence the Astro.site
-// join rather than the bare /_astro path.
-const thumbnailUrl = new URL(posterForVideo.src, Astro.site).toString();
-
+const poster = await getImage({ src: cover, width: 1440, format: "webp", quality: 86 });
+const chapters = [
+  { at: 0, title: "A day with Fleetlix" },
+  { at: 17, title: "Book a job" },
+  { at: 60, title: "Plan the runs" },
+  { at: 102, title: "Check the vehicle" },
+  { at: 145, title: "Weigh the load" },
+  { at: 186, title: "Review transfer notes" },
+  { at: 231, title: "Check the invoice" },
+  { at: 262, title: "Open the customer portal" },
+  { at: 289, title: "Wrap-up" },
+];
+const time = (t: number) => Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+const videoUrl = "/media/road/fleetlix-walkthrough.mp4";
+const description = "Follow a skip hire booking through dispatch, driver checks, the weighbridge, transfer notes, invoicing and the customer portal.";
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -58,12 +26,11 @@ const jsonLd = {
       "@type": "VideoObject",
       "@id": "https://fleetlix.com/walkthrough#video",
       name: "Fleetlix product walkthrough",
-      description:
-        "A full walk-through of Fleetlix for UK waste, skip-hire and haulage operators: taking a booking, planning the day, the driver's DVSA check, proof of delivery, the weighbridge, waste transfer notes, Digital Waste Tracking, invoicing and the customer portal.",
-      thumbnailUrl,
-      uploadDate: UPLOADED_ISO,
-      duration: RUNTIME_ISO,
-      contentUrl: VIDEO_URL,
+      description,
+      thumbnailUrl: new URL(poster.src, Astro.site).href,
+      uploadDate: "2026-12-13",
+      duration: "PT5M",
+      contentUrl: new URL(videoUrl, Astro.site).href,
       embedUrl: "https://fleetlix.com/walkthrough",
       publisher: { "@id": "https://fleetlix.com/#organization" },
       inLanguage: "en-GB",
@@ -80,173 +47,138 @@ const jsonLd = {
   ],
 };
 ---
-
 <Base
-  title="Fleetlix Walkthrough — See the Whole System in 10 Minutes"
-  description="A full walk-through of Fleetlix: taking a booking, dispatching a driver, capturing signatures, filing the waste transfer note, and closing the month."
+  title="Fleetlix | Five-minute walkthrough"
+  description={description}
 >
-  <Header />
-
-  <main class="bg-[color:var(--color-offwhite)]">
-    <article class="mx-auto max-w-4xl px-6 py-16 md:py-24">
-      <header>
-        <p class="text-xs font-semibold tracking-[0.18em] uppercase text-[color:var(--color-cyan)]">
-          Walkthrough · {RUNTIME_LABEL} · {chapters.length} chapters
-        </p>
-        <h1 class="mt-3 font-[family-name:var(--font-display)] font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-[color:var(--color-graphite)] text-balance">
-          See a job go from phone call to invoice
-        </h1>
-        <p class="mt-4 max-w-2xl text-lg text-[color:var(--color-slate)] leading-relaxed">
-          One recording, start to finish, on a real yard's worth of data — no
-          slides and no edits that skip the awkward bits. Jump to any section
-          using the chapter list below the player.
-        </p>
-      </header>
-
-      <!-- Facade. The 16:9 box is sized by aspect-ratio in global.css before
-           anything loads, so pressing play swaps the poster for the player
-           without shifting a pixel of the page. data-src is read by
-           src/scripts/walkthrough.ts and is the ONLY place the file is
-           requested from. -->
-      <div
-        class="wt-player mt-10 overflow-hidden rounded-2xl bg-[color:var(--color-graphite)] ring-1 ring-[color:var(--color-graphite)]/15"
-        data-player
-        data-src={VIDEO_URL}
-        data-poster={posterForVideo.src}
-      >
-        <button
-          type="button"
-          data-play
-          class="group absolute inset-0 h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[color:var(--color-cyan)]"
-          aria-label={`Play the Fleetlix walkthrough, ${RUNTIME_LABEL}`}
+  <main class="concept road tour">
+    <header>
+      <a href="/" aria-label="Fleetlix home">
+        <img src="/fleetlix-logo-reversed.svg" width="160" height="18" alt="Fleetlix" />
+      </a>
+      <a href="/#product">Back to platform</a>
+    </header>
+    <h1>Full <em>walkthrough.</em></h1>
+    <div class="theatre">
+      <div class="feature">
+        <video
+          controls
+          playsinline
+          preload="none"
+          width="1280"
+          height="720"
+          aria-label="Fleetlix full walkthrough, five minutes"
+          poster={poster.src}
+          src={videoUrl}
         >
-          <Image
-            src={posterSource}
-            alt=""
-            widths={[640, 960, 1280, 1920]}
-            sizes="(max-width: 900px) 100vw, 900px"
-            formats={["avif", "webp"]}
-            loading="eager"
-            class="absolute inset-0 h-full w-full object-cover"
-          />
-          <!-- Scrim: the title card is dark but not uniformly, and the play
-               button has to read against every part of it. -->
-          <span class="absolute inset-0 bg-[color:var(--color-graphite)]/25" aria-hidden="true"></span>
-          <span class="absolute left-1/2 top-[68%] -translate-x-1/2 -translate-y-1/2 inline-flex h-16 w-16 items-center justify-center rounded-full bg-[color:var(--color-amber)] text-[color:var(--color-graphite)] shadow-xl shadow-black/40 transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:h-20 sm:w-20">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true" class="ml-1">
-              <path d="M8 5.14v13.72L19 12z" />
-            </svg>
-          </span>
-          <span class="absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm sm:bottom-4 sm:left-4 sm:text-sm">
-            Play · {RUNTIME_LABEL}
-          </span>
-        </button>
-      </div>
-
-      <!-- Sits directly under the player, not further down, because it has to be
-           read BEFORE watching to do its job — a viewer who spots an unfinished
-           screen at 4:00 having seen no caveat concludes the product is rough,
-           not that the recording is early. Deliberately understated: a heavy
-           warning box would undercut the video it sits beneath, and the last
-           sentence is the load-bearing one — the finish is provisional, the
-           functionality isn't. "Not a mockup" earns its place because the
-           homepage tour IS a hand-drawn mock, so the distinction is real.
-           No launch date here: the CTA lower down already carries it, and one
-           date per page is one place to update. -->
-      <p class="mt-3 flex items-start gap-2.5 text-sm leading-relaxed text-[color:var(--color-slate)]">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 shrink-0 text-[color:var(--color-cyan)]">
-          <circle cx="12" cy="12" r="9" /><path d="M12 16v-5" /><path d="M12 8h.01" />
-        </svg>
-        <span>
-          <strong class="font-semibold text-[color:var(--color-graphite)]">This is an early cut.</strong>{" "}
-          It was recorded against a build still in development, so expect both
-          the recording and the interface to be more polished by launch.
-          Everything shown is real and working — not a mockup.
-        </span>
-      </p>
-
-      <!-- Chapters are seek targets AND the page's indexable content — which is
-           why each carries a description rather than a bare label. A search
-           engine can't watch the video; this is what it reads instead. -->
-      <nav class="mt-10" aria-label="Chapters">
-        <h2 class="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-graphite)]">
-          What's covered
-        </h2>
-        <ol class="mt-4 divide-y divide-[color:var(--color-mist)] overflow-hidden rounded-2xl border border-[color:var(--color-mist)] bg-white">
-          {chapters.map((c) => (
-            <li>
-              <button
-                type="button"
-                data-at={c.at}
-                class="flex w-full cursor-pointer items-start gap-4 px-4 py-4 text-left transition-colors hover:bg-[color:var(--color-offwhite)] focus-visible:bg-[color:var(--color-offwhite)] focus-visible:outline-2 focus-visible:outline-[color:var(--color-cyan)] sm:px-5"
-              >
-                <span class="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[color:var(--color-graphite)]/6 px-2 py-1 font-[family-name:var(--font-display)] text-xs font-bold tabular-nums text-[color:var(--color-graphite)]">
-                  <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true">
-                    <path d="M8 5.14v13.72L19 12z" />
-                  </svg>
-                  {fmtTime(c.at)}
-                </span>
-                <span>
-                  <span class="block font-semibold text-[color:var(--color-graphite)]">{c.label}</span>
-                  <span class="mt-1 block text-sm leading-relaxed text-[color:var(--color-slate)]">{c.blurb}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      <p class="mt-6 text-sm text-[color:var(--color-slate)]/85">
-        The video loads only when you press play — nothing is requested from
-        anywhere else before that.{" "}
-        <a href="/cookies" class="underline underline-offset-2 hover:text-[color:var(--color-graphite)]">
-          How that works
-        </a>.
-      </p>
-
-      <!-- Second route out of the page: someone who watches a 10-minute
-           walkthrough is the warmest traffic on the site, so the conversion
-           action is here rather than a link back to the homepage. -->
-      <div class="mt-14 rounded-2xl border border-[color:var(--color-mist)] bg-white p-6 md:p-8">
-        <h2 class="font-[family-name:var(--font-display)] text-2xl font-bold text-[color:var(--color-graphite)]">
-          Seen enough?
-        </h2>
-        <p class="mt-2 text-[color:var(--color-slate)]">
-          Fleetlix launches on 1 October 2026. Register your interest and you'll
-          get the launch date and nothing else.
-        </p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a
-            href="/#register-interest"
-            class="btn-sheen inline-flex items-center justify-center rounded-xl bg-[color:var(--color-amber)] px-5 py-3 text-sm font-semibold text-[color:var(--color-graphite)] ring-1 ring-[color:var(--color-amber)]/40 transition hover:brightness-105"
-          >
-            Register your interest
-          </a>
-          <a
-            href="/#pricing"
-            class="inline-flex items-center justify-center rounded-xl border border-[color:var(--color-graphite)]/25 px-5 py-3 text-sm font-semibold text-[color:var(--color-graphite)] transition hover:bg-[color:var(--color-graphite)] hover:text-white"
-          >
-            See pricing
-          </a>
-          <a
-            href="/install"
-            class="inline-flex items-center justify-center rounded-xl border border-[color:var(--color-graphite)]/25 px-5 py-3 text-sm font-semibold text-[color:var(--color-graphite)] transition hover:bg-[color:var(--color-graphite)] hover:text-white"
-          >
-            Install guide
-          </a>
+          <track kind="captions" src="/media/road/fleetlix-en.vtt" srclang="en-GB" label="English (UK)" />
+        </video>
+        <div class="credits">
+          <span>Demo data · British AI narration</span>
+          <a href={videoUrl} download>Download MP4</a>
         </div>
       </div>
-    </article>
+      <nav aria-label="Video chapters">
+        <h2>Chapters <span>05:00</span></h2>
+        {chapters.map(({ at, title }) => (
+          <button type="button" data-at={at} aria-current={at === 0 ? "step" : undefined}>
+            <span>{time(at)}</span>{title}
+          </button>
+        ))}
+      </nav>
+    </div>
   </main>
-
-  <SiteFooter />
-
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 </Base>
 
 <script>
-  // Imports a shared module, so Astro emits this as an external /_astro/*.js
-  // file under script-src 'self' — no CSP hash to drift. See
-  // src/scripts/walkthrough.ts and src/scripts/lib/env.ts.
-  import "../scripts/walkthrough.ts";
+  import { qs, qsa } from "../scripts/lib/env";
+
+  const film = qs<HTMLVideoElement>(".tour video");
+  if (film) {
+    const chapters = qsa<HTMLButtonElement>(".tour [data-at]");
+    let pendingTime = 0;
+    film.addEventListener("loadedmetadata", () => {
+      if (pendingTime) film.currentTime = pendingTime;
+      pendingTime = 0;
+    });
+    for (const chapter of chapters) {
+      chapter.addEventListener("click", () => {
+        const start = Number(chapter.dataset.at);
+        if (film.readyState) film.currentTime = start;
+        else pendingTime = start;
+        film.play().catch(() => film.focus());
+        film.scrollIntoView({ block: "nearest" });
+      });
+    }
+    film.addEventListener("timeupdate", () => {
+      const active = chapters.findLast((item) => Number(item.dataset.at) <= film.currentTime);
+      for (const item of chapters) {
+        if (item === active) item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+      }
+    });
+  }
 </script>
+
+<style>
+  .tour {
+    min-height: 100svh;
+    padding: 0 var(--pad) 5rem;
+  }
+  .tour :is(h1, h2) { color: inherit; }
+  header, .credits, h2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header, button, h2 {
+    border-bottom: 1px solid #ffffff29;
+  }
+  header { height: 88px; }
+  a { display: flex; align-items: center; min-height: 44px; font-size: 14px; }
+  a:hover, button:is(:hover, :focus-visible, [aria-current]) { color: var(--signal); }
+  .tour h1 {
+    margin: clamp(24px, 4vh, 52px) 0;
+    font: 700 clamp(38px, 5.6vw, 84px)/1.08 var(--font-display);
+    letter-spacing: -.06em;
+  }
+  .tour h1 em { font: italic 500 1.05em/1 var(--serif); color: var(--signal); }
+  .theatre {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(278px, 25%);
+    align-items: start;
+    gap: clamp(20px, 4vw, 64px);
+  }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; background: black; }
+  .credits { font-size: 13px; margin-top: 8px; color: #ffffffb8; }
+  .credits a { font-size: inherit; white-space: nowrap; }
+  h2 {
+    padding-bottom: 16px;
+    font: 600 13px/1.5 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: clamp(46px, 3.66vw, 63px);
+    text-align: left;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  button span { font: 500 13px var(--font-mono); width: 4.5em; opacity: .8; }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: padding .3s ease, color .3s ease; }
+    button:is(:hover, :focus-visible, [aria-current]) { padding-left: 8px; }
+  }
+  @media (max-width: 960px) {
+    .theatre { grid-template-columns: 100%; }
+    header { height: 68px; }
+    header img { width: 124px; }
+    header a { font-size: 13px; }
+    .credits { font-size: 12px; margin-top: 0; }
+  }
+</style>
