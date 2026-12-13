@@ -74,11 +74,13 @@ html:has(.opening) {
 }
 .opening h1,
 .story h2 {
-  font-size: clamp(72px, 8.2vw, 140px);
   line-height: 0.99;
   letter-spacing: -0.074em;
   font-weight: 600;
   margin: 28px 0;
+}
+.opening h1 {
+  font-size: min(9.5vw, 164px);
 }
 .opening p,
 .chapters p {
@@ -154,9 +156,6 @@ html:has(.road dialog[open]) {
     flex-direction: column;
     align-items: flex-start;
   }
-  .cinema h1 {
-    font-size: 8vw;
-  }
   .landscape img {
     object-position: 52% center;
   }
@@ -228,11 +227,8 @@ html:has(.road dialog[open]) {
     --pad: 5%;
   }
   .opening h1 {
-    font-size: 14vw;
+    font-size: min(19vw, 96px);
     margin: 22px 0;
-  }
-  .road h1 {
-    font-size: min(15vw, 83px);
   }
   .cinema {
     padding: 36px 0 0;
