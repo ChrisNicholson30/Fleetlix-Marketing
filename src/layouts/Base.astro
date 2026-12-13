@@ -1,10 +1,10 @@
 ---
 import "../styles/global.css";
+import { shareImage, shareImageAlt } from "../config/share";
 
 interface Props {
   title?: string;
   description?: string;
-  ogImage?: string;
   noindex?: boolean;
   articlePublished?: Date;
 }
@@ -12,13 +12,11 @@ interface Props {
 const {
   title = "Waste & Haulage Software for UK Fleet Operators | Fleetlix",
   description = "UK-built operations software for waste, skip-hire & haulage firms. One PWA for DVSA checks, live dispatch & automated Waste Transfer Notes. From £99/mo +VAT.",
-  ogImage = "/og-image.png",
   noindex = false,
   articlePublished,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
-const ogImageUrl = new URL(ogImage, Astro.site).toString();
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -69,7 +67,10 @@ const organizationJsonLd = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:secure_url" content={shareImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content={shareImageAlt} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="en_GB" />
@@ -77,7 +78,8 @@ const organizationJsonLd = {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image" content={shareImage} />
+    <meta name="twitter:image:alt" content={shareImageAlt} />
 
     <meta name="theme-color" content="#121419" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

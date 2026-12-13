@@ -2,6 +2,7 @@
 import Header from "../components/Header.astro";
 import ScotlandCampaign from "../components/ScotlandCampaign.astro";
 import Base from "../layouts/Base.astro";
+import { shareImage } from "../config/share";
 import PricingSection from "../components/PricingSection.astro";
 import Faq from "../components/Faq.astro";
 import InterestForm from "../components/InterestForm";
@@ -63,7 +64,7 @@ const homepageJsonLd = {
       description:
         "Operations platform for UK waste, skip-hire, and haulage firms. One Progressive Web App covering driver walk-around checks, yard dispatch, office workflows, and automated Waste Transfer Notes.",
       url: "https://fleetlix.com",
-      image: "https://fleetlix.com/og-image.png",
+      image: shareImage,
       // AggregateOffer, not a single Offer: there are five published tiers, and
       // quoting only the entry price understates the ladder. Every figure is
       // generated from src/config/pricing.ts — the same source the cards render
@@ -146,7 +147,7 @@ const homepageJsonLd = {
         </div>
         <div class="intro">
           <div class="kicker">Software that moves you forward</div>
-          <h1>Run It <em>All</em></h1>
+          <h1><span>Run</span> <span>It</span> <em>All</em></h1>
           <p>
             Plan runs, log driver checks and generate Waste Transfer Notes in
             one app for UK skip hire and waste teams.

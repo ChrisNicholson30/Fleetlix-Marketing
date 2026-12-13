@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fleetlix share card</title>
+    <link rel="stylesheet" href="../public/fonts/fleetlix-fonts.css" />
+    <style>
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        width: 1200px;
+        height: 630px;
+        background:
+          radial-gradient(ellipse 60% 61% at 50% 48%, #030811c4, transparent),
+          linear-gradient(#050c1733, #050c1733),
+          url("../src/assets/road/highlands.png") center / cover;
+      }
+      /* Keep both lines inside the central square used by compact previews. */
+      main {
+        text-align: center;
+        color: white;
+      }
+      img {
+        display: block;
+        width: 338px;
+        margin: 0 auto 34px;
+      }
+      h1 {
+        margin: 0;
+        font: 600 142px/1 "Space Grotesk", sans-serif;
+        letter-spacing: -0.074em;
+      }
+      span {
+        color: #ff982e;
+        letter-spacing: -0.06em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="../public/fleetlix-logo-reversed.svg" alt="Fleetlix" />
+      <h1>Run It <span>All</span></h1>
+    </main>
+  </body>
+</html>
