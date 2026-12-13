@@ -24,18 +24,18 @@ const heroDescription =
 const roles = [
   {
     name: "Dispatch",
-    title: "Plan the runs",
-    text: "Assign jobs to vehicles and send the day’s runs to drivers. When a collection changes, update the job once and the driver sees the new plan.",
+    title: "Plan the day",
+    text: "Turn a website booking into a job. Drag it onto a driver’s run, check the live map and send any changes straight to their phone.",
   },
   {
     name: "Drivers",
     title: "Check the vehicle",
-    text: "Record walk-around checks and photograph defects before leaving the yard. Work offline when signal drops and sync when it returns.",
+    text: "Photograph defects during a walk-around check, even without a signal. When the photos sync, the workshop can raise a work order and track the repair.",
   },
   {
     name: "Office",
-    title: "Close the job",
-    text: "Collect a signature at the drop, then create the Waste Transfer Note from the job record. The office can find it without chasing the driver.",
+    title: "Sign off the job",
+    text: "Check proof of delivery, send the invoice and record payment. For waste jobs, review and sign the Waste Transfer Notes here too.",
   },
 ];
 
@@ -53,7 +53,7 @@ const homepageJsonLd = {
       url: "https://fleetlix.com",
       name: "Fleetlix",
       description:
-        "UK-built operations software for waste, skip-hire, and haulage firms.",
+        "Fleetlix connects bookings, dispatch, drivers, workshops and customer accounts for UK fleet operators.",
       publisher: { "@id": "https://fleetlix.com/#organization" },
       inLanguage: "en-GB",
     },
@@ -62,10 +62,10 @@ const homepageJsonLd = {
       "@id": "https://fleetlix.com/#software",
       name: "Fleetlix",
       applicationCategory: "BusinessApplication",
-      applicationSubCategory: "Waste management software",
+      applicationSubCategory: "Fleet management and operations software",
       operatingSystem: "Web, iOS, Android",
       description:
-        "Operations platform for UK waste, skip-hire, and haulage firms. One Progressive Web App covering driver walk-around checks, yard dispatch, office workflows, and automated Waste Transfer Notes.",
+        "UK fleet management software for booking jobs, assigning drivers, maintaining vehicles and invoicing customers. Includes specialist tools for waste operators.",
       url: "https://fleetlix.com",
       image: shareImage,
       // AggregateOffer, not a single Offer: there are five published tiers, and
@@ -103,15 +103,15 @@ const homepageJsonLd = {
       audience: {
         "@type": "BusinessAudience",
         audienceType:
-          "Skip hire, waste management, and haulage operators — fleets of 1 to 80+ vehicles, United Kingdom",
+          "UK fleet operators, from owner-drivers to teams managing multiple depots",
       },
       featureList: [
-        "DVSA-compliant driver walk-around checks",
-        "Real-time dispatch and job tracking",
-        "Automated Waste Transfer Notes (WTN)",
-        "Office, yard, driver, and maintenance roles in one app",
-        "Works offline, installs as a PWA on any device",
-        "UK GDPR compliant data handling",
+        "Website bookings, scheduling and live dispatch",
+        "Driver run sheets, walk-around checks and proof of delivery offline",
+        "Vehicle defects, work orders and compliance dates",
+        "Customer tracking links, invoicing and accounting exports",
+        "Waste Transfer Notes and Digital Waste Tracking",
+        "Quotes, customer portals, sales reporting and route planning on selected plans",
       ],
     },
     {
@@ -130,8 +130,6 @@ const homepageJsonLd = {
 <Base
   shareTitle="Fleetlix | Run It All"
   shareDescription={heroDescription}
-  title="Waste & Haulage Software for UK Fleet Operators | Fleetlix"
-  description="UK-built operations software for waste, skip-hire & haulage firms. One PWA for DVSA checks, live dispatch & automated Waste Transfer Notes. From £99/mo +VAT."
 >
   <ScotlandCampaign variant="ribbon" />
   <main class="concept road" id="top">
@@ -178,10 +176,15 @@ const homepageJsonLd = {
     </div>
     <section class="story" id="product">
       <div class="kicker">The platform</div>
-      <h2>One fleet. Three teams.</h2>
+      <h2>From booking to invoice.</h2>
+      <p class="platform-intro">
+        Customers can accept quotes online and track deliveries. Your team
+        can see which jobs are coming up, which vehicles need attention
+        and which invoices are overdue.
+      </p>
       <RoadDemos roles={roles} />
-      <a class="action" href="/digital-waste-tracking">
-        Explore Digital Waste Tracking{" "}
+      <a class="action" href={SHOW_PRICING ? "#terms" : "#register-interest"}>
+        {SHOW_PRICING ? "Compare operations plans" : "Talk to Fleetlix"}
         <svg
           width="17"
           height="17"
@@ -191,7 +194,7 @@ const homepageJsonLd = {
           fill="none"
           aria-hidden="true"
         >
-          <path d="M4 16 16 4M4 4H16V16" />
+          <path d="M10 2v16M3 11l7 7 7-7" />
         </svg>
       </a>
     </section>

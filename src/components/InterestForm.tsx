@@ -88,14 +88,14 @@ const COPY = {
   operator: {
     id: "register-interest",
     eyebrow: "Contact",
-    heading: "Get in touch.",
-    body: "Questions about a plan, Fleetlix Compliance, a contract term or Digital Waste Tracking? Leave your details and we'll reply within one working day.",
+    heading: "What would you like to make easier?",
+    body: "Tell us how you run your business and where you lose time. We’ll help you find the right tools and answer questions about plans, pricing or contracts within one working day.",
     footnote: "No obligation · Reply within one working day · UK GDPR",
     successHeading: "Message received.",
     success:
       "within one working day. We've also sent you a quick confirmation just so you know it landed.",
     messageLabel: "Message",
-    placeholder: "How can we help?",
+    placeholder: "How can we share repair updates with dispatch?",
     consent: "I'm happy for Fleetlix to email me about my enquiry.",
     submit: "Send message",
   },

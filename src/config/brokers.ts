@@ -105,7 +105,7 @@ export const BROKER_TIERS: BrokerTier[] = [
     name: "Broker Free",
     price: "£0",
     priceNote: "No card, no term",
-    blurb: "Connects the panel you already have.",
+    blurb: "Send jobs to your existing carriers.",
     accent: "cyan",
     limits: { carriers: "5", users: "2", jobs: "150 / month" },
     cta: {
@@ -125,7 +125,7 @@ export const BROKER_TIERS: BrokerTier[] = [
     priceNote: BROKER_PRO_OPEN
       ? "a month + VAT — or earn it by introducing carriers"
       : `Worth £${BROKER_PRO_MONTHLY} a month + VAT. Not sold: you earn it by introducing carriers.`,
-    blurb: "Grows and defends the panel you want.",
+    blurb: "Find new carriers and track your margins.",
     accent: "amber",
     featured: true,
     badge: BROKER_PRO_OPEN ? "Earn it, or buy it" : "Earned, not bought",

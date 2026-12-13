@@ -23,20 +23,35 @@ export const faqItems: FaqItem[] = [
   {
     question: "What is Fleetlix?",
     answer:
-      "Fleetlix is UK-built operations software for waste, skip-hire, and haulage firms. It replaces spreadsheets, paper tickets, and expensive legacy systems with one Progressive Web App covering driver, yard, office, and maintenance workflows.",
+      "Fleetlix is UK-built software for managing jobs, vehicles and customer accounts. Take bookings through your website, assign work to drivers, keep track of repairs and invoice customers from the same app.",
   },
   {
     question: "Who is Fleetlix for?",
     answer:
-      "Small-to-medium skip-hire operators, waste collectors, and hauliers — typically running 1 to 80 vehicles. It is built for the underserved 90% of UK operators currently on paper, spreadsheets, or basic ticketing software.",
+      "Fleetlix is for people who organise work on the road, from an owner-driver managing their own bookings to teams running several depots. Dispatchers, drivers, yard staff, mechanics and office staff each see the tools they need for their part of the job.",
+  },
+  {
+    question: "Can customers book and track jobs online?",
+    answer:
+      "Every operations plan lets you take booking requests through your website and share a job tracking link. From Workshop, customers can accept quotes online and view their own jobs and documents in the portal. Haulier and Network also let customers book directly through the portal.",
+  },
+  {
+    question: "Can I schedule regular work and plan routes?",
+    answer:
+      "Yes. Every operations plan has a dispatch board for assigning jobs and changing runs. From Depot, you can schedule recurring jobs and see route distances and driving times. Haulier adds route optimisation from your depot. Network supports routing across multiple depots.",
+  },
+  {
+    question: "How does Fleetlix help with sales and accounts?",
+    answer:
+      "You can send invoices, record payments and export data for Xero, QuickBooks or Sage 50 on every operations plan. From Depot, you can also manage credit limits, follow up on sales opportunities and track renewals. Haulier and Network offer one-way sync with Xero and QuickBooks.",
   },
   {
     question: "How much does Fleetlix cost?",
     // While the pricing cards sell term contracts, annual billing is not on
     // offer and Compliance is never term-discounted (the app's migration 343).
     answer: SHOW_TERM_CONTRACTS
-      ? `Fleetlix Compliance is our standalone DWTS portal at £${COMPLIANCE.monthly}/month plus VAT, on a 24, 36, 48 or 60-month contract at the same price on every term. The separate operations platform has five plans listed from £${ENTRY_MONTHLY} to £${TOP_MONTHLY} per month plus VAT: Operator, Workshop, Depot, Haulier, and Network. Each is sold on a 24, 36, 48 or 60-month contract, with 24 months at the list price and longer terms cheaper each month: ${termDiscountPercent(36)}% off for 36 months, ${termDiscountPercent(48)}% off for 48 and ${termDiscountPercent(60)}% off for 60. Contracts are signed online and billed monthly by bank transfer. Each operations plan includes the full operations core, with different team capacities and commercial modules.`
-      : `Fleetlix Compliance is our standalone DWTS portal at £${COMPLIANCE.monthly}/month plus VAT, billed monthly with no free trial. The separate operations platform has five plans from £${ENTRY_MONTHLY} to £${TOP_MONTHLY} per month plus VAT: Operator, Workshop, Depot, Haulier, and Network. Each operations plan includes the full operations core, with different team capacities and commercial modules. Annual billing on operations plans costs ten months rather than twelve.`,
+      ? `The five operations plans range from £${ENTRY_MONTHLY} to £${TOP_MONTHLY} a month plus VAT on a 24-month contract. The monthly discount is ${termDiscountPercent(36)}% for 36 months, ${termDiscountPercent(48)}% for 48 months and ${termDiscountPercent(60)}% for 60 months. If you only need digital waste tracking, Fleetlix Compliance costs £${COMPLIANCE.monthly} a month plus VAT on any of those terms. Sign online and pay monthly by bank transfer.`
+      : `The five operations plans cost £${ENTRY_MONTHLY} to £${TOP_MONTHLY} a month plus VAT. Annual billing costs the equivalent of ten monthly payments. Fleetlix Compliance is a separate digital waste tracking portal at £${COMPLIANCE.monthly} a month plus VAT, billed monthly with no free trial.`,
   },
   {
     question: "Do the prices include VAT?",
@@ -47,36 +62,46 @@ export const faqItems: FaqItem[] = [
   {
     question: "How are user seats counted?",
     answer:
-      `Compliance includes ${COMPLIANCE.users} users for DWTS records, with no driver, yard or mechanic seats. Each operations plan includes a set number of driver, yard, mechanic, and office seats. Admin is a permission rather than a seat type, so an office or yard user can hold admin rights without using an extra login. Seat limits are enforced in the database, not just the interface.`,
+      `Each operations plan lists the seats available for drivers, yard staff, mechanics and office staff. One owner login is included outside the staff total. Customer portal logins don’t use staff seats. The standalone Fleetlix Compliance portal includes ${COMPLIANCE.users} users for digital waste records only.`,
   },
   {
     question: "Does Fleetlix support haulage operators?",
     answer:
-      "Fleetlix is launching for waste, skip-hire, and waste-carrier operators first — that is where the product is focused today. Dedicated haulage support is expected in May 2027. If you run a haulage fleet, register your interest now and we will let you know the moment it is ready.",
+      "Dedicated haulage support is expected in May 2027. The Haulier plan already includes multi-site customer accounts, portal bookings and route optimisation. If you have a particular type of haulage work in mind, ask us what’s available before choosing a plan.",
   },
   {
     question: "Do drivers need to install an app?",
     answer:
-      "No. Fleetlix is a Progressive Web App, so drivers simply open a link — there is nothing to download from an app store and nothing for IT to provision. It works on any phone, tablet, or yard PC.",
+      "No. Open Fleetlix in a browser on a phone, tablet or computer. Drivers can also add it to their home screen for quick access to their runs and vehicle checks.",
   },
   {
     question: "Does Fleetlix handle DVSA walk-around checks?",
     answer:
-      "Yes. Drivers complete DVSA-compliant walk-around checks in the cab, time-stamped and with photo and signature capture. A failed check becomes a work order in a tap and can flag a vehicle off-road automatically.",
+      "Yes. Drivers can record checks with timestamps, photos and signatures. A failed check can flag the vehicle as off the road and become a work order. From Workshop, mechanics can also manage inspections, job cards, parts and reports.",
   },
   {
     question: "Can Fleetlix produce Waste Transfer Notes?",
     answer:
-      "Yes. Waste Transfer Notes and weighbridge tickets are generated automatically as PDFs from data already in the system — no re-typed fields, with an append-only audit trail for regulated workflows.",
+      "Yes. For skip hire and waste collections, Fleetlix creates Waste Transfer Notes and weighbridge tickets as PDFs using the details already on the job. The office can review and sign notes and retrieve them later.",
   },
   {
     question: "Does Fleetlix work offline?",
     answer:
-      "Yes. The driver app is offline-first: run sheets, checks, and proof of delivery work without a signal and sync back to the office the moment a connection returns.",
+      "Yes. Drivers can use run sheets, complete checks and capture proof of delivery without a signal. Fleetlix syncs the records with the office when the connection returns.",
+  },
+  {
+    question: "Can I manage staff training and timesheets too?",
+    answer:
+      "Marshal is our separate HR and quality app. It covers sign-ins, timesheets, leave, training records, fit-to-drive checks and audit packs. Fleetlix customers get a 15% discount on Marshal.",
+  },
+  {
+    question: "What help is available for my team?",
+    answer:
+      "Start with the five-minute walkthrough or arrange a live training session with us. If your organisation enables LIX, the in-app guide, you can also ask how to use the screen you’re on.",
   },
   {
     question: "Where is Fleetlix based?",
     answer:
-      "Fleetlix is built in Glasgow by FLEETLIX LTD and serves waste, skip-hire, and haulage operators across the United Kingdom.",
+      "FLEETLIX LTD builds Fleetlix in Glasgow for businesses across the UK.",
   },
 ];

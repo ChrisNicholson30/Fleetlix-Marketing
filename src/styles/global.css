@@ -279,7 +279,8 @@
 }
 .card-glow:hover::before,
 .card-glow:focus-within::before { opacity: 1; }
-.card-glow > * { position: relative; z-index: 1; }
+.card-glow > * { z-index: 1; }
+.card-glow > :where(:not(.absolute)) { position: relative; }
 .glow-cyan { --glow: var(--color-cyan); }
 .glow-amber { --glow: var(--color-amber); }
 
