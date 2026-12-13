@@ -18,6 +18,9 @@ import "../styles/road.css";
 import { faqItems } from "../config/faq";
 import { TIERS, ENTRY_MONTHLY, TOP_MONTHLY } from "../config/pricing";
 
+const heroDescription =
+  "Bring your people, vehicles and work together in one app. Give your team the freedom to take on more.";
+
 const roles = [
   {
     name: "Dispatch",
@@ -126,7 +129,7 @@ const homepageJsonLd = {
 
 <Base
   shareTitle="Fleetlix | Run It All"
-  shareDescription="Bring your people, vehicles and work together in one app. Give your team the freedom to take on more."
+  shareDescription={heroDescription}
   title="Waste & Haulage Software for UK Fleet Operators | Fleetlix"
   description="UK-built operations software for waste, skip-hire & haulage firms. One PWA for DVSA checks, live dispatch & automated Waste Transfer Notes. From £99/mo +VAT."
 >
@@ -150,10 +153,7 @@ const homepageJsonLd = {
         <div class="intro">
           <div class="kicker">Software that moves you forward</div>
           <h1><span>Run</span> <span>It</span> <em>All</em></h1>
-          <p>
-            Plan runs, log driver checks and generate Waste Transfer Notes in
-            one app for UK skip hire and waste teams.
-          </p>
+          <p>{heroDescription}</p>
           <div class="buttons">
             <a class="action" href="#product">
               See Fleetlix in action
