@@ -207,12 +207,6 @@ html:has(.road dialog[open]) {
 .cinema .intro {
   width: fit-content;
 }
-.cinema .watch span {
-  opacity: 0.72;
-  margin-left: 10px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
 .cinema .motion-toggle {
   position: absolute;
   right: var(--pad);
@@ -676,9 +670,6 @@ html:has(.road dialog[open]) {
   }
   .cinema .buttons {
     gap: 14px;
-  }
-  .cinema .watch span {
-    display: none;
   }
   .cinema .intro {
     width: 100%;

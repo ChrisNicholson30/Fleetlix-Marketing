@@ -43,7 +43,13 @@ if (gallery && dialog) {
   );
   for (const link of demos) {
     observer.observe(link);
-    link.addEventListener("click", (event) => {
+  }
+  const heroDemo = qs<HTMLAnchorElement>(".road .cinema .watch");
+  const triggers = heroDemo ? [...demos, heroDemo] : demos;
+  for (const trigger of triggers) {
+    const link = demos.find((demo) => demo.href === trigger.href);
+    if (!link) continue;
+    trigger.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         return;
       event.preventDefault();

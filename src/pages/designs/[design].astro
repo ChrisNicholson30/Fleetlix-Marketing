@@ -14,7 +14,7 @@ import { Image } from "astro:assets";
 import highlands from "../../assets/road/highlands.png";
 import RoadDemos from "../../components/designs/RoadDemos.astro";
 import wheel from "../../assets/hero/wheel.png";
-import { RUNTIME_LABEL } from "../../config/walkthrough";
+import schedulerDemo from "../../assets/road/schedule.mp4?url";
 import "../../styles/designs.css";
 
 export function getStaticPaths() {
@@ -140,8 +140,8 @@ const roles = [
                   <path d="M12 3v17M5 13l7 7 7-7" />
                 </svg>
               </a>
-              <a class="watch" href="/walkthrough">
-                Full walkthrough <span>{RUNTIME_LABEL}</span>
+              <a class="watch" href={schedulerDemo} aria-haspopup="dialog">
+                Play scheduler demo
               </a>
             </div>
           </div>

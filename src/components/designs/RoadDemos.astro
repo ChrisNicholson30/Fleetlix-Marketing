@@ -1,30 +1,42 @@
 ---
 import { Image } from "astro:assets";
 import scenes from "../../assets/road/working-day.png";
+import schedule from "../../assets/road/schedule.mp4?url";
+import schedulePoster from "../../assets/road/schedule.webp?url";
+import driver from "../../assets/road/driver.mp4?url";
+import driverPoster from "../../assets/road/driver.webp?url";
+import transfer from "../../assets/road/transfer.mp4?url";
+import transferPoster from "../../assets/road/transfer.webp?url";
 
 interface Props {
   roles: { name: string; title: string; text: string }[];
 }
 const { roles } = Astro.props;
-// Six-second silent excerpts from the public Fleetlix product walkthrough.
-// The adjacent copy describes the action shown in each clip.
+// Fleetlix staging/tailscale @ 2a29b31. Captured locally with synthetic records
+// in the DispatchBoard, WalkaroundNew and WtnsPanel browser fixtures.
 const clips = [
   {
-    file: "schedule",
+    layout: "schedule",
+    video: schedule,
+    poster: schedulePoster,
     label: "Scheduler",
     description:
-      "A dispatcher moves a delivery from Unassigned into a driver’s lane.",
+      "A dispatcher drags two unallocated deliveries into drivers’ lanes.",
   },
   {
-    file: "driver",
+    layout: "driver",
+    video: driver,
+    poster: driverPoster,
     label: "Walk-around check",
     description: "A driver logs a tyre defect during the morning checks.",
   },
   {
-    file: "transfer",
+    layout: "transfer",
+    video: transfer,
+    poster: transferPoster,
     label: "Waste transfer notes",
     description:
-      "The office signs a transfer note and the record is ready to file.",
+      "The office selects two Waste Transfer Notes and reviews them before signing.",
   },
 ];
 ---
@@ -32,12 +44,11 @@ const clips = [
 <div class="chapters demo-scenes">
   {roles.map((role, i) => {
     const clip = clips[i];
-    const url = "/media/road/" + clip.file;
     return (
       <article>
         <a
-          class:list={["film", clip.file]}
-          href={url + ".mp4"}
+          class:list={["film", clip.layout]}
+          href={clip.video}
           data-demo
           aria-haspopup="dialog"
           aria-label={`Play ${clip.label} demo`}
@@ -62,7 +73,7 @@ const clips = [
             muted
             playsinline
             preload="none"
-            poster={url + ".webp"}
+            poster={clip.poster}
             aria-hidden="true"
           ></video>
         </a>
@@ -197,14 +208,12 @@ const clips = [
       0 0 0 1.2cqw #ffffff90;
     transition: transform 0.5s ease;
   }
-  .film.schedule video {
-    aspect-ratio: 1570/650;
-  }
+  .film.schedule video,
   .film.transfer video {
-    aspect-ratio: 1570/450;
+    aspect-ratio: 1700/960;
   }
   .film.driver video {
-    aspect-ratio: 376/786;
+    aspect-ratio: 588/1236;
     width: 32%;
     left: auto;
     right: 12%;
