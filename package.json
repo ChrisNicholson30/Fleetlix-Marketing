@@ -12,10 +12,12 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/react": "^6.0.1",
+    "@astrojs/react": "^5.0.7",
     "@astrojs/sitemap": "^3.7.3",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
     "@tailwindcss/vite": "^4.3.0",
-    "astro": "^7.0.7",
+    "astro": "^6.3.8",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "sharp": "^0.34.5",
@@ -31,6 +33,7 @@
   "devDependencies": {
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "vite": "7.3.8",
     "yargs-parser": "^22.0.0"
   }
 }

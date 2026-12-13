@@ -21,7 +21,7 @@ export default defineConfig({
     react(),
     sitemap({
       filter: (page) =>
-        !page.includes("/thank-you") && !page.includes("/rwm2026"),
+        !page.includes("/designs/") && !page.includes("/thank-you") && !page.includes("/rwm2026"),
     }),
   ],
   vite: {
