@@ -51,7 +51,6 @@ html:has(.concept) {
 .opening header,
 .opening nav,
 .buttons,
-.controls,
 .arrows,
 .compare,
 .strap,
@@ -158,35 +157,11 @@ html:has(.concept) {
 .road {
   --color-graphite: var(--night);
 }
+html:has(.road dialog[open]) {
+  overflow-y: hidden;
+}
 .road .opening {
   isolation: isolate;
-}
-.cinema article > img,
-.cinema:before {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: -2;
-}
-.cinema article > img {
-  left: 15%;
-  mask-image: linear-gradient(90deg, transparent, black 30%);
-  animation: drive 5s ease-out both;
-}
-.cinema:before {
-  content: "";
-  background:
-    linear-gradient(90deg, var(--night), transparent 75%),
-    linear-gradient(#0006, transparent 38%, #0002 64%, #07090def);
-  z-index: -1;
-}
-.cinema article {
-  min-height: max(590px, calc(100svh - 220px));
-  display: grid;
-  align-items: center;
-  padding: 60px 0;
 }
 .concept [hidden] {
   display: none;
@@ -197,8 +172,86 @@ html:has(.concept) {
   letter-spacing: -0.06em;
 }
 .cinema p {
-  color: #ffffffd9;
+  color: #ffffffe6;
+  max-width: min(43ch, 43vw);
 }
+.cinema {
+  display: grid;
+  align-items: center;
+  min-height: max(545px, calc(100svh - 98px));
+  padding: 4.5vw 0 7vw;
+}
+.landscape,
+.landscape img,
+.landscape canvas,
+.landscape:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.landscape {
+  z-index: -1;
+  pointer-events: none;
+}
+.landscape img {
+  object-fit: cover;
+  object-position: 55% center;
+}
+.landscape:after {
+  content: "";
+  background:
+    linear-gradient(90deg, #090e17eb, #0a101b94 32%, transparent 61%),
+    linear-gradient(#0a101b99, transparent 28%, transparent 77%, #080d17a6);
+}
+.cinema .intro {
+  width: fit-content;
+}
+.cinema .watch span {
+  opacity: 0.72;
+  margin-left: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.cinema .motion-toggle {
+  position: absolute;
+  right: var(--pad);
+  bottom: 4%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #ffffff57;
+  background: #080e1766;
+}
+.cinema .motion-toggle:hover {
+  background: #080e17bb;
+}
+.motion-toggle:not(.paused) .play,
+.motion-toggle.paused .pause {
+  display: none;
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .cinema {
+    min-height: max(555px, calc(100svh - 78px));
+  }
+  .cinema .buttons {
+    gap: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .cinema h1 {
+    font-size: 8vw;
+  }
+  .landscape img {
+    object-position: 52% center;
+  }
+}
+@media (min-aspect-ratio: 21/9) and (min-width: 761px) {
+  .cinema {
+    min-height: 38vw;
+  }
+}
+
 .watch:before {
   content: "";
   width: 0;
@@ -206,28 +259,6 @@ html:has(.concept) {
   border: 6px solid transparent;
   border-left: 9px solid;
   margin-right: 6px;
-}
-.controls {
-  height: 122px;
-  gap: 24px;
-}
-.controls button[data-select] {
-  justify-content: flex-start;
-  gap: 14px;
-  width: 19%;
-  max-width: 265px;
-  border-top: 2px solid #fff5;
-  height: 70px;
-  color: #fffb;
-  font-size: 16px;
-}
-.controls button[aria-pressed="true"],
-.controls button[data-select]:hover {
-  color: white;
-  border-color: var(--btn);
-}
-.controls [aria-pressed="true"] small {
-  color: var(--btn);
 }
 .arrows {
   margin-left: auto;
@@ -534,15 +565,6 @@ html:has(.concept) {
     transform: translateY(25px);
   }
 }
-@keyframes drive {
-  from {
-    opacity: 0.25;
-    transform: scale(1.08);
-  }
-  25% {
-    opacity: 1;
-  }
-}
 @keyframes turn {
   from {
     opacity: 0;
@@ -632,22 +654,6 @@ html:has(.concept) {
     gap: 9px;
     padding: 0 14px;
   }
-  .cinema article {
-    padding: 45px 0 245px;
-    min-height: calc(100svh - 163px);
-    align-items: start;
-  }
-  .cinema article > img {
-    left: 0;
-    top: auto;
-    height: min(54%, calc(100% - 360px));
-    object-position: 60% center;
-    mask-image: linear-gradient(transparent, black 32%);
-    transform-origin: center bottom;
-  }
-  .cinema:before {
-    background: linear-gradient(transparent 76%, #090b10);
-  }
   .opening h1,
   .journal h1,
   .dispatch h1 {
@@ -655,8 +661,55 @@ html:has(.concept) {
     margin: 22px 0;
   }
   .road h1 {
-    font-size: 13.2vw;
+    font-size: min(15vw, 83px);
   }
+  .cinema {
+    padding: 36px 0 0;
+    min-height: calc(100svh - 78px);
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    background: none;
+  }
+  .cinema p {
+    max-width: 43ch;
+  }
+  .cinema .buttons {
+    gap: 14px;
+  }
+  .cinema .watch span {
+    display: none;
+  }
+  .cinema .intro {
+    width: 100%;
+  }
+  .landscape {
+    position: relative;
+    order: 2;
+    flex: 1;
+    margin: -32px -6% 0;
+    width: 112%;
+    min-height: max(340px, 78vw);
+  }
+  .landscape img {
+    object-position: 82% center;
+  }
+  .landscape:after {
+    background: linear-gradient(
+      var(--night),
+      transparent 24%,
+      transparent 80%,
+      #070c16b3
+    );
+  }
+  .cinema .motion-toggle {
+    bottom: 16px;
+  }
+  .cinema .buttons .action {
+    padding: 0 13px;
+    gap: 6px;
+  }
+
   .kicker,
   :is(.opening, .story) small,
   .strap {
@@ -678,22 +731,6 @@ html:has(.concept) {
     padding: 0 14px;
     gap: 9px;
     height: 48px;
-  }
-  .controls {
-    height: 85px;
-    gap: 8px;
-  }
-  .controls button[data-select] {
-    font-size: 12px;
-    flex: 1;
-    gap: 4px;
-    height: 54px;
-  }
-  .controls small {
-    display: none;
-  }
-  .arrows {
-    gap: 4px;
   }
   .arrows button {
     width: 44px;
@@ -848,30 +885,16 @@ html:has(.concept) {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .controls button[aria-pressed="true"] {
-    position: relative;
-  }
-  .controls button[aria-pressed="true"]::before {
-    content: "";
-    position: absolute;
-    inset: -2px 0 auto;
-    height: 2px;
-    background: var(--btn);
-    animation: uncover 0.65s ease-out;
-  }
-  .controls button[aria-pressed="true"]:not(:hover) {
-    border-color: #fff5;
-  }
-  .story .chapters img {
+  .story .chapters:not(.demo-scenes) img {
     transition:
       filter 0.6s,
       clip-path 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   @media (scripting: enabled) {
-    .story .chapters article:not(.is-visible) img {
+    .story .chapters:not(.demo-scenes) article:not(.is-visible) img {
       clip-path: inset(0 0 14%);
     }
-    .story .chapters article.is-visible img {
+    .story .chapters:not(.demo-scenes) article.is-visible img {
       clip-path: inset(0);
     }
   }

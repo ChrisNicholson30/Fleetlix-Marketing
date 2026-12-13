@@ -1,0 +1,290 @@
+---
+import { Image } from "astro:assets";
+import scenes from "../../assets/road/working-day.png";
+
+interface Props {
+  roles: { name: string; title: string; text: string }[];
+}
+const { roles } = Astro.props;
+// Six-second silent excerpts from the public Fleetlix product walkthrough.
+// The adjacent copy describes the action shown in each clip.
+const clips = [
+  {
+    file: "schedule",
+    label: "Scheduler",
+    description:
+      "A dispatcher moves a delivery from Unassigned into a driver’s lane.",
+  },
+  {
+    file: "driver",
+    label: "Walk-around check",
+    description: "A driver logs a tyre defect during the morning checks.",
+  },
+  {
+    file: "transfer",
+    label: "Waste transfer notes",
+    description:
+      "The office signs a transfer note and the record is ready to file.",
+  },
+];
+---
+
+<div class="chapters demo-scenes">
+  {roles.map((role, i) => {
+    const clip = clips[i];
+    const url = "/media/road/" + clip.file;
+    return (
+      <article>
+        <a
+          class:list={["film", clip.file]}
+          href={url + ".mp4"}
+          data-demo
+          aria-haspopup="dialog"
+          aria-label={`Play ${clip.label} demo`}
+          data-title={clip.label}
+          data-description={clip.description}
+        >
+          <div class="film-photo">
+            <Image
+              src={scenes}
+              alt=""
+              width={887}
+              loading="lazy"
+              quality={86}
+            />
+          </div>
+          <span class="demo-play" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M4 2 14 8 4 14Z" />
+            </svg>
+          </span>
+          <video
+            muted
+            playsinline
+            preload="none"
+            poster={url + ".webp"}
+            aria-hidden="true"
+          ></video>
+        </a>
+        <div>
+          <small>
+            0{i + 1} / {role.name}
+          </small>
+          <h3>{role.title}</h3>
+          <p>{role.text}</p>
+        </div>
+      </article>
+    );
+  })}
+</div>
+<dialog aria-labelledby="demo-title" aria-describedby="demo-description">
+  <div class="demo-head">
+    <div>
+      <small>Fleetlix · Demo data</small>
+      <h3 id="demo-title"></h3>
+    </div>
+    <form method="dialog">
+      <button aria-label="Close demo" autofocus>
+        <svg
+          viewBox="0 0 20 20"
+          width="20"
+          height="20"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <path d="M3 3l14 14M17 3 3 17" />
+        </svg>
+      </button>
+    </form>
+  </div>
+  <div class="screen">
+    <video
+      controls
+      muted
+      playsinline
+      preload="none"
+      aria-labelledby="demo-title"
+    ></video>
+  </div>
+  <button class="magnify" type="button" aria-pressed="false">
+    Zoom in
+  </button>
+  <p id="demo-description"></p>
+</dialog>
+
+<style>
+  .demo-scenes .film {
+    width: 100%;
+    aspect-ratio: 1.16;
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 26px;
+    background: var(--night);
+    container-type: inline-size;
+    color: white;
+  }
+  .film-photo,
+  .film:before {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+  .film:before {
+    content: "";
+    z-index: -1;
+    background: linear-gradient(transparent 23%, #080d1526 48%, #080d15dc 100%);
+  }
+  .demo-scenes .film-photo img {
+    position: absolute;
+    width: 100%;
+    height: 300%;
+    left: 0;
+    top: 0;
+    object-fit: cover;
+    margin: 0;
+    aspect-ratio: auto;
+    clip-path: none;
+    transition: scale 0.7s ease;
+    transform-origin: center 16.667%;
+  }
+  .demo-scenes .driver img {
+    top: -100%;
+    transform-origin: center;
+  }
+  .demo-scenes .transfer img {
+    top: -200%;
+    transform-origin: center 83.333%;
+  }
+  .film:is(:hover, :focus-visible) .film-photo img {
+    scale: 1.04;
+  }
+  .demo-play,
+  .demo-head button {
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: #0d1016ad;
+    border: 1px solid #fff8;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .demo-play {
+    position: absolute;
+    top: 5%;
+    right: 5%;
+    backdrop-filter: blur(10px);
+  }
+  .film:is(:hover, :focus-visible) .demo-play,
+  .demo-head button:hover {
+    background: var(--signal);
+    color: var(--ink);
+    border-color: var(--signal);
+  }
+  .film video {
+    position: absolute;
+    bottom: 7%;
+    left: 6%;
+    width: 88%;
+    max-width: none;
+    border-radius: 1.5cqw;
+    box-shadow:
+      0 16px 34px #0007,
+      0 0 0 1cqw #171a20,
+      0 0 0 1.2cqw #ffffff90;
+    transition: transform 0.5s ease;
+  }
+  .film.schedule video {
+    aspect-ratio: 1570/650;
+  }
+  .film.transfer video {
+    aspect-ratio: 1570/450;
+  }
+  .film.driver video {
+    aspect-ratio: 376/786;
+    width: 32%;
+    left: auto;
+    right: 12%;
+    border-radius: 4cqw;
+  }
+  .film:is(:hover, :focus-visible) video {
+    transform: translateY(-4%);
+  }
+  dialog {
+    color: white;
+    background: var(--night);
+    margin: auto;
+    width: min(1120px, 95%);
+    border-radius: 14px;
+    max-height: 94dvh;
+  }
+  dialog::backdrop {
+    background: #06090fcd;
+    backdrop-filter: blur(10px);
+  }
+  dialog video {
+    width: 100%;
+    max-height: 64dvh;
+    object-fit: contain;
+    background: #0d1016;
+  }
+  .screen {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .magnify {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    dialog:not(.phone) .magnify {
+      display: block;
+      margin: 8px 5% 0;
+      min-height: 44px;
+      color: var(--signal);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .zoomed .screen video {
+      width: 960px;
+      max-width: none;
+    }
+  }
+  .demo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 5%;
+  }
+  .demo-head h3 {
+    font-size: clamp(20px, 3vw, 32px);
+    color: white;
+  }
+  .demo-head small {
+    color: var(--signal);
+  }
+  dialog p {
+    padding: 18px 5%;
+    line-height: 1.5;
+  }
+  @media (max-width: 1000px) and (min-width: 761px) {
+    .demo-scenes {
+      gap: 18px;
+    }
+    .demo-play {
+      height: 36px;
+      width: 36px;
+    }
+  }
+  @media (max-width: 760px) {
+    .demo-scenes .film {
+      margin-bottom: 14px;
+    }
+  }
+</style>
+<script>
+  import "../../scripts/road";
+</script>
