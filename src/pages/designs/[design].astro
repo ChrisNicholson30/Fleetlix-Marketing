@@ -1,0 +1,348 @@
+---
+import Base from "../../layouts/Base.astro";
+import PricingSection from "../../components/PricingSection.astro";
+import Faq from "../../components/Faq.astro";
+import InterestForm from "../../components/InterestForm";
+import SiteFooter from "../../components/SiteFooter.astro";
+import Dispatch from "../../components/designs/Dispatch.astro";
+import ProductShowcase from "../../components/ProductShowcase.astro";
+import DwtsTimeline from "../../components/DwtsTimeline.astro";
+import BrokerNetwork from "../../components/BrokerNetwork.astro";
+import MarshalCallout from "../../components/MarshalCallout.astro";
+import { SHOW_BROKERS, SHOW_PRICING } from "../../config/featureFlags";
+import { Image } from "astro:assets";
+import highlands from "../../assets/road/highlands.png";
+import RoadDemos from "../../components/designs/RoadDemos.astro";
+import wheel from "../../assets/hero/wheel.png";
+import "../../styles/designs.css";
+
+export function getStaticPaths() {
+  return ["road", "dispatch", "works", "journal"].map((design) => ({
+    params: { design },
+  }));
+}
+const { design } = Astro.params;
+const storyTitle =
+  design === "road"
+    ? "One fleet. Three teams."
+    : design === "works"
+      ? "On the tools."
+      : "The people behind each run.";
+const dark = design === "road";
+const cta = SHOW_PRICING ? "#pricing" : "#register-interest";
+const label = SHOW_PRICING ? "View plans" : "Register interest";
+const roles = [
+  {
+    name: "Dispatch",
+    title: "Plan the runs",
+    image: "/Hero.avif",
+    alt: "A skip lorry in the yard at dawn",
+    text: "Assign jobs to vehicles and send the day’s runs to drivers. When a collection changes, update the job once and the driver sees the new plan.",
+  },
+  {
+    name: "Drivers",
+    title: "Check the vehicle",
+    image: "/Other1.avif",
+    alt: "A driver checking a phone in the yard",
+    text: "Record walk-around checks and photograph defects before leaving the yard. Work offline when signal drops and sync when it returns.",
+  },
+  {
+    name: "Office",
+    title: "Close the job",
+    image: "/Other2.avif",
+    alt: "A phone and a job sheet on a desk",
+    text: "Collect a signature at the drop, then create the Waste Transfer Note from the job record. The office can find it without chasing the driver.",
+  },
+];
+---
+
+<Base noindex title={`Fleetlix | ${design} • UK fleet operations`}>
+  <main class:list={["concept", design]} id="top">
+    <div class="opening">
+      <header>
+        <a href="#top" aria-label="Fleetlix home">
+          <img
+            width="160"
+            height="18"
+            src={`/fleetlix-logo-${dark ? "reversed" : "primary"}.svg`}
+            alt="Fleetlix"
+          />
+        </a>
+        <nav id="links">
+          <a href="#product">Platform</a>
+          <a href="#compliance">Waste tracking</a>
+          {SHOW_PRICING && <a href="#pricing">Pricing</a>}
+          <a href="/support">Support</a>
+        </nav>
+        <a class="action" href={cta}>
+          {label}
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M4 16 16 4M4 4H16V16" />
+          </svg>
+        </a>
+        <button
+          class="menu"
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+          aria-controls="links"
+        >
+          <svg width="24" height="18" stroke="currentColor" stroke-width="2">
+            <path d="M0 4H24M0 14H24" />
+          </svg>
+        </button>
+      </header>
+      {dark && (
+        <section class="cinema">
+          <div class="landscape">
+            <Image
+              src={highlands}
+              alt="A skip lorry on a wet Highland road at sunset"
+              widths={[860, 1280, 1774]}
+              sizes="(max-width:760px) 160vw, 100vw"
+              quality={91}
+              loading="eager"
+              fetchpriority="high"
+            />
+            <canvas aria-hidden="true"></canvas>
+          </div>
+          <div class="intro">
+            <div class="kicker">UK fleet operations software</div>
+            <h1>
+              Your fleet.
+              <br />
+              <em>In motion.</em>
+            </h1>
+            <p>
+              Plan runs, log driver checks and generate Waste Transfer Notes in
+              one app for UK skip hire and waste teams.
+            </p>
+            <div class="buttons">
+              <a class="action" href="#product">
+                See Fleetlix in action
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3v17M5 13l7 7 7-7" />
+                </svg>
+              </a>
+              <a class="watch" href="/designs/road/walkthrough/">
+                Full walkthrough
+              </a>
+            </div>
+          </div>
+          <button hidden class="motion-toggle" aria-label="Pause scene">
+            <svg
+              viewBox="0 0 20 20"
+              width="18"
+              height="18"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path class="pause" d="M5 4h3v12H5zM12 4h3v12h-3z" />
+              <path class="play" d="M5 3l12 7-12 7z" />
+            </svg>
+          </button>
+        </section>
+      )}
+      {design === "dispatch" && (
+        <section class="dispatchHero">
+          <div class="intro">
+            <div class="kicker">Fleet management for UK operators</div>
+            <h1>
+              One view of
+              <br />
+              every <em>job.</em>
+            </h1>
+            <p>
+              Plan skip collections, send jobs to drivers and follow each load
+              from the yard to the signed Waste Transfer Note.
+            </p>
+            <div class="buttons">
+              <a href="/walkthrough" class="action">
+                See how it works{" "}
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 20 20"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path d="M4 16 16 4M4 4H16V16" />
+                </svg>
+              </a>
+              <a href="#product">Explore features ↓</a>
+            </div>
+          </div>
+          <Dispatch />
+        </section>
+      )}
+      {design === "works" && (
+        <section class="poster">
+          <div class="strap">
+            <span>UK fleet software</span>
+            <span>Skip hire / Waste / Transport</span>
+          </div>
+          <h1>
+            Run the yard<span>.</span>
+          </h1>
+          <div class="wide">
+            <Image src={wheel} alt="Lorry wheels on the road" loading="eager" />
+            <div>
+              <h2>From first check to final load.</h2>
+              <p>
+                Dispatch jobs, log vehicle defects and sign off waste transfers
+                in one app.
+              </p>
+              <a class="action" href="/walkthrough">
+                Watch walkthrough{" "}
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 20 20"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path d="M4 16 16 4M4 4H16V16" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+      {design === "journal" && (
+        <section class="spread" data-deck data-swipe>
+          <div class="intro">
+            <div class="kicker">UK waste & skip hire software</div>
+            <h1>
+              A day in
+              <br />
+              <em>the yard.</em>
+            </h1>
+            <p>
+              Give dispatchers, drivers and office staff one shared job record,
+              from the morning vehicle check to the last signature.
+            </p>
+            <a class="action" href="/walkthrough">
+              Take the guided tour{" "}
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 20 20"
+                stroke="currentColor"
+                stroke-width="2"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path d="M4 16 16 4M4 4H16V16" />
+              </svg>
+            </a>
+          </div>
+          <div>
+            <div class="stack" aria-live="polite">
+              {roles.map((r, i) => (
+                <article hidden={i !== 0}>
+                  <img
+                    src={r.image}
+                    alt={r.alt}
+                    loading={i ? "lazy" : "eager"}
+                  />
+                  <div>
+                    Fig. 0{i + 1} &nbsp; / &nbsp; {r.name}
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div class="arrows">
+              <button data-step="-1" aria-label="Previous photograph">
+                ←
+              </button>
+              <button data-step="1" aria-label="Next photograph">
+                →
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+    {design === "dispatch" ? (
+      <div id="product">
+        <ProductShowcase />
+      </div>
+    ) : (
+      <section class="story" id="product">
+        <div class="kicker">The platform</div>
+        <h2>{storyTitle}</h2>
+        {dark ? (
+          <RoadDemos roles={roles} />
+        ) : (
+          <div class="chapters">
+            {roles.map((r, i) => (
+              <article>
+                <img loading="lazy" src={r.image} alt="" />
+                <div>
+                  <small>
+                    0{i + 1} / {r.name}
+                  </small>
+                  <h3>{r.title}</h3>
+                  <p>{r.text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+        <a class="action" href="/digital-waste-tracking">
+          Explore Digital Waste Tracking{" "}
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M4 16 16 4M4 4H16V16" />
+          </svg>
+        </a>
+      </section>
+    )}
+    <DwtsTimeline />
+    {SHOW_PRICING && <PricingSection />}
+    {SHOW_BROKERS && <BrokerNetwork />}
+    <MarshalCallout />
+    <Faq />
+    <InterestForm client:visible />
+    <nav class="compare" aria-label="Compare homepage designs">
+      {["road", "dispatch", "works", "journal"].map((name, i) => (
+        <a
+          href={`/designs/${name}/`}
+          aria-current={name === design ? "page" : undefined}
+        >
+          0{i + 1} {name}
+        </a>
+      ))}
+    </nav>
+  </main>
+  <SiteFooter />
+</Base>
+<script>
+  import "../../scripts/designs";
+</script>
