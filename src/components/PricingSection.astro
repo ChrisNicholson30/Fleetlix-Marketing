@@ -6,9 +6,8 @@
 // Three things this section has to get right, all of them commercial:
 //   1. Every published figure EXCLUDES VAT and says so. FLEETLIX LTD is VAT
 //      registered; an unqualified price is a misquote to a business buyer.
-//   2. The core/power rule ("Depot unlocks each module's core version, Haulier
-//      unlocks its power version") is the thing that explains the whole ladder,
-//      so it sits at the TOP of the section, not buried under the cards.
+//   2. Show what each plan adds, distinguishing shared functions like
+//      dispatch from features like route planning that depend on the plan.
 //   3. Seats lead with DRIVERS — the only capacity number a yard owner can
 //      answer without checking. Yard/Mechanics/Office follow.
 //
@@ -44,35 +43,19 @@ import {
 import ComplianceTier from "./ComplianceTier.astro";
 import { OPEN_PLAN_SLUGS, OPERATOR_SLUG, SALES_PAUSED } from "../config/checkout";
 
-// The operations core — identical in every plan, because none of it is gated.
-//
-// The routing family and the booking widget landed here in the 2026-08-10
-// pricing audit. All four were being sold as tier unlocks while having ZERO
-// gate call sites: migration 078 built a Depot-gated Rounds surface, 079 deleted
-// it as redundant, the board stayed core for every tier, and the pricing lines
-// outlived the deletion. Gating them now would leave an Operator planning from a
-// flat job list with no driver lanes — which is not a "full operations core".
-// So the card was fixed instead of the code, and these read as what they are:
-// capability every plan gets. Don't promote them back onto a tier unless a real
-// `moduleAtLeast(...)` branch lands with them.
-//
-// The weighbridge went the other way: the app's Operator trim (15 Sep 2026)
-// moved the weighbridge SECTION (tickets, price book, invoices, reports) up to
-// Workshop, where that card names it. The weigh itself stayed core — weighing
-// from the job, the ticket each skip job starts with, and the net weight on the
-// job, the WTN and the DWTS filing — so that is all this line claims now.
+// Common operations tools. Route planning, optimisation and multi-depot
+// routing are separate features described on the applicable cards.
 const core = [
-  "DVSA walk-around checks, offline + replay",
-  "Drag-and-drop dispatch board + live map",
-  "Route optimisation with distance saved",
-  "Multi-depot views once you run two sites",
-  "Weigh-in and waste capture on the job tile",
-  "WTN PDFs with carrier sign-off",
-  "Maintenance, VOR & compliance dates",
   "Online booking requests from your website",
-  "Team messaging",
-  "Public job-tracking links",
-  "Installable, offline-capable PWA",
+  "Drag-and-drop dispatch and live map",
+  "Driver run sheets and proof of delivery",
+  "DVSA walk-around checks with photos",
+  "Vehicle defects, work orders and compliance dates",
+  "Team messaging and customer tracking links",
+  "Invoicing and accounting exports",
+  "Weigh-in and waste records on the job",
+  "Waste Transfer Note PDFs with carrier sign-off",
+  "Offline driver tools that sync when reconnected",
 ];
 
 // While the cards sell term contracts, "Cancel anytime" would be untrue: a
@@ -120,13 +103,13 @@ const stagger = [
       <div class="max-w-2xl">
         <p class="text-xs font-semibold tracking-[0.18em] uppercase text-[color:var(--color-cyan)]" data-reveal>Pricing</p>
         <h2 class="mt-3 font-[family-name:var(--font-display)] font-extrabold text-3xl md:text-4xl lg:text-5xl text-[color:var(--color-graphite)] tracking-tight [--stagger:80ms]" data-reveal="clip">
-          DWTS portal. Operations platform.
+          Choose a plan for your team.
         </h2>
         <p class="mt-4 text-[color:var(--color-slate)] text-lg [--stagger:160ms]" data-reveal>
-          Compliance is a standalone portal for DWTS submissions. The separate
-          operations platform has five plans for running your fleet and business.
-          All prices in
-          GBP and <strong class="font-semibold text-[color:var(--color-graphite)]">exclude VAT</strong>.
+          <a class="underline underline-offset-4" href="#terms">Compare five operations plans</a>{" "}
+          for managing jobs, vehicles and customer accounts. If you only need
+          to file with the Digital Waste Tracking Service (DWTS), choose
+          Fleetlix Compliance. All prices are in GBP and <strong class="font-semibold text-[color:var(--color-graphite)]">exclude VAT</strong>.
         </p>
       </div>
 
@@ -141,8 +124,8 @@ const stagger = [
       <div class="max-w-2xl">
         <h3 class="font-[family-name:var(--font-display)] text-2xl font-bold text-[color:var(--color-graphite)]">The full operations platform</h3>
         <p class="mt-2 text-[color:var(--color-slate)]">
-          From Operator upwards: dispatch, fleet and team workflows, with DWTS included.
-          {SHOW_TERM_CONTRACTS && " On a 24, 36, 48 or 60-month contract, billed monthly by bank transfer and signed online: the longer the term, the lower the monthly price."}
+          Every plan includes online bookings, dispatch, vehicle checks, invoicing and digital waste tracking.
+          {SHOW_TERM_CONTRACTS && " Choose a 24, 36, 48 or 60-month contract. Sign online and pay monthly by bank transfer. Longer terms cost less per month."}
         </p>
       </div>
 
@@ -188,14 +171,6 @@ const stagger = [
       )}
     </div>
 
-    <!-- The rule that explains the whole ladder. Promoted from the footnote it
-         used to be: a buyer who reads this knows which tier they need.
-         It used to read "Depot unlocks each module's core version" — which the
-         cards below disprove, since Workshop visibly holds the portal, CRM and
-         BI cores. A headline a buyer can falsify from the same screen costs
-         more trust than it buys, so it now claims only what the ladder does:
-         the COMMERCIAL modules (weight pricing, credit accounts, brokerage,
-         accounting) genuinely all start at Depot. -->
     <p class="mt-8 flex items-start gap-3 rounded-xl border border-[color:var(--color-graphite)]/12 bg-white px-4 py-3.5 text-sm text-[color:var(--color-slate)] md:text-base [--stagger:240ms]" data-reveal>
       <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-cyan)]/15 text-[color:var(--color-cyan)]">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -203,10 +178,10 @@ const stagger = [
         </svg>
       </span>
       <span>
-        <strong class="font-semibold text-[color:var(--color-graphite)]">Depot unlocks the commercial modules. Haulier unlocks their <em>power</em> versions.</strong>{" "}
-        Workshop adds the weighbridge section and the customer-facing basics —
-        branding, portal, CRM and BI. Nothing is ever taken away as you move up;
-        the modules simply get deeper.
+        <strong class="font-semibold text-[color:var(--color-graphite)]">Each plan includes the one before it.</strong>{" "}
+        Workshop adds online quotes and tools for mechanics. Depot adds recurring
+        jobs and sales tracking. Haulier adds route optimisation and customer
+        bookings through the portal. Network adds routing across multiple depots.
       </span>
     </p>
 
@@ -302,7 +277,7 @@ const stagger = [
           <!-- Capacity. Drivers leads and is set larger: it's the number a yard
                owner can answer without checking, and every step lands on a
                recognisable fleet size. Yard/Mechanics/Office mirror the roles
-               the app actually assigns (Admin is a permission, not a seat).
+               the app assigns to operational roles.
                Rows, not columns — at xl the five-across cards leave ~47px per
                column, which can't fit "Mechanics" at any legible size. -->
           <dl class={`mt-4 rounded-xl px-3.5 divide-y ${
@@ -417,8 +392,8 @@ const stagger = [
     </div>
 
     <p class="mt-6 text-sm text-[color:var(--color-slate)]/80" data-reveal>
-      Seat limits are enforced in the database, not just the UI. Admin is a
-      permission an Office or Yard user holds — it never costs a seat.
+      The seat counts above cover drivers, yard staff, mechanics and office staff.
+      Customer portal logins don’t use staff seats.
       {SHOW_TERM_CONTRACTS
         ? " A contract runs for its full term, with the first month paid before your account goes live, and VAT is added to each invoice. Limited companies are checked with Companies House. Contracts are under the law of England and Wales, Scots law for a business in Scotland, or Northern Irish law for a business in Northern Ireland."
         : " Annual plans are billed once, up front; VAT is added at checkout."}
@@ -428,7 +403,7 @@ const stagger = [
     <div class="mt-12 grid lg:grid-cols-12 gap-5" data-reveal>
       <div class="lg:col-span-8 rounded-2xl bg-white border border-[color:var(--color-mist)] p-6 md:p-7">
         <p class="font-[family-name:var(--font-display)] font-bold text-[color:var(--color-graphite)]">
-          In every operations plan — the full operations core
+          Included in every operations plan
         </p>
         <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
           {core.map((label) => (
@@ -442,7 +417,7 @@ const stagger = [
         </div>
       </div>
 
-      <!-- DWTS: compliance is the floor, not a feature -->
+      <!-- Filing is included in each operations plan. -->
       <div class="lg:col-span-4 rounded-2xl bg-[color:var(--color-graphite)] text-white p-6 md:p-7 flex flex-col">
         <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[color:var(--color-cyan)]/15 text-[color:var(--color-cyan)] ring-1 ring-[color:var(--color-cyan)]/25">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -451,12 +426,12 @@ const stagger = [
           </svg>
         </span>
         <p class="mt-4 font-[family-name:var(--font-display)] font-bold text-lg">
-          DWTS is the floor, not a feature.
+          Digital waste tracking is included.
         </p>
         <p class="mt-2 text-sm text-white/70 leading-relaxed">
-          DEFRA Digital Waste Tracking is a legal mandate — so every operations plan
-          submits to DWTS, from Operator up. Only the monthly submission
-          allowance scales with tier; the capability never does.
+          You can submit digital waste records from any operations plan.
+          Your plan sets the monthly allowance. You don’t need a separate
+          Fleetlix Compliance subscription.
         </p>
         <a href="/digital-waste-tracking" class="group mt-auto pt-4 inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--color-cyan)] hover:text-white transition-colors">
           See the deadlines

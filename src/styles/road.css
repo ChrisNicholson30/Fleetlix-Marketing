@@ -181,7 +181,14 @@ html:has(.road dialog[open]) {
 }
 .story h2 {
   font-size: clamp(45px, 5vw, 85px);
-  margin-bottom: 56px;
+  margin-bottom: 20px;
+}
+.platform-intro {
+  max-width: 67ch;
+  margin-bottom: clamp(30px, 4vw, 56px);
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.55;
+  color: var(--color-slate);
 }
 .chapters {
   display: grid;
@@ -318,9 +325,6 @@ html:has(.road dialog[open]) {
   }
   .story {
     padding-block: 65px;
-  }
-  .story h2 {
-    margin-bottom: 30px;
   }
   .chapters {
     grid-template-columns: 1fr;
@@ -460,7 +464,7 @@ html:has(.road dialog[open]) {
       box-shadow 0.32s,
       scale 0.16s;
   }
-  .road .cinema .action {
+  .road .action[href^="#"] {
     --arrow-x: 0%;
     --arrow-y: 120%;
   }

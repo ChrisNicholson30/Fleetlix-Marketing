@@ -661,7 +661,7 @@ Cloudflare **Email Routing** has one route: `contact@fleetlix.com` → `chris@cn
   - `src/pages/index.astro` emits a single homepage **`@graph`** before `</body>` — **WebSite** (`#website`), **SoftwareApplication** (`#software`: product, pricing, audience, features), and **FAQPage** (`#faq`). Both reference the sitewide Organization via `@id`. One `@graph` = one inline script = one CSP hash.
   - `src/pages/digital-waste-tracking.astro` emits its own `@graph` — **Article** (`#article`), **FAQPage** (`#faq`) and **BreadcrumbList** (`#breadcrumbs`) — again referencing the sitewide Organization as author and publisher. Its FAQ entities are generated from `dwtsFaqItems` in `src/config/dwts.ts`, the same array the visible accordion renders.
   - The visible FAQ accordion (`Faq.astro`) and its schema both read `src/config/faq.ts`, so the structured data can never drift from the on-page copy. Edit the Q&A in one place.
-- **Target keywords:** the homepage `<title>` and `<meta description>` lead with "waste & haulage software" / "UK skip-hire and fleet operators". Keep titles ≤ ~60 chars and descriptions ≤ ~160 so they don't truncate in the SERP. When you write new homepage copy, keep these phrases findable without it reading like SEO sludge.
+- **Homepage positioning** — lead with fleet management and operations software. Use specific examples from dispatch, vehicle maintenance, customer service and billing. Keep waste tracking, the Broker Network and Marshal distinct. The homepage uses the default title and description in `Base.astro` for search and its own Run It All text for sharing.
 
 Both JSON-LD scripts (the sitewide Organization and the homepage `@graph`) contribute to the CSP `script-src` hash list — see below.
 
