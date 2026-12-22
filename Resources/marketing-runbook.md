@@ -210,9 +210,9 @@ nothing here will notice when it drifts from the page it sits beside.
 It is generated from `Resources/security/` in the **Fleetlix operations repo**,
 where `content.mjs` is the source of truth and `build.mjs` renders it:
 
-**Check the generator copy before rebuilding.** The marketing PDF and page were
-updated to OpenAI on 30 September 2026; the separate generator may still carry
-older provider wording. Bring its content and pagination up to date first.
+**Check the generator copy before rebuilding.** The page and PDF were synced at
+v1.4 (22 December 2026). Compare `content.mjs` with the page before the next
+rebuild.
 
 ```bash
 cd <app-repo>/Resources/security && npm install

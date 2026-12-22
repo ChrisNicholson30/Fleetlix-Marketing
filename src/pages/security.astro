@@ -48,7 +48,7 @@ const architecture = [
   },
   {
     label: "The data",
-    body: "A managed PostgreSQL database (Supabase) in the EU for records, and Cloudflare R2 object storage in Western Europe for photographs and signatures. Nothing else stores your operational data.",
+    body: "A managed PostgreSQL database (Supabase) in the EU for records, and Cloudflare R2 object storage in the United States for photographs and signatures. An independent encrypted backup of both is held in London (see section 10).",
   },
 ];
 
@@ -87,7 +87,7 @@ const jsonLd = {
 
 <Base
   title="App & Data Security | Fleetlix"
-  description="How Fleetlix protects operator, driver and customer data — database-enforced tenant isolation, per-tenant media encryption, UK and EU data residency."
+  description="How Fleetlix protects operator, driver and customer data — database-enforced tenant isolation, per-tenant media encryption, and where your data is held."
 >
   <Header />
 
@@ -463,17 +463,21 @@ const jsonLd = {
               </li>
               <li>
                 <strong>A strict Content Security Policy is enforced, not merely
-                reported.</strong> Scripts may load only from our own origin;
-                inline script is refused outright. This is the control that turns
-                most cross-site-scripting attempts into a blocked request rather
-                than an incident.
+                reported.</strong> Scripts may load only from our own origin and two
+                named providers: Apple Maps, for address search, and Cloudflare
+                Turnstile, the bot check on sign-up and demo pages. Card pages are
+                kept separate, with their own policy that admits Blink Payment's
+                script and, where offered, Apple Pay. Inline script is refused
+                outright in the app. This is the control that turns most
+                cross-site-scripting attempts into a blocked request rather than an
+                incident.
               </li>
               <li>
                 <strong>The browser's outbound allow-list is short and
-                deliberate:</strong> our own origin, our database, our map tile
-                provider and the UK postcode lookup. Anything else — an injected
-                tracker, an exfiltration attempt to an attacker's server — is
-                blocked by the policy.
+                deliberate:</strong> our own services, our database, our map tile
+                provider, the UK postcode lookup, Apple Maps and our error-reporting
+                provider, Sentry. A connection to anywhere else, such as an injected
+                tracker's server, is blocked by the policy.
               </li>
               <li>
                 <strong>Framing is refused</strong>{" "}
@@ -484,9 +488,18 @@ const jsonLd = {
               </li>
               <li>
                 <strong>Device permissions are locked down at the page
-                level.</strong> The camera and location are available only to our
-                own code and only where the feature needs them; microphone,
-                payment API and USB access are switched off entirely.
+                level.</strong> The camera, microphone and location are available
+                only to our own code and only where a feature needs them; payment
+                API and USB access are switched off (the payment API stays on only
+                for Apple Pay on card pages).
+              </li>
+              <li>
+                <strong>The microphone is used only for LIX dictation.</strong>{" "}
+                It opens when a user taps to dictate and closes when they stop,
+                finish speaking or leave the screen. The browser's own speech
+                service turns the speech into text, which can mean sending the
+                audio to the browser's maker, such as Apple or Google. Fleetlix
+                receives only the text.
               </li>
               <li>
                 <strong>Supporting headers:</strong>{" "}
@@ -615,24 +628,25 @@ const jsonLd = {
                 rotating one does not disturb the others.
               </li>
               <li>
-                <strong>Payment webhooks are verified by signature before any
-                state is changed.</strong> A redirect back from a payment page is
-                treated as a hint, never as evidence — only a signed webhook
-                settles a payment record.
+                <strong>A payment notification is never taken as proof.</strong>{" "}
+                It only tells us which payment to re-check; the result is always
+                read back from the processor's own API before a record changes. A
+                redirect back from a payment page is likewise a hint, never
+                evidence.
               </li>
               <li>
                 <strong>Payments settle directly to the operator.</strong> Card
-                processing runs through Stripe Connect against the operator's own
-                Stripe account. Fleetlix never holds customer money and never
-                stores an operator's Stripe secret key — only an account pointer
-                that is useless without our own platform credential. Card details
-                never touch Fleetlix systems.
+                payments are taken by Blink Payment on the operator's own merchant
+                account; Fleetlix never holds customer money.{" "}
+                <strong>Card numbers are tokenised by Blink</strong>: only a
+                single-use token reaches us, and we keep just the last four
+                digits. Payment keys are held encrypted in the database vault.
               </li>
               <li>
                 <strong>The account-linking flow is signed.</strong> The state
-                parameter carried through the payment-provider handshake is
+                parameter carried through the accounting-software handshake is
                 HMAC-signed with a ten-minute lifetime and compared in constant
-                time, so it cannot be used to attach someone else's payment
+                time, so it cannot be used to attach someone else's accounting
                 account to your operation.
               </li>
               <li>
@@ -836,74 +850,65 @@ const jsonLd = {
 
           <PolicySection id="ai" title="Use of artificial intelligence">
             <p>
-              Fleetlix uses OpenAI for optional assistance in defined workflows.
-              Each feature has an account-level switch, and new processing starts
-              only after the notice period described in the application.
+              Fleetlix uses AI in a small number of bounded workflows. This
+              section explains what each one sends, when it is available, and
+              which decisions remain with a person or a fixed reference table.
             </p>
             <ul class="policy-list">
               <li>
-                <strong>LIX is an in-app guide.</strong> It sends a user's question,
-                recent conversation and the section, screen, role and plan it was
-                asked from to OpenAI. LIX cannot read or change account records.
+                <strong>The in-app guide (LIX)</strong> answers users' questions
+                using Anthropic's Claude Haiku 5.5 model. It receives the
+                question, recent conversation, and the section, screen, role and
+                plan it was asked from; the user's name and email address are not
+                sent. Fleetlix deletes guide conversations after 90 days.
               </li>
               <li>
-                <strong>Additional assists start no earlier than 31 October
-                2026.</strong> Where enabled, OpenAI may read Scan photographs and
-                PDFs of paperwork, review mirror-entry waste notes, and suggest
-                spreadsheet import matches from headers and selected values. A
-                person reviews the results.
+                <strong>Scan, import matching and hazardous-waste review</strong>{" "}
+                also use Anthropic. Scan reads photographs and PDFs of paperwork;
+                import matching suggests spreadsheet column matches; and
+                hazardous-waste review considers notes on mirror-entry waste codes.
               </li>
               <li>
-                <strong>Hazardous-waste review asks one narrow question.</strong>
-                Where a load carries a European Waste Catalogue code that could
-                be hazardous or not depending on content (a "mirror entry"), the
-                system asks OpenAI's GPT-6 Sol model whether the operator's own
-                notes indicate a competent person should review it.
+                <strong>LIX also reads photographs of loads in two optional
+                features.</strong> Tip Scan estimates what a tipped load is made of;
+                it is a paid add-on that an administrator must switch on. The trade
+                waste photo check looks at up to three of a driver's photographs
+                when a collection problem is reported. Both send Anthropic the
+                photographs with the container and waste stream names; Tip Scan adds
+                your material names, and the photo check adds the reason reported.
+                Customer names and addresses are not added, but a photograph can
+                include whatever was in view. The results are advice: a tip report
+                is recorded only when a person submits it.
               </li>
               <li>
-                <strong>The model never picks the waste code.</strong>{" "}
+                <strong>The model never chooses a waste code.</strong>{" "}
                 Classification comes from a fixed reference table of official
-                codes; a model cannot emit a code that does not exist. The model
-                only ever answers a review question about a code a human already
-                chose.
+                codes. For a mirror entry with operator notes, AI review can only
+                relax a review flag; it cannot raise one or produce a false
+                negative. Absolute-entry codes and note-free mirror entries are
+                answered locally and do not reach the API.
               </li>
               <li>
-                <strong>The model can only ever relax an alarm, never raise
-                one.</strong> Every load with a mirror-entry code is flagged for
-                review by rule before the model is consulted. The database refuses
-                to record an AI-sourced alarm at all. Every failure mode — no
-                credential, network error, timeout, refusal, malformed output, low
-                confidence — leaves the flag raised. There is no failure that
-                produces a false negative.
+                <strong>What else is sent depends on the feature:</strong> the
+                guide's question and limited conversation context; Scan's selected
+                document pages; spreadsheet headers and selected distinct values;
+                or, for hazard review, the waste code, its reference description and
+                the operator's notes. Hazard review sends no customer contact
+                details, pricing, signatures or driver personal data.
               </li>
               <li>
-                <strong>Absolute-entry codes and notes-free loads never reach the
-                API.</strong> They are answered locally, so most jobs are never sent
-                anywhere.
+                <strong>A person remains responsible for the result.</strong> Scan
+                and import suggestions are reviewed by the operator. Each feature
+                has an account-level switch, and a failed or unavailable hazard
+                review leaves the flag raised for a person.
               </li>
               <li>
-                <strong>For hazardous-waste review, what is sent is the waste
-                code, the reference description and the operator's own notes for
-                that load.</strong> No customer
-                contact details, no pricing, no photographs, no signatures, no
-                personal data about drivers.
-              </li>
-              <li>
-                <strong>Every call is audited</strong> — source, outcome, tokens and
-                latency — and a call that never happened is recorded as such, so
-                the record shows what was and was not sent.
-              </li>
-              <li>
-                <strong>There is a per-tenant off switch for hazardous-waste
-                review.</strong> An operator can disable the feature entirely
-                without a code change; the review flag then simply stays raised
-                for a human.
-              </li>
-              <li>
-                <strong>OpenAI does not use API data to train its models by
-                default</strong>, and Fleetlix has not opted in. OpenAI may retain
-                abuse-monitoring logs for up to 30 days, unless the law requires
-                longer.
+                <strong>Provider and retention.</strong> Anthropic has provided
+                every AI feature in Fleetlix since 16 December 2026, and processes
+                these requests in the United States. It does not use API data to
+                train its models and deletes submitted data within 30 days, unless
+                it must keep it longer to enforce its usage policy or by law.
+                Fleetlix itself deletes LIX conversations after 90 days.
               </li>
             </ul>
           </PolicySection>
@@ -940,8 +945,9 @@ const jsonLd = {
               <strong class="font-semibold text-[color:var(--color-graphite)]">Notable by
               absence:</strong> there is no analytics, advertising, session-recording
               or tag-management provider in this list, because there is none in
-              the product. The application loads no third-party script and makes
-              no request a user did not cause.
+              the product. Scripts from outside Fleetlix are limited to Apple
+              Maps, Cloudflare Turnstile and, on card pages, Blink Payment and
+              Apple Pay (see section 5).
             </p>
             <p>
               We will give reasonable notice of a material change to this list.
@@ -1000,9 +1006,10 @@ const jsonLd = {
 
             <h3 class="policy-subhead">International transfers</h3>
             <p>
-              Operational records are held in the UK and EU. A small number of
-              sub-processors listed in section 14 operate from the United States;
-              those transfers rely on the UK Addendum to the EU Standard
+              The database is held in the EU and backups in the UK. Photographs
+              and signatures are stored in the United States, and some other
+              sub-processors listed in section 14 also operate from there; those
+              transfers rely on the UK Addendum to the EU Standard
               Contractual Clauses and, where applicable, the provider's Data
               Privacy Framework certification.
             </p>

@@ -20,9 +20,9 @@
 // the same split digital-waste-tracking.astro uses.
 
 export const DOC = {
-  version: "1.2",
-  issued: "30 September 2026",
-  issuedIso: "2026-09-30",
+  version: "1.4",
+  issued: "22 December 2026",
+  issuedIso: "2026-12-22",
   classification: "Public",
   /** Everything on this page routes here — reports, DPAs, sub-processor notices. */
   contact: "security@fleetlix.com",
@@ -38,7 +38,7 @@ export const DOC = {
    * commit, or the download starts contradicting the page it sits on.
    */
   pdf: "/fleetlix-app-and-data-security.pdf",
-  pdfPages: 15,
+  pdfPages: 16,
 } as const;
 
 /* ------------------------------------------------------------------ *
@@ -76,15 +76,15 @@ export const glance: Glance[] = [
   {
     label: "Tracking",
     headline: "None",
-    body: "No analytics, advertising or session-recording scripts. The app makes no third-party requests a driver did not ask for.",
+    body: "No analytics, advertising or session-recording scripts. The outside services the app does use are listed in section 14.",
     href: "#sub-processors",
     accent: "cyan",
     icon: `<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>`,
   },
   {
     label: "Residency",
-    headline: "UK and EU",
-    body: "Database in the EU, object storage in Western Europe. Statutory waste records do not leave the region.",
+    headline: "UK, EU and US",
+    body: "Database in the EU, backups in London. Photographs and signatures are stored in the US, encrypted under a key derived for your account alone.",
     href: "#gdpr",
     accent: "amber",
     icon: `<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/>`,
@@ -165,19 +165,19 @@ export const subProcessors: SubProcessor[] = [
   {
     provider: "Cloudflare",
     purpose: "Application hosting, edge API, R2 object storage",
-    data: "Application traffic; photographs and signatures",
-    region: "Western Europe (storage); global edge",
+    data: "Application traffic; photographs and signatures; Fleetlix contract documents",
+    region: "US (photographs and signatures); Western Europe (contract documents); global edge",
   },
   {
-    provider: "Stripe",
-    purpose: "Subscription billing, and card payments to the operator",
-    data: "Billing contact and payment details. Card data is handled by Stripe, never by Fleetlix",
-    region: "EU / US (Stripe DPF)",
+    provider: "Blink Payment",
+    purpose: "Card payments and pay links to the operator (Fleetlix Pay)",
+    data: "Payer name, amount and card. Card numbers are tokenised by Blink and never reach Fleetlix",
+    region: "UK",
   },
   {
-    provider: "OpenAI",
-    purpose: "Optional LIX guide, document Scan, hazardous-waste review and spreadsheet import matching (§13)",
-    data: "Questions and recent chat; scanned paperwork; waste code and notes; spreadsheet headers and selected values",
+    provider: "Anthropic",
+    purpose: "LIX (including Tip Scan and trade waste photo checks), Scan, spreadsheet import suggestions and hazardous-waste review assistance (§13)",
+    data: "Questions and limited conversation context; selected paperwork pages; photographs of loads; spreadsheet headers and selected values; or the waste code, reference description and operator notes",
     region: "US",
   },
   {
@@ -203,6 +203,30 @@ export const subProcessors: SubProcessor[] = [
     purpose: "Off-platform backup of the database and object storage (§10)",
     data: "Nightly encrypted copy of all operational records, photographs and signatures",
     region: "UK (eu-west-2, London)",
+  },
+  {
+    provider: "GitHub",
+    purpose: "Runs the nightly backup and the monthly restore test",
+    data: "Backup data passes through and is not kept",
+    region: "US",
+  },
+  {
+    provider: "Sentry",
+    purpose: "Application error reporting",
+    data: "Error details, with the account ID and role. No names or email addresses are attached, and screens are not recorded",
+    region: "EU (Germany)",
+  },
+  {
+    provider: "Apple",
+    purpose: "Address search (Apple Maps)",
+    data: "The address being searched for",
+    region: "US",
+  },
+  {
+    provider: "Google Workspace",
+    purpose: "Fleetlix's support and billing mailboxes",
+    data: "Emails you exchange with us",
+    region: "US / EU",
   },
   {
     provider: "OpenStreetMap",
