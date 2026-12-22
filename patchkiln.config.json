@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 3,
+  "policyVersion": "fleetlix-marketing-v1",
+  "defaultBase": "origin/main",
+  "profiles": {
+    "local": {
+      "mode": "local",
+      "maxLocalMs": 300000,
+      "checks": [
+        {
+          "id": "build-and-verify",
+          "label": "Production build, then script security and plan wording",
+          "executable": "bash",
+          "args": ["-euo", "pipefail", "-c", "pnpm build && node scripts/check-built-site.mjs"],
+          "result": "exit-code",
+          "timeoutMs": 240000,
+          "requiredInputs": ["scripts/check-built-site.mjs", "public/_headers", "package.json", "pnpm-lock.yaml", "astro.config.mjs"]
+        },
+        {
+          "id": "prices-match-app",
+          "label": "Term prices match the live app",
+          "executable": "node",
+          "args": ["--experimental-strip-types", "scripts/check-term-prices.ts", "--url", "https://fleetlix.app/api/plans"],
+          "result": "exit-code",
+          "timeoutMs": 60000,
+          "requiredInputs": ["scripts/check-term-prices.ts", "src/config/pricing.ts", "src/config/contractTerms.ts"]
+        }
+      ]
+    }
+  }
+}
