@@ -488,10 +488,18 @@ const jsonLd = {
               </li>
               <li>
                 <strong>Device permissions are locked down at the page
-                level.</strong> The camera and location are available only to our
-                own code and only where the feature needs them; microphone,
-                payment API and USB access are switched off (the payment API
-                stays on only for Apple Pay on card pages).
+                level.</strong> The camera, microphone and location are available
+                only to our own code and only where a feature needs them; payment
+                API and USB access are switched off (the payment API stays on only
+                for Apple Pay on card pages).
+              </li>
+              <li>
+                <strong>The microphone is used only for LIX dictation.</strong>{" "}
+                It opens when a user taps to dictate and closes when they stop,
+                finish speaking or leave the screen. The browser's own speech
+                service turns the speech into text, which can mean sending the
+                audio to the browser's maker, such as Apple or Google. Fleetlix
+                receives only the text.
               </li>
               <li>
                 <strong>Supporting headers:</strong>{" "}
