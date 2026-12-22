@@ -210,10 +210,9 @@ nothing here will notice when it drifts from the page it sits beside.
 It is generated from `Resources/security/` in the **Fleetlix operations repo**,
 where `content.mjs` is the source of truth and `build.mjs` renders it:
 
-**Check the generator copy before rebuilding.** The page and PDF were synced to
-the generator's v1.3 (16 December 2026: Blink Payment for Fleetlix Pay, Anthropic
-for AI). Compare `content.mjs` with the page before the next rebuild. Known gap:
-the page lists the AWS backup (sections 10 and 14) and the generator does not.
+**Check the generator copy before rebuilding.** The page and PDF were synced at
+v1.4 (22 December 2026). Compare `content.mjs` with the page before the next
+rebuild.
 
 ```bash
 cd <app-repo>/Resources/security && npm install
