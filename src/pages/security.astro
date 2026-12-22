@@ -486,7 +486,8 @@ const jsonLd = {
                 <strong>Device permissions are locked down at the page
                 level.</strong> The camera and location are available only to our
                 own code and only where the feature needs them; microphone,
-                payment API and USB access are switched off entirely.
+                payment API and USB access are switched off (the payment API
+                stays on only for Apple Pay on card pages).
               </li>
               <li>
                 <strong>Supporting headers:</strong>{" "}
@@ -615,24 +616,25 @@ const jsonLd = {
                 rotating one does not disturb the others.
               </li>
               <li>
-                <strong>Payment webhooks are verified by signature before any
-                state is changed.</strong> A redirect back from a payment page is
-                treated as a hint, never as evidence — only a signed webhook
-                settles a payment record.
+                <strong>A payment notification is never taken as proof.</strong>{" "}
+                It only tells us which payment to re-check; the result is always
+                read back from the processor's own API before a record changes. A
+                redirect back from a payment page is likewise a hint, never
+                evidence.
               </li>
               <li>
                 <strong>Payments settle directly to the operator.</strong> Card
-                processing runs through Stripe Connect against the operator's own
-                Stripe account. Fleetlix never holds customer money and never
-                stores an operator's Stripe secret key — only an account pointer
-                that is useless without our own platform credential. Card details
-                never touch Fleetlix systems.
+                payments are taken by Blink Payment on the operator's own merchant
+                account; Fleetlix never holds customer money.{" "}
+                <strong>Card numbers are tokenised by Blink</strong>: only a
+                single-use token reaches us, and we keep just the last four
+                digits. Payment keys are held encrypted in the database vault.
               </li>
               <li>
                 <strong>The account-linking flow is signed.</strong> The state
-                parameter carried through the payment-provider handshake is
+                parameter carried through the accounting-software handshake is
                 HMAC-signed with a ten-minute lifetime and compared in constant
-                time, so it cannot be used to attach someone else's payment
+                time, so it cannot be used to attach someone else's accounting
                 account to your operation.
               </li>
               <li>
@@ -836,74 +838,53 @@ const jsonLd = {
 
           <PolicySection id="ai" title="Use of artificial intelligence">
             <p>
-              Fleetlix uses OpenAI for optional assistance in defined workflows.
-              Each feature has an account-level switch, and new processing starts
-              only after the notice period described in the application.
+              Fleetlix uses AI in a small number of bounded workflows. This
+              section explains what each one sends, when it is available, and
+              which decisions remain with a person or a fixed reference table.
             </p>
             <ul class="policy-list">
               <li>
-                <strong>LIX is an in-app guide.</strong> It sends a user's question,
-                recent conversation and the section, screen, role and plan it was
-                asked from to OpenAI. LIX cannot read or change account records.
+                <strong>The in-app guide (LIX)</strong> answers users' questions
+                using Anthropic's Claude Haiku 5.5 model. It receives the
+                question, recent conversation, and the section, screen, role and
+                plan it was asked from; the user's name and email address are not
+                sent. Fleetlix deletes guide conversations after 90 days.
               </li>
               <li>
-                <strong>Additional assists start no earlier than 31 October
-                2026.</strong> Where enabled, OpenAI may read Scan photographs and
-                PDFs of paperwork, review mirror-entry waste notes, and suggest
-                spreadsheet import matches from headers and selected values. A
-                person reviews the results.
+                <strong>Additional assists are date-gated.</strong> Scan can read
+                photographs and PDFs of paperwork; import matching suggests
+                spreadsheet column matches; and hazardous-waste review considers
+                notes on mirror-entry waste codes. These additional calls are not
+                enabled before 31 October 2026, after the customer notice period.
               </li>
               <li>
-                <strong>Hazardous-waste review asks one narrow question.</strong>
-                Where a load carries a European Waste Catalogue code that could
-                be hazardous or not depending on content (a "mirror entry"), the
-                system asks OpenAI's GPT-6 Sol model whether the operator's own
-                notes indicate a competent person should review it.
-              </li>
-              <li>
-                <strong>The model never picks the waste code.</strong>{" "}
+                <strong>The model never chooses a waste code.</strong>{" "}
                 Classification comes from a fixed reference table of official
-                codes; a model cannot emit a code that does not exist. The model
-                only ever answers a review question about a code a human already
-                chose.
+                codes. For a mirror entry with operator notes, AI review can only
+                relax a review flag; it cannot raise one or produce a false
+                negative. Absolute-entry codes and note-free mirror entries are
+                answered locally and do not reach the API.
               </li>
               <li>
-                <strong>The model can only ever relax an alarm, never raise
-                one.</strong> Every load with a mirror-entry code is flagged for
-                review by rule before the model is consulted. The database refuses
-                to record an AI-sourced alarm at all. Every failure mode — no
-                credential, network error, timeout, refusal, malformed output, low
-                confidence — leaves the flag raised. There is no failure that
-                produces a false negative.
+                <strong>What is sent depends on the feature:</strong> the guide's
+                question and limited conversation context; Scan's selected
+                document pages; spreadsheet headers and selected distinct values;
+                or, for hazard review, the waste code, its reference description
+                and the operator's notes. Hazard review sends no customer contact
+                details, pricing, signatures or driver personal data.
               </li>
               <li>
-                <strong>Absolute-entry codes and notes-free loads never reach the
-                API.</strong> They are answered locally, so most jobs are never sent
-                anywhere.
+                <strong>A person remains responsible for the result.</strong> Scan
+                and import suggestions are reviewed by the operator. Each feature
+                has an account-level switch, and a failed or unavailable hazard
+                review leaves the flag raised for a person.
               </li>
               <li>
-                <strong>For hazardous-waste review, what is sent is the waste
-                code, the reference description and the operator's own notes for
-                that load.</strong> No customer
-                contact details, no pricing, no photographs, no signatures, no
-                personal data about drivers.
-              </li>
-              <li>
-                <strong>Every call is audited</strong> — source, outcome, tokens and
-                latency — and a call that never happened is recorded as such, so
-                the record shows what was and was not sent.
-              </li>
-              <li>
-                <strong>There is a per-tenant off switch for hazardous-waste
-                review.</strong> An operator can disable the feature entirely
-                without a code change; the review flag then simply stays raised
-                for a human.
-              </li>
-              <li>
-                <strong>OpenAI does not use API data to train its models by
-                default</strong>, and Fleetlix has not opted in. OpenAI may retain
-                abuse-monitoring logs for up to 30 days, unless the law requires
-                longer.
+                <strong>Provider and retention.</strong> Anthropic processes these
+                requests in the United States. It does not use API data to train
+                its models and deletes submitted data within 30 days, unless it
+                must keep it longer to enforce its usage policy or by law. Fleetlix
+                itself deletes LIX conversations after 90 days.
               </li>
             </ul>
           </PolicySection>

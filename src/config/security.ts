@@ -20,9 +20,9 @@
 // the same split digital-waste-tracking.astro uses.
 
 export const DOC = {
-  version: "1.2",
-  issued: "30 September 2026",
-  issuedIso: "2026-09-30",
+  version: "1.3",
+  issued: "16 December 2026",
+  issuedIso: "2026-12-16",
   classification: "Public",
   /** Everything on this page routes here — reports, DPAs, sub-processor notices. */
   contact: "security@fleetlix.com",
@@ -169,15 +169,15 @@ export const subProcessors: SubProcessor[] = [
     region: "Western Europe (storage); global edge",
   },
   {
-    provider: "Stripe",
-    purpose: "Subscription billing, and card payments to the operator",
-    data: "Billing contact and payment details. Card data is handled by Stripe, never by Fleetlix",
-    region: "EU / US (Stripe DPF)",
+    provider: "Blink Payment",
+    purpose: "Card payments and pay links to the operator (Fleetlix Pay)",
+    data: "Payer name, amount and card. Card numbers are tokenised by Blink and never reach Fleetlix",
+    region: "UK",
   },
   {
-    provider: "OpenAI",
-    purpose: "Optional LIX guide, document Scan, hazardous-waste review and spreadsheet import matching (§13)",
-    data: "Questions and recent chat; scanned paperwork; waste code and notes; spreadsheet headers and selected values",
+    provider: "Anthropic",
+    purpose: "LIX, Scan, spreadsheet import suggestions and hazardous-waste review assistance (§13)",
+    data: "Questions and limited conversation context; selected paperwork pages; spreadsheet headers and selected values; or the waste code, reference description and operator notes",
     region: "US",
   },
   {
