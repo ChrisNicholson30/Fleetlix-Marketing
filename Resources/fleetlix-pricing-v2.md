@@ -109,6 +109,7 @@ in the operations core (ungated, everyone gets it) or in _Coming_ (unbuilt).
 
 - Branded invoice PDFs
 - Read-only customer portal
+- Unlimited customer portal users (every plan from here up; never a staff seat)
 - CRM contacts
 - Basic BI counts
 - ~~Basic online cart~~ — _removed._ No basic-vs-paid distinction exists in code.

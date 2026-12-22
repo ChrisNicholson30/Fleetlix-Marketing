@@ -90,6 +90,7 @@ export const TIERS: Tier[] = [
       "Weighbridge tickets, pricing and invoices",
       "Quotes with online acceptance",
       "Customer contacts and read-only portal",
+      "Unlimited customer portal users",
       "Branded invoice PDFs",
       "Basic reporting",
     ],

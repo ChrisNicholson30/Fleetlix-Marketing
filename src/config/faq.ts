@@ -62,7 +62,7 @@ export const faqItems: FaqItem[] = [
   {
     question: "How are user seats counted?",
     answer:
-      `Each operations plan lists the seats available for drivers, yard staff, mechanics and office staff. One owner login is included outside the staff total. Customer portal logins don’t use staff seats. The standalone Fleetlix Compliance portal includes ${COMPLIANCE.users} users for digital waste records only.`,
+      `Each operations plan lists the seats available for drivers, yard staff, mechanics and office staff. One owner login is included outside the staff total. From Workshop, customer portal users are unlimited and don’t use staff seats. The standalone Fleetlix Compliance portal includes ${COMPLIANCE.users} users for digital waste records only.`,
   },
   {
     question: "Does Fleetlix support haulage operators?",
