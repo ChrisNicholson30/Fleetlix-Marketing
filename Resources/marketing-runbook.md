@@ -168,6 +168,8 @@ The Road homepage uses three muted previews from `src/assets/road`. They loop wh
 
 The native player uses `preload="none"`. The MP4 and English WebVTT captions live in `public/media/road/`. Keep the web cut below the Cloudflare Pages file size limit. When replacing it, update the nine chapter times, duration, publication date and structured data in `src/pages/walkthrough.astro`, the captions and the poster in `src/assets/road/`. Verify the VideoObject hash in `public/_headers` and check that a ranged GET of the MP4 returns HTTP 206 before testing chapter seeks on mobile and desktop.
 
+The narration is the ElevenLabs voice **Bell** (Scottish, AI-generated, owner's own voice design), recorded on 24 December 2026 with `eleven_v4`. The script is the caption text. To re-voice the film, separate the music from the MP4, generate the narration, start each paragraph at its existing caption time, copy the video stream unchanged and retime the captions. The speech prompt spells "Jo" as "Joe", because Bell misreads the shorter form.
+
 ## Live training room
 
 Added on 1 October 2026 at the owner's explicit request. `/training` embeds
