@@ -19,7 +19,10 @@ const chapters = [
   { at: 289, title: "Wrap-up" },
 ];
 const time = (t: number) => Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
-const videoUrl = "/media/road/fleetlix-walkthrough.mp4";
+// The MP4 keeps its filename and is cached for hours, so the date in the URL is
+// what makes returning visitors fetch a new cut.
+const published = "2026-12-24";
+const videoUrl = `/media/road/fleetlix-walkthrough.mp4?v=${published}`;
 const description = "Follow a skip hire booking through dispatch, driver checks, the weighbridge, transfer notes, invoicing and the customer portal.";
 const jsonLd = {
   "@context": "https://schema.org",
@@ -30,7 +33,7 @@ const jsonLd = {
       name: "Fleetlix product walkthrough",
       description,
       thumbnailUrl: new URL(poster.src, Astro.site).href,
-      uploadDate: "2026-12-13",
+      uploadDate: published,
       duration: "PT5M",
       contentUrl: new URL(videoUrl, Astro.site).href,
       embedUrl: "https://fleetlix.com/walkthrough",
