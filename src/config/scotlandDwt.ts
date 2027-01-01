@@ -69,15 +69,6 @@ export function filingDeadline(receivedYmd: string, holidays: readonly string[])
   return day.toISOString().slice(0, 10);
 }
 
-/** Rendered only when SHOW_TRS_REFERENCE is true. TODO(TRS): wording to be
- *  agreed with TRS before the flag is turned on. */
-export const TRS_REFERENCE = {
-  name: "TRS",
-  place: "Bathgate, West Lothian",
-  quote: "TODO(TRS): agreed quote goes here.",
-  attribution: "TODO(TRS): name and role",
-} as const;
-
 /**
  * Screen recordings for the four "How Fleetlix does it" cards. Drop an MP4 in
  * public/media/scotland-dwt/ and set its path here; until then each card shows

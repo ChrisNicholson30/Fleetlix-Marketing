@@ -13,6 +13,7 @@ import MarshalCallout from "../components/MarshalCallout.astro";
 import { SHOW_BROKERS, SHOW_PRICING } from "../config/featureFlags";
 import { Image } from "astro:assets";
 import highlands from "../assets/road/highlands.png";
+import Testimonial from "../components/Testimonial.astro";
 import RoadDemos from "../components/RoadDemos.astro";
 import "../styles/road.css";
 import { faqItems } from "../config/faq";
@@ -174,6 +175,11 @@ const homepageJsonLd = {
         </div>
       </section>
     </div>
+    <section class="bg-white" id="customers" aria-label="What our customers say">
+      <div class="mx-auto w-[var(--page-width)] py-14 md:py-20">
+        <Testimonial />
+      </div>
+    </section>
     <section class="story" id="product">
       <div class="kicker">The platform</div>
       <h2>From booking to invoice.</h2>
