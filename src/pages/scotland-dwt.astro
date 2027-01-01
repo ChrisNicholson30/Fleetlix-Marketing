@@ -19,7 +19,7 @@ import SiteFooter from "../components/SiteFooter.astro";
 import DefraListedBadge from "../components/DefraListedBadge.astro";
 import ReadinessForm from "../components/ReadinessForm";
 import { DWTS_FACTS, DWTS_MILESTONES } from "../config/dwts";
-import { SHOW_TRS_REFERENCE } from "../config/featureFlags";
+import Testimonial from "../components/Testimonial.astro";
 import {
   PAT_EXEMPTIONS,
   RECORDINGS,
@@ -27,7 +27,6 @@ import {
   SCOTTISH_BANK_HOLIDAYS_2027,
   SOURCES,
   SOURCES_CHECKED,
-  TRS_REFERENCE,
   filingDeadline,
 } from "../config/scotlandDwt";
 
@@ -409,12 +408,9 @@ const videoAttrs = { autoplay: true, muted: true, loop: true, playsinline: true,
           </div>
         </div>
 
-        {SHOW_TRS_REFERENCE && (
-          <figure class="mt-14 rounded-2xl border border-[color:var(--color-mist)] bg-white p-8 md:p-10" data-reveal>
-            <blockquote class="font-[family-name:var(--font-display)] text-2xl font-bold leading-snug text-[color:var(--color-graphite)] md:text-3xl">&ldquo;{TRS_REFERENCE.quote}&rdquo;</blockquote>
-            <figcaption class="mt-4 text-[color:var(--color-slate)]">{TRS_REFERENCE.attribution} · {TRS_REFERENCE.name}, {TRS_REFERENCE.place}</figcaption>
-          </figure>
-        )}
+        <div class="mt-14 rounded-2xl border border-[color:var(--color-mist)] bg-white p-6 md:p-10" data-reveal>
+          <Testimonial />
+        </div>
       </div>
     </section>
 

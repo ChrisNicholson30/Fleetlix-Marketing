@@ -1,0 +1,18 @@
+---
+// A customer quote. Used directly under the homepage hero and on /scotland-dwt.
+import { TRS_TESTIMONIAL } from "../config/testimonials";
+
+const { lead, rest, name, role, company } = TRS_TESTIMONIAL;
+---
+
+<figure class="grid gap-8 border-l-4 border-[color:var(--color-amber)] pl-6 md:pl-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
+  <blockquote class="max-w-4xl">
+    <p class="font-[family-name:var(--font-display)] text-3xl font-semibold leading-tight tracking-tight text-[color:var(--color-graphite)] text-balance md:text-4xl lg:text-5xl">&ldquo;{lead}</p>
+    <p class="mt-5 max-w-3xl text-lg leading-relaxed text-[color:var(--color-slate)] md:text-xl">{rest}&rdquo;</p>
+  </blockquote>
+  <figcaption class="text-base leading-relaxed text-[color:var(--color-slate)]">
+    <span class="block text-lg font-semibold text-[color:var(--color-graphite)]">{name}</span>
+    <span class="block">{role}</span>
+    <span class="block">{company}</span>
+  </figcaption>
+</figure>
